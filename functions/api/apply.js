@@ -20,23 +20,80 @@ function browserCookie(id) {
   return `${BROWSER_COOKIE}=${id}; Path=/; Max-Age=31536000; HttpOnly; Secure; SameSite=Lax`;
 }
 
-async function hashDevice(value) {
-  const text = cleanText(value, 300);
-  if (!text) return '';
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-  return Array.from(new Uint8Array(digest))
-    .map(byte => byte.toString(16).padStart(2, '0'))
-    .join('')
-    .slice(0, 32);
+// IPv6 주소를 8칸(각 4자리 hex) 배열로 변환. 잘못된 형식이면 null.
+function parseIpv6(input) {
+  let text = String(input || '').trim().toLowerCase().replace(/^\[|\]$/g, '').replace(/%.*$/, '');
+  if (!text.includes(':')) return null;
+
+  const v4 = text.match(/^(.*:)(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  if (v4) {
+    const o = v4.slice(2).map(Number);
+    if (o.some(n => n > 255)) return null;
+    text = v4[1] + ((o[0] << 8) | o[1]).toString(16) + ':' + ((o[2] << 8) | o[3]).toString(16);
+  }
+
+  const halves = text.split('::');
+  if (halves.length > 2) return null;
+  const toGroups = part => (part ? part.split(':') : []);
+  const head = toGroups(halves[0]);
+  const tail = halves.length === 2 ? toGroups(halves[1]) : [];
+  if (![...head, ...tail].every(g => /^[0-9a-f]{1,4}$/.test(g))) return null;
+
+  let groups;
+  if (halves.length === 2) {
+    const missing = 8 - head.length - tail.length;
+    if (missing < 1) return null;
+    groups = [...head, ...Array(missing).fill('0'), ...tail];
+  } else {
+    if (head.length !== 8) return null;
+    groups = head;
+  }
+  return groups.map(g => g.padStart(4, '0'));
 }
 
+// BLOCKED_APPLICATION_IPS 파싱
+//  - IPv4            : 완전 일치 (예: 1.2.3.4)
+//  - IPv6 앞 4칸      : 앞 4칸이 같은 모든 IPv6 차단 (예: 2001:db8:abcd:12  /  2001:db8:abcd:12::  /  2001:db8:abcd:12::/64)
+//  - IPv6 전체 주소   : 완전 일치 (8칸 또는 :: 축약형)
 function getBlockedIps(rawValue) {
-  return new Set(
-    String(rawValue || '')
-      .split(/[\s,;]+/)
-      .map(value => value.trim().toLowerCase())
-      .filter(Boolean)
-  );
+  const exact = new Set();
+  const v6Prefixes = new Set();
+
+  String(rawValue || '')
+    .split(/[\s,;]+/)
+    .map(value => value.trim().toLowerCase().replace(/^\[|\]$/g, ''))
+    .filter(Boolean)
+    .forEach(entry => {
+      if (!entry.includes(':')) {
+        exact.add(entry);
+        return;
+      }
+
+      const hasSlash64 = /\/64$/.test(entry);
+      const body = entry.replace(/\/64$/, '');
+
+      // 앞 4칸만 적은 경우 (뒤에 :, :: 가 붙어도 허용)
+      if (/^[0-9a-f]{1,4}(:[0-9a-f]{1,4}){3}:{0,2}$/.test(body)) {
+        v6Prefixes.add(body.replace(/:+$/, '').split(':').map(g => g.padStart(4, '0')).join(':'));
+        return;
+      }
+
+      const groups = parseIpv6(body);
+      if (!groups) return;
+      if (hasSlash64) {
+        v6Prefixes.add(groups.slice(0, 4).join(':'));
+      } else {
+        exact.add(groups.join(':'));
+      }
+    });
+
+  return { exact, v6Prefixes };
+}
+
+function isBlockedIp(ip, rules) {
+  const groups = parseIpv6(ip);
+  if (!groups) return rules.exact.has(ip);
+  return rules.exact.has(groups.join(':')) || rules.v6Prefixes.has(groups.slice(0, 4).join(':'));
 }
 
 function cleanText(value, maxLength, fallback = '') {
@@ -71,7 +128,7 @@ export async function onRequestPost({ request, env }) {
   }
 
   const blockedIps = getBlockedIps(env.BLOCKED_APPLICATION_IPS);
-  if (blockedIps.has(ip)) {
+  if (isBlockedIp(ip, blockedIps)) {
     return json({ ok: false, code: 'IP_BLOCKED' }, 403);
   }
 
@@ -97,7 +154,6 @@ export async function onRequestPost({ request, env }) {
 
   let browserId = getBrowserId(request);
   const cookieToSet = browserId ? '' : browserCookie(browserId = crypto.randomUUID());
-  const deviceKey = await hashDevice(payload.deviceFp);
 
   const userAgent = request.headers.get('User-Agent') || '';
   const hintedPlatform = decodeClientHint(request.headers.get('Sec-CH-UA-Platform'));
@@ -116,7 +172,6 @@ export async function onRequestPost({ request, env }) {
     os,
     deviceModel,
     browserId,
-    deviceKey,
     apiToken: env.APPS_SCRIPT_TOKEN
   };
 
