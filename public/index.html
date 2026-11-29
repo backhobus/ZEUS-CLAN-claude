@@ -992,7 +992,6 @@ body.bt-flipping #brandPanel,body.bt-flipping #brandPanel .hero .logo,body.bt-fl
 #brandTagText>.tg{grid-area:1/1;justify-self:center;white-space:nowrap!important}
 #brandTag[data-face="home"] .tg-legend,#brandTag:not([data-face]) .tg-legend,#brandTag[data-face="legend"] .tg-home{visibility:hidden}
 
-/* 모바일 브라우저 주소창·앱 상단바를 뺀 실제 보이는 높이 기준 (가로 화면 윗부분 잘림 방지) */
 @supports (height:100dvh){
   @media(min-width:900px){
     .wrap{height:100dvh;min-height:100dvh}
@@ -1000,13 +999,11 @@ body.bt-flipping #brandPanel,body.bt-flipping #brandPanel .hero .logo,body.bt-fl
   }
 }
 body.kb-backup .right-panel{padding-bottom:var(--kb-pad,0px)!important}
-/* 낮은 화면(가로)에서 가운데 정렬로 윗부분이 화면 밖으로 잘려 스크롤도 안 되는 문제 방지 */
 @media(max-width:899px){
   body:not(.home-state) .right-panel{justify-content:flex-start!important}
   body:not(.home-state) .right-panel>.view.on{margin-top:auto!important;margin-bottom:auto!important}
 }
 </style>
-<!-- Main emblem normalized to symmetric transparent bounds for optical centering. -->
 </head>
 <body class="home-state" data-view="home">
 <div class="fx" aria-hidden="true"><div class="halo"></div>
@@ -1061,8 +1058,6 @@ body.kb-backup .right-panel{padding-bottom:var(--kb-pad,0px)!important}
 <footer class="foot">ZEUS CLAN • ALL RIGHTS RESERVED</footer>
 </div>
 <script>
-// 애니메이션 항상 사용: 기기/브라우저의 '동작 줄이기(prefers-reduced-motion)' 설정을 무시
-// (카카오톡 인앱 브라우저는 이 설정을 전달하지 않아 동작하지만, 크롬은 전달해서 애니메이션이 꺼지던 문제)
 const ZEUS_MOTION={matches:false};
 
 const CFG={
@@ -2290,8 +2285,6 @@ function renderNickRow(){
   }
   if(b)b.disabled=nickState!=='ok';
 }
-// 키보드가 닫혔는데 '키보드 열림' 상태(클래스/높이값)가 남아 화면이 잘리는 현상을
-// 모든 기기·방향에서 자동으로 복구하는 안전장치 (입력칸이 선택돼 있으면 건드리지 않음)
 (function zeusStaleKeyboardGuard(){
   const b=document.body,r=document.documentElement;
   const KB=['keyboard-open','tablet-keyboard-open'];
@@ -2333,13 +2326,10 @@ function stepImpl(i,options={}){
   }
   else if(q.t==='area')f=`<textarea id="zeusAnswerField" ${answerFieldHints} ${q.ph?`placeholder="${esc(q.ph)}"`:''}></textarea>`;
   else f=`<input type="text" id="zeusAnswerField" ${answerFieldHints} ${q.ph?`placeholder="${esc(q.ph)}"`:''}>`;
-  // 네이티브 form 래퍼를 제거해 Chrome Autofill이 비밀번호/결제/주소 폼으로 탐지할 단서를 없앱니다.
   const answerFieldForm=(q.t==='yn'||q.t==='range')?f:`<div class="answer-form" role="group" aria-label="답변 입력">${f}</div>`;
   const stageHtml=`
    <h2>${q.q}</h2>${answerFieldForm}<p class="err" id="err"></p>
    <div class="nav ${i===0?'one':''} ${fromConfirm?'edit-return':''}">${i===0||fromConfirm?'':'<button class="b" id="prev">이전</button>'}<button class="b go" id="next">다음</button></div>`;
-  // 입력칸이 있는 슬라이드끼리 넘어갈 때는 새 입력칸에 포커스를 먼저 옮긴 뒤 이전 슬라이드를 제거해
-  // 키보드가 닫혔다 다시 열리며 화면이 흔들리는 현상을 막습니다.
   const stageEl=$('stage'),prevActive=document.activeElement;
   const keepKeyboard=(q.t==='text'||q.t==='area')&&!!(prevActive&&stageEl.contains(prevActive)&&prevActive.matches&&prevActive.matches('input,textarea'));
   if(keepKeyboard){
@@ -2461,8 +2451,6 @@ function zeusTop(){
   const w=document.querySelector('.wrap');if(w)w.scrollTop=0;
   try{scrollTo(0,0)}catch(e){}
 }
-// 키보드가 올라왔는데 기존 감지가 놓친 경우(브라우저 전환·화면 회전 직후)를 위한 보조 감지:
-// 저장된 기준 높이를 쓰지 않고, 현재 화면 높이와 보이는 영역의 차이로 직접 계산한다.
 (function zeusKbBackup(){
   const vv=window.visualViewport;if(!vv)return;
   const b=document.body,r=document.documentElement;let raf=0;
@@ -2493,8 +2481,6 @@ function zeusTop(){
 })();
 function confirmV(){
   draftStage='confirm';fromConfirm=false;
-  // 수정 슬라이드에서 '다음'으로 돌아올 때: 입력칸이 선택된 채 화면이 교체되면
-  // 키보드가 닫혀도 '키보드 열림' 상태가 남아 화면이 잘리므로, 먼저 정식으로 닫는다.
   {
     const a=document.activeElement;
     if(a&&a.matches&&a.matches('input,textarea')){try{a.blur()}catch(e){}}
@@ -2502,7 +2488,7 @@ function confirmV(){
     try{window.__zeusCloseKeyboard&&window.__zeusCloseKeyboard()}catch(e){}
     zeusTop();
   }
-  const privacyNotice='<p class="privacy-note">부정 이용 방지를 위해 IP 주소와 운영체제(OS)가 일부 검사됩니다.</p>';
+  const privacyNotice='<p class="privacy-note">부정 이용 방지를 위해 IP 주소, 운영체제(OS), 브라우저·기기 정보가 일부 검사됩니다.</p>';
   const nickRow=`<div class="row"><div><span>닉네임</span><p id="nickVal"></p></div><span class="edit nick-warn" id="nickWarn" role="img" aria-label="닉네임을 확인할 수 없습니다" title="닉네임을 확인할 수 없습니다" hidden><span class="nw-sp" aria-hidden="true">수정</span><svg viewBox="0 0 24 22" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.6 21.6 19.4H2.4Z" stroke-width="2"/><path d="M12 8.6v5" stroke-width="2.2"/><circle cx="12" cy="16.4" r=".6" stroke-width="1.8"/></svg></span></div>`;
   const answerRows=nickRow+Q.map((q,i)=>`<div class="row"><div><span>${q.l}</span><p>${esc(A[q.k])}${q.t==='range'?'세':''}</p></div><button class="edit" data-i="${i}">수정</button></div>`).join('');
   const confirmDetails=privacyNotice+answerRows;
@@ -2534,7 +2520,13 @@ async function collectDeviceInfo(){
       if(hints.model&&String(hints.model).trim())deviceModel=String(hints.model).trim();
     }
   }catch(e){}
-  return {os:String(os).slice(0,100),deviceModel:String(deviceModel).slice(0,100)};
+  let deviceFp='';
+  try{
+    const w=Math.max(screen.width||0,screen.height||0),h=Math.min(screen.width||0,screen.height||0);
+    let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
+    deviceFp=[String(os).split(' ')[0],w+'x'+h,window.devicePixelRatio||1,tz,navigator.maxTouchPoints||0,navigator.hardwareConcurrency||0].join('|');
+  }catch(e){}
+  return {os:String(os).slice(0,100),deviceModel:String(deviceModel).slice(0,100),deviceFp:deviceFp.slice(0,300)};
 }
 async function submit(){
   if(nickState!=='ok')return;
@@ -2554,6 +2546,8 @@ async function submit(){
         IP_MISSING:'IP를 확인할 수 없어 가입 신청을 처리할 수 없습니다.',
         COUNTRY_NOT_ALLOWED:'현재 네트워크에서는 가입 신청을 처리할 수 없습니다.',
         IP_BLOCKED:'현재 네트워크에서는 가입 신청을 처리할 수 없습니다.',
+        ALREADY_MEMBER:'이미 가입된 유저입니다.',
+        DUPLICATE_RECENT:'최근 5분 이내에 이미 가입 신청이 접수되었습니다. 잠시 후 다시 시도해 주세요.',
         INVALID:'입력 내용을 확인한 뒤 다시 신청해 주세요.',
         SERVICE_NOT_CONFIGURED:'서버 설정이 완료되지 않았습니다. 관리자에게 문의해 주세요.',
         UPSTREAM_ERROR:'신청 정보를 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.'
