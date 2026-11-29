@@ -127,11 +127,6 @@ export async function onRequestPost({ request, env }) {
     return json({ ok: false, code: 'COUNTRY_NOT_ALLOWED' }, 403);
   }
 
-  const blockedIps = getBlockedIps(env.BLOCKED_APPLICATION_IPS);
-  if (isBlockedIp(ip, blockedIps)) {
-    return json({ ok: false, code: 'IP_BLOCKED' }, 403);
-  }
-
   if (!env.APPS_SCRIPT_URL || !env.APPS_SCRIPT_TOKEN) {
     return json({ ok: false, code: 'SERVICE_NOT_CONFIGURED' }, 500);
   }
@@ -169,6 +164,8 @@ export async function onRequestPost({ request, env }) {
     why: cleanText(payload.why, 2000),
     tour: cleanText(payload.tour, 10),
     ipAddress: ip,
+    // 차단 IP도 신청은 받고, Apps Script에서 확인 대상으로 표시합니다.
+    ipBlocked: isBlockedIp(ip, getBlockedIps(env.BLOCKED_APPLICATION_IPS)),
     os,
     deviceModel,
     browserId,
