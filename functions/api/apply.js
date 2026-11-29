@@ -1,14 +1,36 @@
-const json = (data, status = 200) => new Response(JSON.stringify(data), {
-  status,
-  headers: {
+const json = (data, status = 200, setCookie = '') => {
+  const headers = new Headers({
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
     'X-Content-Type-Options': 'nosniff'
-  }
-});
+  });
+  if (setCookie) headers.append('Set-Cookie', setCookie);
+  return new Response(JSON.stringify(data), { status, headers });
+};
+
+const BROWSER_COOKIE = 'zeus_bid';
+
+function getBrowserId(request) {
+  const match = String(request.headers.get('Cookie') || '')
+    .match(new RegExp('(?:^|;\\s*)' + BROWSER_COOKIE + '=([A-Za-z0-9-]{20,64})'));
+  return match ? match[1] : '';
+}
+
+function browserCookie(id) {
+  return `${BROWSER_COOKIE}=${id}; Path=/; Max-Age=31536000; HttpOnly; Secure; SameSite=Lax`;
+}
+
+async function hashDevice(value) {
+  const text = cleanText(value, 300);
+  if (!text) return '';
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(digest))
+    .map(byte => byte.toString(16).padStart(2, '0'))
+    .join('')
+    .slice(0, 32);
+}
 
 function getBlockedIps(rawValue) {
-  // Cloudflare Pages 변수에는 쉼표 또는 줄바꿈으로 구분해 IP를 입력합니다.
   return new Set(
     String(rawValue || '')
       .split(/[\s,;]+/)
@@ -38,7 +60,6 @@ function decodeClientHint(value) {
 }
 
 export async function onRequestPost({ request, env }) {
-  // 이 검사는 가입 신청 API에만 적용됩니다. 정적 페이지와 /api/hall에는 적용되지 않습니다.
   const ip = String(request.headers.get('CF-Connecting-IP') || '').trim().toLowerCase();
   if (!ip || ip === 'unknown') {
     return json({ ok: false, code: 'IP_MISSING' }, 403);
@@ -74,11 +95,14 @@ export async function onRequestPost({ request, env }) {
     return json({ ok: false, code: 'INVALID' }, 400);
   }
 
+  let browserId = getBrowserId(request);
+  const cookieToSet = browserId ? '' : browserCookie(browserId = crypto.randomUUID());
+  const deviceKey = await hashDevice(payload.deviceFp);
+
   const userAgent = request.headers.get('User-Agent') || '';
   const hintedPlatform = decodeClientHint(request.headers.get('Sec-CH-UA-Platform'));
   const hintedModel = decodeClientHint(request.headers.get('Sec-CH-UA-Model'));
 
-  // OS/기종은 보조 확인 정보입니다. 브라우저가 제공하지 않으면 '확인 불가'로 기록합니다.
   const os = cleanText(payload.os || detectOs(userAgent, hintedPlatform), 100, '확인 불가');
   const deviceModel = cleanText(hintedModel || payload.deviceModel, 100, '기종 확인 불가');
 
@@ -91,6 +115,8 @@ export async function onRequestPost({ request, env }) {
     ipAddress: ip,
     os,
     deviceModel,
+    browserId,
+    deviceKey,
     apiToken: env.APPS_SCRIPT_TOKEN
   };
 
@@ -110,12 +136,19 @@ export async function onRequestPost({ request, env }) {
       return json({ ok: false, code: 'UPSTREAM_ERROR' }, 502);
     }
 
-    if (!upstream.ok || !result || result.ok !== true) {
-      return json({ ok: false, code: result?.error === 'invalid' ? 'INVALID' : 'UPSTREAM_ERROR' }, 502);
+    if (result?.error === 'already_member') {
+      return json({ ok: false, code: 'ALREADY_MEMBER' }, 403, cookieToSet);
+    }
+    if (result?.error === 'duplicate_recent') {
+      return json({ ok: false, code: 'DUPLICATE_RECENT' }, 429, cookieToSet);
     }
 
-    return json({ ok: true }, 200);
+    if (!upstream.ok || !result || result.ok !== true) {
+      return json({ ok: false, code: result?.error === 'invalid' ? 'INVALID' : 'UPSTREAM_ERROR' }, 502, cookieToSet);
+    }
+
+    return json({ ok: true }, 200, cookieToSet);
   } catch (error) {
-    return json({ ok: false, code: 'UPSTREAM_ERROR' }, 502);
+    return json({ ok: false, code: 'UPSTREAM_ERROR' }, 502, cookieToSet);
   }
 }
