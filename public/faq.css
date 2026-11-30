@@ -78,12 +78,18 @@ body.faq-open{overflow:hidden}
 .fq-vid-err p{margin:0}
 .fq-vid-err p:first-child{color:#e7eaf0;font-weight:700;margin-bottom:4px}
 
-/* 글자 서식 (관리자 편집기의 굵게·기울임·취소선·웹 표준 16색) */
+/* 글자 서식 (관리자 편집기의 굵게·기울임·밑줄·취소선·색·크기) */
 .fq-text .fb{font-weight:800}
 .fq-text .fi{font-style:italic}
-.fq-text .fs{text-decoration-line:line-through}
-.fq-text .fu{text-decoration-line:underline;text-underline-offset:3px}
-.fq-text .fs.fu{text-decoration-line:underline line-through}
-.fz-sm{font-size:.85em}.fz-lg{font-size:1.35em;line-height:1.6}.fz-xl{font-size:1.75em;line-height:1.5}
-.fc-gray{color:#808080}.fc-white{color:#ffffff}.fc-red{color:#ff0000}.fc-yellow{color:#ffff00}
-.fc-green{color:#00c000}.fc-aqua{color:#00ffff}.fc-blue{color:#3f7fff}.fc-pink{color:#ff69b4}
+.fq-text .fu{text-decoration:underline;text-underline-offset:3px}
+.fq-text .fs{text-decoration:line-through}
+.fq-text .fu.fs{text-decoration:underline line-through}
+.fq-text .fz-1{font-size:.75em}.fq-text .fz-2{font-size:.875em}.fq-text .fz-4{font-size:1.25em}.fq-text .fz-5{font-size:1.55em}.fq-text .fz-6{font-size:1.9em}
+/* 서식이 있는 글 안의 링크는 글자 색을 따라감 */
+.fq-text [class*="fc-"] a{color:inherit}
+.fq-hr{width:100%;height:0;margin:4px 0;border:0;border-top:2px solid var(--line,rgba(233,196,106,.38))}
+.fc-black{color:#000000}.fc-gray{color:#808080}.fc-silver{color:#c0c0c0}.fc-white{color:#ffffff}
+.fc-maroon{color:#800000}.fc-red{color:#ff0000}.fc-olive{color:#808000}.fc-yellow{color:#ffff00}
+.fc-green{color:#32cd32}.fc-lime{color:#00ff00}.fc-teal{color:#008080}.fc-aqua{color:#00ffff}
+.fc-navy{color:#000080}.fc-blue{color:#1e90ff}.fc-purple{color:#ba55d3}.fc-fuchsia{color:#ff00ff}
+.fc-orange{color:#ffa500}.fc-pink{color:#ffc0cb}
