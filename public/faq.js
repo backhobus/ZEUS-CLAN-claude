@@ -8,7 +8,8 @@
   var API='/api/faq';
   function imgUrl(id){return '/api/faq-image?id='+encodeURIComponent(id);}
   function videoUrl(id){return '/api/faq-video?id='+encodeURIComponent(id);}
-  var COLORS={gray:1,white:1,red:1,yellow:1,green:1,aqua:1,blue:1,pink:1},SIZES={sm:1,lg:1,xl:1};
+  var COLORS={white:1,red:1,orange:1,yellow:1,green:1,aqua:1,blue:1,pink:1,black:1,silver:1,gray:1,maroon:1,purple:1,fuchsia:1,lime:1,olive:1,navy:1,teal:1};
+  var SIZES={1:1,2:1,4:1,5:1,6:1};
   function ytThumb(v){return 'https://i.ytimg.com/vi/'+encodeURIComponent(v)+'/hqdefault.jpg';}
   var ICON={
     back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
@@ -155,17 +156,19 @@
       if(b.t==='text'){
         var t=el('div','fq-text');
         if(Array.isArray(b.r)){
-          /* 서식 조각: 굵게(fb) · 기울임(fi) · 취소선(fs) · 16색(fc-색이름) */
+          /* 서식 조각: 굵게(fb) · 기울임(fi) · 밑줄(fu) · 취소선(fs) · 색(fc-색이름) · 크기(fz-단계) */
           b.r.forEach(function(r){
             var cls=[];
-            if(r.b)cls.push('fb');if(r.i)cls.push('fi');if(r.s)cls.push('fs');if(r.u)cls.push('fu');if(r.z&&SIZES[r.z])cls.push('fz-'+r.z);
-            if(r.c&&COLORS[r.c])cls.push('fc-'+r.c);
+            if(r.b)cls.push('fb');if(r.i)cls.push('fi');if(r.u)cls.push('fu');if(r.s)cls.push('fs');
+            if(r.c&&COLORS.hasOwnProperty(r.c))cls.push('fc-'+r.c);
+            if(SIZES.hasOwnProperty(r.z))cls.push('fz-'+r.z);
             if(cls.length){var sp=el('span',cls.join(' '));linkify(sp,String(r.x||''));t.appendChild(sp);}
             else linkify(t,String(r.x||''));
           });
         }else linkify(t,String(b.v||''));
         box.appendChild(t);
       }
+      else if(b.t==='hr')box.appendChild(el('hr','fq-hr'));
       else if(b.t==='image'){
         var im=document.createElement('img');im.className='fq-img';im.alt='';im.decoding='async';
         im.loading=imgCount++<2?'eager':'lazy';im.src=imgUrl(b.id);im.onerror=function(){im.remove();};
