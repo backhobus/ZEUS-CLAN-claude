@@ -75,21 +75,60 @@
     frames[i]=f;
     return f;
   }
-  var preloadIdx=0;
+  /* 홈 화면이 버벅이지 않도록 무거운 작업을 한 번에 하나씩만 진행한다.
+   * 순서: 홈 로드 → 명예의 전당 첫 이미지 묶음 → 모션 1개씩(로드+예열 완료 후 다음) → 명예의 전당 나머지
+   * - 사용자가 화면을 만지는 중이면 다음 모션 로드를 잠시 미룬다.
+   * - 플레이어가 열려 있으면 재생이 끊기지 않도록 다른 모션 로드를 멈춘다. */
+  var idle=window.requestIdleCallback||function(cb){return setTimeout(cb,200);};
+  var lastInput=0,preloadIdx=0,preloadStarted=false,preloadBusy=false,preloadDone=false;
+  ['pointerdown','touchstart','wheel','scroll','keydown'].forEach(function(t){
+    window.addEventListener(t,function(){lastInput=Date.now();},{passive:true,capture:true});
+  });
+  var warmWaiters={};
+  window.addEventListener('message',function(e){
+    if(!e.data||e.data.zeusEvt!=='warm')return;
+    for(var i=0;i<frames.length;i++){
+      if(frames[i]&&frames[i].contentWindow===e.source){frames[i].__zWarm=true;if(warmWaiters[i])warmWaiters[i]();}
+    }
+  });
+  function whenCalm(cb){
+    var wait=function(){
+      if(isOpen){setTimeout(wait,1000);return;}
+      var quiet=Date.now()-lastInput;
+      if(quiet<1200){setTimeout(wait,1200-quiet);return;}
+      idle(function(){cb();},{timeout:1500});
+    };
+    wait();
+  }
   function preloadNext(){
-    while(preloadIdx<MANAGERS.length&&frames[preloadIdx])preloadIdx++;
-    if(preloadIdx>=MANAGERS.length)return;
-    var f=ensureFrame(preloadIdx++),done=false;
-    var go=function(){if(done)return;done=true;setTimeout(preloadNext,300);};
-    f.addEventListener('load',go,{once:true});
-    setTimeout(go,15000); /* 한 파일이 오래 걸려도 다음 파일 로드는 계속 */
+    if(preloadBusy)return;
+    while(preloadIdx<MANAGERS.length&&frames[preloadIdx]&&frames[preloadIdx].__zWarm)preloadIdx++;
+    if(preloadIdx>=MANAGERS.length){
+      if(!preloadDone){preloadDone=true;window.dispatchEvent(new Event('zeus:motionwarm'));}
+      return;
+    }
+    var i=preloadIdx;
+    preloadBusy=true;
+    whenCalm(function(){
+      var f=ensureFrame(i),done=false;
+      var next=function(){
+        if(done)return;done=true;delete warmWaiters[i];
+        f.__zWarm=true;preloadBusy=false;preloadIdx=i+1;
+        setTimeout(preloadNext,700);
+      };
+      if(f.__zWarm){next();return;}
+      warmWaiters[i]=next;
+      setTimeout(next,25000); /* 예열 신호가 안 와도 다음 파일은 계속 */
+    });
   }
   function startPreload(){
-    var idle=window.requestIdleCallback||function(cb){return setTimeout(cb,200);};
-    idle(preloadNext);
+    if(preloadStarted)return;
+    preloadStarted=true;
+    setTimeout(preloadNext,800);
   }
-  if(document.readyState==='complete')startPreload();
-  else window.addEventListener('load',startPreload,{once:true});
+  if(window.__zeusHallWarm)startPreload();
+  window.addEventListener('zeus:hallwarm',startPreload,{once:true});
+  window.addEventListener('load',function(){setTimeout(startPreload,6000);},{once:true});
 
   /* ---- 재생 제어 ---- */
   function send(i,cmd){
