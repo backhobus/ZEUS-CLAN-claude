@@ -77,3 +77,13 @@ body.faq-open{overflow:hidden}
 .fq-vid-err{padding:28px 18px;border-radius:12px;background:#121620;border:1px solid rgba(255,255,255,.08);text-align:center;color:var(--mut,#9aa3b5);font-size:14.5px;line-height:1.6}
 .fq-vid-err p{margin:0}
 .fq-vid-err p:first-child{color:#e7eaf0;font-weight:700;margin-bottom:4px}
+
+/* 글자 서식 (관리자 편집기의 굵게·기울임·취소선·웹 표준 16색) */
+.fq-text .fb{font-weight:800}
+.fq-text .fi{font-style:italic}
+.fq-text .fs{text-decoration-line:line-through}
+.fq-text .fu{text-decoration-line:underline;text-underline-offset:3px}
+.fq-text .fs.fu{text-decoration-line:underline line-through}
+.fz-sm{font-size:.85em}.fz-lg{font-size:1.35em;line-height:1.6}.fz-xl{font-size:1.75em;line-height:1.5}
+.fc-gray{color:#808080}.fc-white{color:#ffffff}.fc-red{color:#ff0000}.fc-yellow{color:#ffff00}
+.fc-green{color:#00c000}.fc-aqua{color:#00ffff}.fc-blue{color:#3f7fff}.fc-pink{color:#ff69b4}
