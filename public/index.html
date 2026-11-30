@@ -1003,11 +1003,33 @@ body.kb-backup .right-panel{padding-bottom:var(--kb-pad,0px)!important}
   body:not(.home-state) .right-panel{justify-content:flex-start!important}
   body:not(.home-state) .right-panel>.view.on{margin-top:auto!important;margin-bottom:auto!important}
 }
+
+/* ===== 홈 상단 버튼 (매니저 / FAQ) ===== */
+.top-btn{position:fixed;z-index:5;top:calc(env(safe-area-inset-top,0px) + 12px);display:flex;align-items:center;justify-content:center;color:var(--gold2);font:700 12px 'Noto Sans KR',sans-serif;line-height:1;border:1.5px solid var(--line);background:linear-gradient(135deg,#1d1c17,#101317);box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease,opacity .25s ease,visibility .25s ease}
+.top-btn svg{width:22px;height:22px;flex:none;color:#f2cf5a}
+.top-btn{width:56px;height:56px;border-radius:14px;flex-direction:column;gap:5px}
+.top-btn.mgr{left:max(14px,env(safe-area-inset-left,0px))}
+.top-btn.faq{right:max(14px,env(safe-area-inset-right,0px))}
+.top-btn:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+.top-btn:active{transform:scale(.95);border-color:#fff3c4}
+@media(hover:hover){.top-btn:hover{transform:translateY(-2px);border-color:#fff3c4;box-shadow:0 8px 22px rgba(233,196,106,.28)}}
+body:not(.home-state) .top-btn{opacity:0;visibility:hidden;pointer-events:none}
+@media(min-width:900px){
+  .top-btn{top:28px}
+  .top-btn{width:68px;height:68px;border-radius:16px;font-size:13px}
+  .top-btn svg{width:26px;height:26px}
+  .top-btn.mgr{left:32px}
+  .top-btn.faq{right:32px}
+}
+@media(prefers-reduced-motion:reduce){.top-btn{transition:none}}
 </style>
+<link rel="stylesheet" href="manager.css">
 </head>
 <body class="home-state" data-view="home">
 <div class="fx" aria-hidden="true"><div class="halo"></div>
 <canvas id="bolt"></canvas></div>
+<button class="top-btn mgr" id="goManager" type="button" aria-label="매니저"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.2 2L4.5 13.6h5.6L9 22l9-12h-5.8z"/></svg>매니저</button>
+<button class="top-btn faq" id="goFaq" type="button" aria-label="FAQ"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9.4 9.4a2.7 2.7 0 015.2.9c0 1.8-2.6 2.1-2.6 3.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17.3" r="1.2" fill="currentColor"/></svg>FAQ</button>
 <div class="wrap">
 
 <div class="desktop-layout" id="desktopLayout">
@@ -1057,6 +1079,7 @@ body.kb-backup .right-panel{padding-bottom:var(--kb-pad,0px)!important}
 
 <footer class="foot">ZEUS CLAN • ALL RIGHTS RESERVED</footer>
 </div>
+<script src="manager.js"></script>
 <script>
 const ZEUS_MOTION={matches:false};
 
