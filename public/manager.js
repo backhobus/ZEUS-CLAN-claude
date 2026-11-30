@@ -35,6 +35,8 @@
     var cbs=Array.from(held.values());held.clear();
     cbs.forEach(function(cb){homeRAF(cb);});
   }
+  /* 다른 전체 화면(FAQ 등)에서도 홈 애니메이션을 멈출 수 있게 공개 */
+  window.__zeusHomeHold=function(on){if(on)holdHome=true;else if(!isOpen)releaseHome();};
 
   /* ---- DOM ---- */
   var root=document.createElement('div');
