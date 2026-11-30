@@ -28,9 +28,28 @@
 
   var perf=window.performance,pNow=perf.now.bind(perf),rRAF=window.requestAnimationFrame.bind(window);
   var playing=false,frozenAt=pNow(),offset=0;
-  var warmUntil=pNow()+30000,WARM_TICK=300;
   function vnow(){return (frozenAt===null?pNow():frozenAt)-offset;}
   try{perf.now=vnow;}catch(e){}
+
+  /* 예열: 장면 생성·셰이더 컴파일이 끝날 때까지만 느린 틱으로 그린다.
+   * WebGL draw 호출이 실제로 일어난 틱이 2번 지나면 예열 완료 → 틱 중단, 부모에게 'warm' 알림.
+   * (예전: 30초 동안 0.3초마다 계속 그려서 홈 화면이 버벅임) */
+  var WARM_TICK=250,warm=true,drew=false,drawnTicks=0,restoreDraw=[];
+  ['WebGLRenderingContext','WebGL2RenderingContext'].forEach(function(n){
+    var C=window[n];if(!C)return;
+    ['drawArrays','drawElements','drawArraysInstanced','drawElementsInstanced','drawRangeElements'].forEach(function(m){
+      var o=C.prototype[m];if(typeof o!=='function')return;
+      C.prototype[m]=function(){drew=true;return o.apply(this,arguments);};
+      restoreDraw.push(function(){C.prototype[m]=o;});
+    });
+  });
+  function finishWarm(){
+    if(!warm)return;
+    warm=false;
+    restoreDraw.forEach(function(f){f();});restoreDraw=[];
+    try{window.parent.postMessage({zeusEvt:'warm'},'*');}catch(e){}
+  }
+  setTimeout(finishWarm,20000);
 
   var q=new Map(),seq=0,scheduled=false;
   window.requestAnimationFrame=function(cb){var id=++seq;q.set(id,cb);schedule();return id;};
@@ -40,11 +59,13 @@
     if(!q.size)return;
     var cbs=Array.from(q.values()),t=vnow();q.clear();
     for(var i=0;i<cbs.length;i++){try{cbs[i](t);}catch(e){console.error(e);}}
+    if(warm&&drew){drew=false;if(++drawnTicks>=2)finishWarm();}
+    if(!playing&&q.size)schedule();
   }
   function schedule(){
     if(scheduled||!q.size)return;
     if(playing){scheduled=true;rRAF(flush);}
-    else if(pNow()<warmUntil){scheduled=true;setTimeout(flush,WARM_TICK);}
+    else if(warm){scheduled=true;setTimeout(flush,WARM_TICK);}
     /* 그 외: play 신호가 올 때까지 보류 */
   }
 
@@ -55,7 +76,7 @@
   }
   function pause(){
     if(!playing)return;
-    frozenAt=pNow();playing=false;warmUntil=0;
+    frozenAt=pNow();playing=false;finishWarm();
   }
   function replay(){
     try{

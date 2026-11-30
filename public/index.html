@@ -1091,6 +1091,10 @@ const CFG={
 };
 let hallLoading=false;
 const HALL_IMAGE_CONCURRENCY=16;
+const HALL_BG_CONCURRENCY=3;
+let hallBoost=false;
+let hallBgCount=12;
+let hallBgStarted=0;
 let hallMetadataPromise=null;
 let hallImageItems=[];
 let hallImageElements=[];
@@ -2599,7 +2603,7 @@ function loadHallImage(item,img){
           img.dataset.loadState='loaded';
           img.classList.remove('hall-image-failed');
           img.alt='불러오는 중';
-          try{if(typeof img.decode==='function')await img.decode()}catch(error){}
+          try{if(hallBoost&&typeof img.decode==='function')await img.decode()}catch(error){}
           resolve(true);
           return;
         }
@@ -2625,17 +2629,27 @@ function loadHallImage(item,img){
 }
 
 function pumpHallImageQueue(){
-  while(hallImageActive<HALL_IMAGE_CONCURRENCY&&hallImageQueue.length){
+  const limit=hallBoost?HALL_IMAGE_CONCURRENCY:HALL_BG_CONCURRENCY;
+  while(hallImageActive<limit&&hallImageQueue.length){
+    if(!hallBoost&&hallBgStarted>=hallBgCount)break;
     const job=hallImageQueue.shift();
     if(!job||job.img.dataset.loadState!=='waiting')continue;
     job.img.dataset.loadState='loading';
     hallImageActive+=1;
+    if(!hallBoost)hallBgStarted+=1;
     loadHallImage(job.item,job.img).finally(()=>{
       hallImageActive-=1;
       pumpHallImageQueue();
     });
   }
+  if(hallImageActive===0&&(hallBoost||hallBgStarted>=hallBgCount||!hallImageQueue.length))markHallWarm();
 }
+function markHallWarm(){
+  if(window.__zeusHallWarm)return;
+  window.__zeusHallWarm=true;
+  window.dispatchEvent(new Event('zeus:hallwarm'));
+}
+window.addEventListener('zeus:motionwarm',()=>{hallBgCount=Infinity;pumpHallImageQueue();});
 
 function startHallPrefetch(){
   if(hallMetadataPromise)return hallMetadataPromise;
@@ -2674,6 +2688,8 @@ function startHallPrefetch(){
 
 async function hall(){
   show('hallV');
+  hallBoost=true;
+  pumpHallImageQueue();
   const box=$('hallList');
   if(hallLoading)return;
   hallLoading=true;
@@ -2707,7 +2723,12 @@ function openApplyForm(){
 }
 $('goForm').addEventListener('click',openApplyForm);
 $('goHall').addEventListener('click',hall);
-startHallPrefetch().catch(()=>{});
+(function(){
+  const run=()=>startHallPrefetch().catch(()=>markHallWarm());
+  const idle=window.requestIdleCallback||(cb=>setTimeout(cb,300));
+  const go=()=>setTimeout(()=>idle(run,{timeout:2000}),600);
+  if(document.readyState==='complete')go();else window.addEventListener('load',go,{once:true});
+})();
 ['contextmenu','selectstart','dragstart'].forEach(t=>document.addEventListener(t,e=>{
   const hallImage=e.target&&e.target.closest?e.target.closest('#hallList img'):null;
   if(hallImage)return;
