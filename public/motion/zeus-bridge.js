@@ -1,18 +1,9 @@
-/* ZEUS 매니저 모션 브리지
- * 홈 화면(index.html)이 iframe으로 미리 로드해 둔 모션을 재생/일시정지/다시보기 할 수 있게 한다.
- * - 단독으로 열면(iframe 아님) 아무것도 하지 않는다.
- * - 일시정지 중에는 가상 시계를 멈추고 rAF 콜백을 보류해 GPU를 쓰지 않는다.
- *   (미리 로드 직후 잠깐은 느린 틱으로 장면 생성·셰이더 컴파일만 끝내 둔다.)
- */
 (function(){
   if(window.parent===window)return;
   var me=document.currentScript;
   var hide=me&&me.getAttribute('data-hide');
   if(hide){var st=document.createElement('style');st.textContent=hide+'{display:none!important}';document.head.appendChild(st);}
 
-  /* 렌더 해상도 상한: 화면 픽셀 수 예산 안에서만 고해상도로 그린다.
-   * (각 모션은 devicePixelRatio 로 렌더 해상도를 정하므로 그 값을 대신 돌려준다)
-   * 모바일 약 0.7MP, 데스크톱 약 1.5MP — 고밀도(레티나/폰) 화면에서 렉의 가장 큰 원인 */
   try{
     var realDpr=window.devicePixelRatio||1;
     var mobile=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&matchMedia('(pointer:coarse)').matches);
@@ -31,9 +22,6 @@
   function vnow(){return (frozenAt===null?pNow():frozenAt)-offset;}
   try{perf.now=vnow;}catch(e){}
 
-  /* 예열: 장면 생성·셰이더 컴파일이 끝날 때까지만 느린 틱으로 그린다.
-   * WebGL draw 호출이 실제로 일어난 틱이 2번 지나면 예열 완료 → 틱 중단, 부모에게 'warm' 알림.
-   * (예전: 30초 동안 0.3초마다 계속 그려서 홈 화면이 버벅임) */
   var WARM_TICK=250,warm=true,drew=false,drawnTicks=0,restoreDraw=[];
   ['WebGLRenderingContext','WebGL2RenderingContext'].forEach(function(n){
     var C=window[n];if(!C)return;
@@ -66,7 +54,6 @@
     if(scheduled||!q.size)return;
     if(playing){scheduled=true;rRAF(flush);}
     else if(warm){scheduled=true;setTimeout(flush,WARM_TICK);}
-    /* 그 외: play 신호가 올 때까지 보류 */
   }
 
   function play(){

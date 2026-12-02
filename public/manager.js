@@ -1,8 +1,3 @@
-/* ===== 매니저 모션 플레이어 =====
- * 홈 화면 접속 시 5개 모션(motion/*.html)을 숨겨진 iframe으로 차례대로 미리 로드해 두고,
- * 매니저 버튼을 누르면 즉시 재생한다. 각 모션은 motion/zeus-bridge.js 로 play/pause/replay 제어.
- * 이 스크립트는 index.html 본문 스크립트보다 먼저(동기) 실행되어야 popstate 처리가 우선된다.
- */
 (function(){
   'use strict';
   var MANAGERS=[
@@ -19,8 +14,6 @@
     next:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg>'
   };
 
-  /* ---- 플레이어가 열려 있는 동안 홈 화면 애니메이션(번개·후광 등 rAF 루프) 일시정지 ----
-   * 이 스크립트가 본문 스크립트보다 먼저 실행되므로, 홈 화면 코드는 아래 래퍼를 사용하게 된다. */
   var homeRAF=window.requestAnimationFrame.bind(window),homeCAF=window.cancelAnimationFrame.bind(window);
   var held=new Map(),heldSeq=0,holdHome=false;
   window.requestAnimationFrame=function(cb){
@@ -35,10 +28,8 @@
     var cbs=Array.from(held.values());held.clear();
     cbs.forEach(function(cb){homeRAF(cb);});
   }
-  /* 다른 전체 화면(FAQ 등)에서도 홈 애니메이션을 멈출 수 있게 공개 */
   window.__zeusHomeHold=function(on){if(on)holdHome=true;else if(!isOpen)releaseHome();};
 
-  /* ---- DOM ---- */
   var root=document.createElement('div');
   root.id='mgrPlayer';
   root.setAttribute('role','dialog');
@@ -63,7 +54,6 @@
     list.appendChild(b);return b;
   });
 
-  /* ---- 미리 로드 ---- */
   var frames=new Array(MANAGERS.length),played=new Array(MANAGERS.length);
   function ensureFrame(i){
     if(frames[i])return frames[i];
@@ -77,10 +67,6 @@
     frames[i]=f;
     return f;
   }
-  /* 홈 화면이 버벅이지 않도록 무거운 작업을 한 번에 하나씩만 진행한다.
-   * 순서: 홈 로드 → 명예의 전당 첫 이미지 묶음 → 모션 1개씩(로드+예열 완료 후 다음) → 명예의 전당 나머지
-   * - 사용자가 화면을 만지는 중이면 다음 모션 로드를 잠시 미룬다.
-   * - 플레이어가 열려 있으면 재생이 끊기지 않도록 다른 모션 로드를 멈춘다. */
   var idle=window.requestIdleCallback||function(cb){return setTimeout(cb,200);};
   var lastInput=0,preloadIdx=0,preloadStarted=false,preloadBusy=false,preloadDone=false;
   ['pointerdown','touchstart','wheel','scroll','keydown'].forEach(function(t){
@@ -120,7 +106,7 @@
       };
       if(f.__zWarm){next();return;}
       warmWaiters[i]=next;
-      setTimeout(next,25000); /* 예열 신호가 안 와도 다음 파일은 계속 */
+      setTimeout(next,25000);
     });
   }
   function startPreload(){
@@ -132,12 +118,10 @@
   window.addEventListener('zeus:hallwarm',startPreload,{once:true});
   window.addEventListener('load',function(){setTimeout(startPreload,6000);},{once:true});
 
-  /* ---- 재생 제어 ---- */
   function send(i,cmd){
     var f=frames[i];if(!f)return;
     var post=function(){try{f.contentWindow.postMessage({zeus:cmd},location.origin);}catch(e){}};
     post();
-    /* 아직 로드 중이면 load 후 한 번 더 보냄 (브리지가 늦게 준비되는 경우) */
     if(cmd!=='pause'&&!f.__zLoaded){
       f.addEventListener('load',function(){if(cur===i&&isOpen)post();},{once:true});
     }
@@ -160,7 +144,6 @@
     }
   }
 
-  /* ---- 열기/닫기 + 뒤로가기(브라우저/안드로이드) ---- */
   var STATE='__zeusMgrPlayer',lastFocus=null;
   function open(){
     if(isOpen)return;
@@ -169,7 +152,7 @@
     document.body.classList.add('mgr-open');
     select(cur,true);
     try{history.pushState({[STATE]:true},'',location.href);}catch(e){}
-    setTimeout(function(){if(isOpen)holdHome=true;},400); /* 페이드인이 끝난 뒤 홈 애니메이션 정지 */
+    setTimeout(function(){if(isOpen)holdHome=true;},400);
     setTimeout(function(){try{root.querySelector('#mpBack').focus({preventScroll:true});}catch(e){}},50);
   }
   function closeNow(){
@@ -186,7 +169,6 @@
     if(history.state&&history.state[STATE]){try{history.back();return;}catch(e){}}
     closeNow();
   }
-  /* index.html의 popstate 처리보다 먼저 등록되어, 플레이어가 열려 있을 때는 여기서 끝낸다 */
   window.addEventListener('popstate',function(e){
     if(!isOpen)return;
     e.stopImmediatePropagation();
@@ -203,7 +185,6 @@
     else if(e.key==='ArrowLeft'){e.preventDefault();select(cur-1);}
     else if(e.key==='ArrowRight'){e.preventDefault();select(cur+1);}
   });
-  /* 탭이 숨겨지면 재생 중인 모션도 멈춤 */
   document.addEventListener('visibilitychange',function(){
     if(!isOpen)return;
     send(cur,document.hidden?'pause':'play');
@@ -216,7 +197,6 @@
   if(document.getElementById('goManager'))bind();
   else document.addEventListener('DOMContentLoaded',bind,{once:true});
 
-  /* 로드 완료 표시 (send의 재전송 판단용) */
   stage.addEventListener('load',function(e){if(e.target&&e.target.tagName==='IFRAME')e.target.__zLoaded=true;},true);
 
   window.__zeusManagerPlayer={open:open,close:close,select:select};

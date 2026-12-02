@@ -8,7 +8,6 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), {
   }
 });
 
-// SVG 등 스크립트를 담을 수 있는 형식은 내보내지 않는다.
 const ALLOWED_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
 const isAllowedImage = type => ALLOWED_IMAGE_TYPES.has(String(type || '').split(';')[0].trim().toLowerCase());
 

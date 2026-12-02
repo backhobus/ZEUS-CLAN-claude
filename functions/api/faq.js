@@ -8,10 +8,6 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), {
   }
 });
 
-// 홈페이지 FAQ (읽기 전용, 작성자 메일은 포함되지 않음)
-//   GET /api/faq        → 글 목록 (제목·요약·대표 이미지)
-//   GET /api/faq?id=... → 글 한 개의 전체 내용 (글·사진·영상 순서)
-// 글 작성·수정·삭제는 별도 관리자 사이트(ZEUS-faq-admin)의 /api/faq 에서만 처리한다.
 export async function onRequestGet({ request, env }) {
   if (!env.APPS_SCRIPT_URL) return json({ posts: [], error: 'service_not_configured' }, 500);
   const id = String(new URL(request.url).searchParams.get('id') || '').trim();
