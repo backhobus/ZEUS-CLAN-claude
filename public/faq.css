@@ -92,15 +92,14 @@ body.faq-open{overflow:hidden}
 .fq-text [class*="fc-"] a{color:inherit}
 .fq-hr{margin:8px 0}
 .zhr{--hr:#e9c46a;--hr2:#f6dc9b;display:block;position:relative;width:100%;height:0;margin:0;border:0;box-sizing:border-box}
-.zhr[data-s="solid"]{border-top:3px solid var(--hr)}
-.zhr[data-s="thick"]{height:6px;border-radius:3px;background:var(--hr)}
-.zhr[data-s="dashed"]{border-top:3px dashed var(--hr)}
-.zhr[data-s="dotted"]{border-top:5px dotted var(--hr)}
-.zhr[data-s="double"]{height:7px;border-top:3px solid var(--hr);border-bottom:3px solid var(--hr)}
-.zhr[data-s="fade"]{height:3px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--hr) 22%,var(--hr2) 50%,var(--hr) 78%,transparent)}
-.zhr[data-s="diamond"]{height:14px;background:linear-gradient(var(--hr),var(--hr)) left center/calc(50% - 16px) 3px no-repeat,linear-gradient(var(--hr),var(--hr)) right center/calc(50% - 16px) 3px no-repeat}
-.zhr[data-s="diamond"]::after{content:"";position:absolute;left:50%;top:50%;width:9px;height:9px;background:var(--hr);transform:translate(-50%,-50%) rotate(45deg)}
-.zhr[data-s="dots3"]{width:72px;height:10px;margin:0 auto;background:radial-gradient(circle,var(--hr) 0 4px,transparent 4.5px) center/24px 10px repeat-x}
+.zhr[data-s="solid"]{border-top:1px solid var(--hr)}
+.zhr[data-s="thick"]{height:3px;border-radius:2px;background:var(--hr)}
+.zhr[data-s="dashed"]{border-top:2px dashed var(--hr)}
+.zhr[data-s="dotted"]{border-top:3px dotted var(--hr)}
+.zhr[data-s="double"]{height:5px;border-top:1px solid var(--hr);border-bottom:1px solid var(--hr)}
+.zhr[data-s="fade"]{height:2px;border-radius:1px;background:linear-gradient(90deg,transparent,var(--hr) 22%,var(--hr2) 50%,var(--hr) 78%,transparent)}
+.zhr[data-s="diamond"]{height:10px;background:linear-gradient(var(--hr),var(--hr)) left center/calc(50% - 13px) 1px no-repeat,linear-gradient(var(--hr),var(--hr)) right center/calc(50% - 13px) 1px no-repeat}
+.zhr[data-s="diamond"]::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;background:var(--hr);transform:translate(-50%,-50%) rotate(45deg)}
 .fc-black{color:#000000}.fc-gray{color:#808080}.fc-silver{color:#c0c0c0}.fc-white{color:#ffffff}
 .fc-maroon{color:#800000}.fc-red{color:#ff0000}.fc-olive{color:#808000}.fc-yellow{color:#ffff00}
 .fc-green{color:#32cd32}.fc-lime{color:#00ff00}.fc-teal{color:#008080}.fc-aqua{color:#00ffff}
