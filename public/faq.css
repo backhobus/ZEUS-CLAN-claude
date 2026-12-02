@@ -43,7 +43,7 @@ body.faq-open{overflow:hidden}
 .fq-msg button{margin-top:14px;height:40px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line,rgba(233,196,106,.38));background:transparent;color:var(--gold2,#f6dc9b);font:700 14px 'Noto Sans KR',sans-serif;cursor:pointer}
 
 .fq-art{max-width:860px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 84px) 20px calc(env(safe-area-inset-bottom,0px) + 60px)}
-.fq-art h1{margin:0;font-size:28px;line-height:1.35;font-weight:900;color:#fff;word-break:keep-all;overflow-wrap:anywhere}
+.fq-art h1{margin:0;font-size:28px;line-height:1.35;font-weight:900;color:#fff;text-shadow:none;word-break:keep-all;overflow-wrap:anywhere}
 .fq-art .fq-meta{justify-content:flex-start;gap:14px;padding:12px 0 22px;margin:0 0 22px;border-bottom:1px solid rgba(255,255,255,.08)}
 .fq-imgs{display:flex;flex-direction:column;gap:14px;margin-bottom:22px}
 .fq-imgs img{width:100%;height:auto;display:block;border-radius:12px;background:#121620;min-height:120px}

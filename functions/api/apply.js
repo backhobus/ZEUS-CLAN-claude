@@ -20,7 +20,6 @@ function browserCookie(id) {
   return `${BROWSER_COOKIE}=${id}; Path=/; Max-Age=31536000; HttpOnly; Secure; SameSite=Lax`;
 }
 
-// IPv6 주소를 8칸(각 4자리 hex) 배열로 변환. 잘못된 형식이면 null.
 function parseIpv6(input) {
   let text = String(input || '').trim().toLowerCase().replace(/^\[|\]$/g, '').replace(/%.*$/, '');
   if (!text.includes(':')) return null;
@@ -51,10 +50,6 @@ function parseIpv6(input) {
   return groups.map(g => g.padStart(4, '0'));
 }
 
-// BLOCKED_APPLICATION_IPS 파싱
-//  - IPv4            : 완전 일치 (예: 1.2.3.4)
-//  - IPv6 앞 4칸      : 앞 4칸이 같은 모든 IPv6 차단 (예: 2001:db8:abcd:12  /  2001:db8:abcd:12::  /  2001:db8:abcd:12::/64)
-//  - IPv6 전체 주소   : 완전 일치 (8칸 또는 :: 축약형)
 function getBlockedIps(rawValue) {
   const exact = new Set();
   const v6Prefixes = new Set();
@@ -72,7 +67,6 @@ function getBlockedIps(rawValue) {
       const hasSlash64 = /\/64$/.test(entry);
       const body = entry.replace(/\/64$/, '');
 
-      // 앞 4칸만 적은 경우 (뒤에 :, :: 가 붙어도 허용)
       if (/^[0-9a-f]{1,4}(:[0-9a-f]{1,4}){3}:{0,2}$/.test(body)) {
         v6Prefixes.add(body.replace(/:+$/, '').split(':').map(g => g.padStart(4, '0')).join(':'));
         return;
@@ -116,10 +110,6 @@ function decodeClientHint(value) {
   return String(value || '').trim().replace(/^"|"$/g, '');
 }
 
-// 우리 페이지(같은 출처)의 브라우저에서 보낸 요청인지 확인한다. (CSRF 방어)
-//  - Sec-Fetch-Site 가 있으면(최신 브라우저) 반드시 same-origin
-//  - 없으면 Origin 이 우리 호스트와 같아야 한다. (브라우저는 POST 에 항상 Origin 을 붙인다)
-//  - 둘 다 없으면 브라우저 요청이 아니므로 거부
 function fromOurPage(request) {
   const host = new URL(request.url).host;
   const site = request.headers.get('Sec-Fetch-Site');
@@ -129,22 +119,9 @@ function fromOurPage(request) {
   try { return new URL(origin).host === host; } catch (error) { return false; }
 }
 
-// text/plain 등 CORS 프리플라이트를 우회하는 형식은 거부하고 JSON 만 받는다.
 function isJsonRequest(request) {
   const type = String(request.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase();
   return type === 'application/json';
-}
-
-// 닉네임은 클라이언트가 보낸 값을 믿지 않고 서버에서 UID 로 다시 조회한다.
-async function lookupNick(env, uid) {
-  const url = new URL('/api/nickname', env.NICK_URL);
-  url.searchParams.set('id', uid);
-  const res = await fetch(url.toString(), { headers: { 'Accept': 'application/json', 'X-Nick-Token': env.NICK_TOKEN } });
-  let j = null;
-  try { j = await res.json(); } catch (error) { j = null; }
-  if (res.ok && j && j.name) return { name: String(j.name), krw: j.krw === true };
-  if (j && j.error === 'not found') return null;
-  throw new Error('nick_lookup');
 }
 
 export async function onRequestPost({ request, env }) {
@@ -188,7 +165,6 @@ export async function onRequestPost({ request, env }) {
     return json({ ok: false, code: 'INVALID' }, 400);
   }
 
-  // 서버 측 입력 검증 (클라이언트 화면의 제한과 동일하게)
   const uid = cleanText(payload.uid, 30).toUpperCase();
   const ageText = cleanText(payload.age, 10);
   const age = /^\d{1,2}$/.test(ageText) ? Number(ageText) : NaN;
@@ -201,18 +177,7 @@ export async function onRequestPost({ request, env }) {
     return json({ ok: false, code: 'INVALID' }, 400);
   }
 
-  // 닉네임 서버 재확인 (NICK_URL/NICK_TOKEN 이 설정된 경우)
-  let nick = cleanText(payload.nick, 100);
-  if (env.NICK_URL && env.NICK_TOKEN) {
-    let found;
-    try {
-      found = await lookupNick(env, uid);
-    } catch (error) {
-      return json({ ok: false, code: 'UPSTREAM_ERROR' }, 502);
-    }
-    if (!found || !found.krw) return json({ ok: false, code: 'INVALID' }, 400);
-    nick = cleanText(found.name, 100);
-  }
+  const nick = cleanText(payload.nick, 100);
 
   let browserId = getBrowserId(request);
   const cookieToSet = browserId ? '' : browserCookie(browserId = crypto.randomUUID());
@@ -231,7 +196,6 @@ export async function onRequestPost({ request, env }) {
     why,
     tour,
     ipAddress: ip,
-    // 차단 IP도 신청은 받고, Apps Script에서 확인 대상으로 표시합니다.
     ipBlocked: isBlockedIp(ip, getBlockedIps(env.BLOCKED_APPLICATION_IPS)),
     os,
     deviceModel,
