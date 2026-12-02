@@ -1004,7 +1004,6 @@ body.kb-backup .right-panel{padding-bottom:var(--kb-pad,0px)!important}
   body:not(.home-state) .right-panel>.view.on{margin-top:auto!important;margin-bottom:auto!important}
 }
 
-/* ===== 홈 상단 버튼 (매니저 / FAQ) ===== */
 .top-btn{position:fixed;z-index:5;top:calc(env(safe-area-inset-top,0px) + 12px);display:flex;align-items:center;justify-content:center;color:var(--gold2);font:700 12px 'Noto Sans KR',sans-serif;line-height:1;border:1.5px solid var(--line);background:linear-gradient(135deg,#1d1c17,#101317);box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease,opacity .25s ease,visibility .25s ease}
 .top-btn svg{width:22px;height:22px;flex:none;color:#f2cf5a}
 .top-btn{width:56px;height:56px;border-radius:14px;flex-direction:column;gap:5px}
@@ -1022,6 +1021,8 @@ body:not(.home-state) .top-btn{opacity:0;visibility:hidden;pointer-events:none}
   .top-btn.faq{right:32px}
 }
 @media(prefers-reduced-motion:reduce){.top-btn{transition:none}}
+.answer-count{margin:6px 2px 0;text-align:right;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+.answer-count.over{color:#ff6b6b;font-weight:700}
 </style>
 <link rel="stylesheet" href="manager.css">
 <link rel="stylesheet" href="faq.css">
@@ -1086,7 +1087,7 @@ body:not(.home-state) .top-btn{opacity:0;visibility:hidden;pointer-events:none}
 const ZEUS_MOTION={matches:false};
 
 const CFG={
-  nickUrl:"https://nick-846511432830.asia-northeast3.run.app",
+  nickUrl:"/api/nickname",
   applyUrl:"/api/apply",
   hallUrl:"/api/hall",
   hallImageUrl:"/api/hall-image"
@@ -1106,7 +1107,7 @@ let hallImageActive=0;
 const Q=[
  {k:'uid',l:'게임 UID',q:'게임 UID를 알려주세요.',t:'text',ph:'예: 428BCBA023C04781'},
  {k:'age',l:'연령',q:'연령을 알려주세요.',t:'range',min:17,max:60,note:'가입 절차를 위해서만 사용되며, 외부로 공유되지 않습니다.'},
- {k:'why',l:'가입 사유',q:'ZEUS에 가입하고 싶은 사유를 알려주세요.',t:'area'},
+ {k:'why',l:'가입 사유',q:'ZEUS에 가입하고 싶은 사유를 알려주세요.',t:'area',max:1000},
  {k:'tour',l:'토너먼트 의향',q:'디스코드에 참가하여 토너먼트에 도전할 의향이 있나요?',t:'yn'}
 ];
 const $=id=>document.getElementById(id);
@@ -1183,9 +1184,11 @@ function smoothLayout(mutate){
   });
 }
 
+const zeusIsField=el=>!!(el&&el.matches&&el.matches('input,textarea'));
+const zeusFieldOn=()=>zeusIsField(document.activeElement);
+function zeusBlurField(){const a=document.activeElement;if(zeusIsField(a)){try{a.blur();}catch(e){}}}
 const zeusFull={l:0,p:0};
 const zeusKind=()=>innerWidth>=900?'l':'p';
-const zeusFieldOn=()=>{const a=document.activeElement;return !!(a&&a.matches&&a.matches('input,textarea'));};
 function zeusSampleFull(){
   const k=zeusKind(),h=Math.round(innerHeight);
   if(!(h>0))return;
@@ -1218,6 +1221,7 @@ function zeusVisibleHeight(base){
 }
 (function setupMobileKeyboard(){
   const mobileQuery=matchMedia('(max-width:899px)');
+  const CLOSE_SLACK=75;
   const viewport=window.visualViewport||null;
   let baseHeight=viewport?viewport.height:window.innerHeight;
   let focusedField=null;
@@ -1228,7 +1232,7 @@ function zeusVisibleHeight(base){
   let fallbackTimer=0;
   let lastW=innerWidth,kbMin=0;
 
-  const isField=el=>!!(el&&el.matches&&el.matches('input,textarea'));
+  const isField=zeusIsField;
   const wrap=()=>document.querySelector('.wrap');
   const visibleHeight=()=>zeusVisibleHeight(baseHeight);
   const visibleTop=()=>viewport&&Number.isFinite(viewport.offsetTop)?viewport.offsetTop:0;
@@ -1291,12 +1295,12 @@ function zeusVisibleHeight(base){
   function closeKeyboard(force=false){
     if(!keyboardDetected)return;
     const height=visibleHeight();
-    if(!force&&height<baseHeight-75)return;
+    if(!force&&height<baseHeight-CLOSE_SLACK)return;
     keyboardDetected=false;kbMin=0;
     clearTimeout(closeTimer);
     clearTimeout(fallbackTimer);
     baseHeight=Math.max(baseHeight,height);
-    if(height>=baseHeight-75)baseHeight=height;
+    if(height>=baseHeight-CLOSE_SLACK)baseHeight=height;
     smoothLayout(()=>{
       document.body.classList.remove('keyboard-open');
       applyViewport(height,0);
@@ -1315,7 +1319,7 @@ function zeusVisibleHeight(base){
       closeTimer=0;
       const height=visibleHeight();
       const stillFocused=isField(document.activeElement);
-      if(height>=baseHeight-75||(!stillFocused&&force))closeKeyboard(true);
+      if(height>=baseHeight-CLOSE_SLACK||(!stillFocused&&force))closeKeyboard(true);
     },force?650:300);
   }
 
@@ -1346,7 +1350,7 @@ function zeusVisibleHeight(base){
         applyViewport(height,visibleTop());
         scheduleCenter(focusedField,100);
       }else if(keyboardDetected){
-        if(height>=baseHeight-75)scheduleClose(false);
+        if(height>=baseHeight-CLOSE_SLACK)scheduleClose(false);
         else applyViewport(height,visibleTop());
       }else{
         applyViewport(height,visibleTop());
@@ -1355,8 +1359,7 @@ function zeusVisibleHeight(base){
     }
 
     if(keyboardDetected){
-      if(height>=baseHeight-75)scheduleClose(true);
-      else scheduleClose(true);
+      scheduleClose(true);
     }else{
       baseHeight=Math.max(baseHeight,height);
       applyViewport(height,0);
@@ -1432,7 +1435,6 @@ function zeusVisibleHeight(base){
 
 (function fitAppHeight(){
   const root=document.documentElement,body=document.body;
-  const isField=el=>!!(el&&el.matches&&el.matches('input,textarea'));
   const kbUp=()=>{const e=zeusEstFull();return zeusFieldOn()&&innerHeight<e-Math.max(80,e*.08);};
   const typing=()=>body.classList.contains('keyboard-open')||body.classList.contains('tablet-keyboard-open')||(zeusFieldOn()&&!(zeusFull[zeusKind()]>0&&!kbUp()));
   let frame=0,lastW=innerWidth,flipUntil=0;
@@ -1509,8 +1511,9 @@ function zeusVisibleHeight(base){
   let kbMinH=0;
   const BRAND_TITLE_MARGIN=6;
 
-  const isField=el=>!!(el&&el.matches&&el.matches('input,textarea'));
+  const isField=zeusIsField;
   const fieldBase=m=>isField(document.activeElement)?Math.max(zeusEstFull('l'),m.reference):m.reference;
+  const growBase=m=>{baseHeight=Math.max(baseHeight,m.reference,window.innerHeight||0,document.documentElement.clientHeight||0);};
   let vkOverlay=false;
   function viewportMetrics(){
     const vkRect=navigator.virtualKeyboard&&navigator.virtualKeyboard.boundingRect;
@@ -1720,7 +1723,7 @@ function zeusVisibleHeight(base){
     clearTimeout(revealTimer);
     document.body.classList.remove('tablet-keyboard-open');
     resetBrandTitleAdjustments();
-    baseHeight=Math.max(baseHeight,metrics.reference,window.innerHeight||0,document.documentElement.clientHeight||0);
+    growBase(metrics);
     releaseTabletViewport();
     if(!fieldFocused)stopMonitor();
     if(restoreSlide)restoreFormPosition(previousSlideTop);
@@ -1731,10 +1734,7 @@ function zeusVisibleHeight(base){
     if(!isTabletDesktop)return;
     clearFormRestoreMotion();
 
-    const active=document.activeElement;
-    if(isField(active)){
-      try{active.blur();}catch(error){}
-    }
+    zeusBlurField();
     if(keyboardOpen)closeTabletKeyboard(true,false);
 
     clearTimeout(closeCheckTimer);closeCheckTimer=0;
@@ -1751,7 +1751,7 @@ function zeusVisibleHeight(base){
     stopMonitor();
 
     const metrics=viewportMetrics();
-    baseHeight=Math.max(baseHeight,metrics.reference,window.innerHeight||0,document.documentElement.clientHeight||0);
+    growBase(metrics);
     lastVisibleHeight=baseHeight;
     releaseTabletViewport();
 
@@ -1763,16 +1763,13 @@ function zeusVisibleHeight(base){
   window.__zeusResetTabletKeyboard=resetTabletKeyboardForNavigation;
   function dismissTabletKeyboard(){
     if(!isTabletDesktop)return;
-    const active=document.activeElement;
-    if(isField(active)){
-      try{active.blur();}catch(error){}
-    }
+    zeusBlurField();
     if(keyboardOpen)closeTabletKeyboard(true,true);
     else{
       document.body.classList.remove('tablet-keyboard-open');
       resetBrandTitleAdjustments();
       const metrics=viewportMetrics();
-      baseHeight=Math.max(baseHeight,metrics.reference,window.innerHeight||0,document.documentElement.clientHeight||0);
+      growBase(metrics);
       releaseTabletViewport();
     }
     fieldFocused=false;
@@ -1858,8 +1855,7 @@ function zeusVisibleHeight(base){
       if(keyboardOpen&&keyboardResizeObserved&&height>=baseHeight-keyboardCloseTolerance()){
         scheduleClose(false);
       }
-      if(keyboardOpen&&(!fromMonitor||heightChanged))scheduleReveal(90);
-      if(keyboardOpen&&(!fromMonitor||heightChanged))scheduleBrandTitlePosition(heightChanged);
+      if(keyboardOpen&&(!fromMonitor||heightChanged)){scheduleReveal(90);scheduleBrandTitlePosition(heightChanged);}
     }else{
       if(keyboardOpen){
         scheduleClose(true);
@@ -1902,10 +1898,7 @@ function zeusVisibleHeight(base){
     if(!isTabletDesktop||!keyboardOpen||isField(event.target))return;
     const control=event.target&&event.target.closest&&event.target.closest('button,a,select,[contenteditable="true"]');
     if(control)return;
-    const active=document.activeElement;
-    if(isField(active)){
-      try{active.blur();}catch(error){}
-    }
+    zeusBlurField();
   },true);
 
   document.addEventListener('pointerup',event=>{
@@ -2150,7 +2143,7 @@ function show(id){
   current.classList.add('leaving');
   const active=document.activeElement;
   const kbUp=document.body.classList.contains('pad-portrait')&&(document.body.classList.contains('keyboard-open')||(active&&active.matches&&active.matches('input,textarea')));
-  if(active&&active.matches&&active.matches('input,textarea')){try{active.blur();}catch(error){}}
+  zeusBlurField();
   if(kbUp){window.__zeusPadHold=true;zeusKbSettle(tok,()=>{window.__zeusPadHold=false;if(tok===showTok)showNow('home');});return;}
   showTimer=setTimeout(()=>{showTimer=0;showNow('home');},170);
 }
@@ -2291,7 +2284,7 @@ function initAgeSlider(q,start,onChange){
 async function getNickname(uid){
   const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),45000);
   try{
-    const r=await fetch(`${CFG.nickUrl}/api/nickname?id=${encodeURIComponent(uid)}`,{signal:ctl.signal});
+    const r=await fetch(`${CFG.nickUrl}?id=${encodeURIComponent(uid)}`,{signal:ctl.signal});
     const d=await r.json();
     if(!r.ok)throw new Error(d.error||'조회 실패');
     return d;
@@ -2310,7 +2303,14 @@ function renderNickRow(){
   const v=$('nickVal'),w=$('nickWarn'),b=$('send');
   if(v){
     v.textContent=(nickState==='ok'||nickState==='nokrw')?A.nick:nickState==='loading'?'확인 중...':'확인할 수 없음';
-    if(w)w.hidden=nickState!=='fail'&&nickState!=='nokrw';
+    if(w){
+      w.hidden=nickState!=='fail'&&nickState!=='nokrw';
+      const msg=nickState==='nokrw'?'대한민국 계정이 아닙니다.':'닉네임을 확인할 수 없습니다';
+      w.title=msg;w.setAttribute('aria-label',msg);
+    }
+    const e=$('err');
+    if(e&&nickState==='nokrw'){e.textContent='대한민국 계정이 아닙니다.';e.dataset.nick='1';e.classList.add('on');}
+    else if(e&&e.dataset.nick){e.textContent='';delete e.dataset.nick;e.classList.remove('on');}
   }
   if(b)b.disabled=nickState!=='ok';
 }
@@ -2318,7 +2318,7 @@ function renderNickRow(){
   const b=document.body,r=document.documentElement;
   const KB=['keyboard-open','tablet-keyboard-open'];
   const TV=['--tablet-visual-height','--tablet-visual-top'];
-  const fieldOn=()=>{const a=document.activeElement;return !!(a&&a.matches&&a.matches('input,textarea'))};
+  const fieldOn=zeusFieldOn;
   const dirty=()=>KB.some(c=>b.classList.contains(c))||TV.some(v=>r.style.getPropertyValue(v));
   let strikes=0,lastClean=0;
   function clean(){
@@ -2353,7 +2353,7 @@ function stepImpl(i,options={}){
      const startAge=Math.max(q.min,Math.min(q.max,Number.isFinite(parsed)?parsed:q.min));
      f=`<div class="age" id="ageSlider" role="slider" tabindex="0" aria-label="${esc(q.l)}" aria-valuemin="${q.min}" aria-valuemax="${q.max}" aria-valuenow="${startAge}" aria-valuetext="${startAge}세"><div class="age-inner" id="ageInner"><div class="age-rail"><div class="age-fill"></div></div><div class="age-thumb"><span class="age-bubble"><b id="ageNum">${startAge}</b><i>세</i></span></div></div><div class="age-ends"><span>${q.min}세</span><span>${q.max}세</span></div></div>${q.note?`<p class="age-note">${esc(q.note)}</p>`:''}`;
   }
-  else if(q.t==='area')f=`<textarea id="zeusAnswerField" ${answerFieldHints} ${q.ph?`placeholder="${esc(q.ph)}"`:''}></textarea>`;
+  else if(q.t==='area')f=`<textarea id="zeusAnswerField" ${answerFieldHints} ${q.ph?`placeholder="${esc(q.ph)}"`:''}></textarea>${q.max?'<p class="answer-count" id="answerCount" aria-live="polite"></p>':''}`;
   else f=`<input type="text" id="zeusAnswerField" ${answerFieldHints} ${q.ph?`placeholder="${esc(q.ph)}"`:''}>`;
   const answerFieldForm=(q.t==='yn'||q.t==='range')?f:`<div class="answer-form" role="group" aria-label="답변 입력">${f}</div>`;
   const stageHtml=`
@@ -2402,6 +2402,11 @@ function stepImpl(i,options={}){
       });
     }
     ['focus','input'].forEach(e=>f1.addEventListener(e,()=>{hide();read();}));
+    const counter=$('answerCount');
+    if(counter&&q.max){
+      const count=()=>{const n=f1.value.trim().length;counter.textContent=n+' / '+q.max+'자';counter.classList.toggle('over',n>q.max);};
+      count();f1.addEventListener('input',count);
+    }
     f1.addEventListener('keydown',(e)=>{
       if(e.key==='Enter'){
         if(q.t==='area'){
@@ -2434,6 +2439,7 @@ function stepImpl(i,options={}){
     read();const v=A[q.k]||'';
     if(!v){err.textContent='답변을 입력해 주세요.';err.classList.add('on');return}
     if(q.k==='uid'&&!uidOk(v)){err.textContent='게임 UID를 다시 확인해주세요.';err.classList.add('on');return}
+    if(q.max&&String(v).length>q.max){err.textContent=q.max+'자까지 쓸 수 있어요.';err.classList.add('on');return}
     if(q.k==='uid'&&A.nickFor!==v)startNickLookup(v);
     if(fromConfirm){fromConfirm=false;confirmV()}else if(i<Q.length-1)step(i+1);else confirmV();
   };
@@ -2483,7 +2489,7 @@ function zeusTop(){
 (function zeusKbBackup(){
   const vv=window.visualViewport;if(!vv)return;
   const b=document.body,r=document.documentElement;let raf=0;
-  const field=()=>{const a=document.activeElement;return a&&a.matches&&a.matches('input,textarea')?a:null};
+  const field=()=>zeusFieldOn()?document.activeElement:null;
   function update(){
     raf=0;
     const f=field(),kb=Math.round(innerHeight-vv.height-vv.offsetTop);
@@ -2511,8 +2517,7 @@ function zeusTop(){
 function confirmV(){
   draftStage='confirm';fromConfirm=false;
   {
-    const a=document.activeElement;
-    if(a&&a.matches&&a.matches('input,textarea')){try{a.blur()}catch(e){}}
+    zeusBlurField();
     try{window.__zeusResetTabletKeyboard&&window.__zeusResetTabletKeyboard()}catch(e){}
     try{window.__zeusCloseKeyboard&&window.__zeusCloseKeyboard()}catch(e){}
     zeusTop();
@@ -2549,13 +2554,7 @@ async function collectDeviceInfo(){
       if(hints.model&&String(hints.model).trim())deviceModel=String(hints.model).trim();
     }
   }catch(e){}
-  let deviceFp='';
-  try{
-    const w=Math.max(screen.width||0,screen.height||0),h=Math.min(screen.width||0,screen.height||0);
-    let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
-    deviceFp=[String(os).split(' ')[0],w+'x'+h,window.devicePixelRatio||1,tz,navigator.maxTouchPoints||0,navigator.hardwareConcurrency||0].join('|');
-  }catch(e){}
-  return {os:String(os).slice(0,100),deviceModel:String(deviceModel).slice(0,100),deviceFp:deviceFp.slice(0,300)};
+  return {os:String(os).slice(0,100),deviceModel:String(deviceModel).slice(0,100)};
 }
 async function submit(){
   if(nickState!=='ok')return;
@@ -2623,7 +2622,7 @@ function loadHallImage(item,img){
       const timeoutId=setTimeout(()=>finish(false),15000);
       img.onload=()=>finish(true);
       img.onerror=()=>finish(false);
-      const imageUrl=CFG.hallImageUrl+'?id='+encodeURIComponent(item.id)+(attempt?'&retry=1':'');
+      const imageUrl=CFG.hallImageUrl+'?id='+encodeURIComponent(item.id)+'&v='+encodeURIComponent(String(Number(item.modifiedAt)||0))+(attempt?'&retry=1':'');
       img.src=imageUrl;
     };
     tryLoad();
@@ -2900,7 +2899,7 @@ $('goHall').addEventListener('click',hall);
 </script>
 <script>
 (function padPortrait(){
-  const root=document.documentElement,body=document.body,isF=el=>el&&el.matches&&el.matches('input,textarea');
+  const root=document.documentElement,body=document.body,isF=zeusIsField;
   let stable=0,w0=innerWidth,raf=0,focusAt=0,noKbAt=0,hadKb=false,offSince=0;
   const layoutH=()=>Math.min(innerHeight,root.clientHeight||innerHeight);
   function update(){

@@ -7,8 +7,35 @@ const json = (data, status = 502) => new Response(JSON.stringify(data), {
   }
 });
 
-// FAQ 사진: 한 번 올린 사진은 내용이 바뀌지 않으므로(수정 시 새 ID) 브라우저·엣지에 캐시해서
-// Apps Script 호출을 줄인다.
+let live = null;
+async function liveIds(env, request, waitUntil) {
+  if (live && live.exp > Date.now()) return live.set;
+  const key = new Request(new URL('/api/__faq-live-media', request.url).toString());
+  const cache = typeof caches !== 'undefined' ? caches.default : null;
+  let ids = null;
+  if (cache) {
+    const hit = await cache.match(key);
+    if (hit) { try { ids = (await hit.json()).ids; } catch (error) { ids = null; } }
+  }
+  if (!Array.isArray(ids)) {
+    const url = new URL(env.APPS_SCRIPT_URL);
+    url.searchParams.set('action', 'faqMedia');
+    const res = await fetch(url.toString(), { headers: { 'Accept': 'application/json' }, redirect: 'follow' });
+    const j = JSON.parse(await res.text());
+    if (!j || !Array.isArray(j.ids)) throw new Error('live_media');
+    ids = j.ids;
+    if (cache) {
+      const put = cache.put(key, new Response(JSON.stringify({ ids }), {
+        headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=15' }
+      }));
+      if (waitUntil) waitUntil(put); else await put;
+    }
+  }
+  live = { set: new Set(ids), exp: Date.now() + 10 * 1000 };
+  return live.set;
+}
+
+const BROWSER_CACHE = 'private, max-age=604800, immutable';
 export async function onRequestGet({ request, env, waitUntil }) {
   if (!env.APPS_SCRIPT_URL) return json({ error: 'service_not_configured' }, 500);
 
@@ -16,11 +43,27 @@ export async function onRequestGet({ request, env, waitUntil }) {
   const id = String(requestUrl.searchParams.get('id') || '').trim();
   if (!/^[a-zA-Z0-9_-]{6,200}$/.test(id)) return json({ error: 'invalid_image_id' }, 400);
 
+  try {
+    if (!(await liveIds(env, request, waitUntil)).has(id)) return json({ error: 'not_found' }, 404);
+  } catch (error) {
+    return json({ error: 'upstream_error' }, 502);
+  }
+  const etag = '"' + id + '"';
+  if (request.headers.get('If-None-Match') === etag) {
+    return new Response(null, { status: 304, headers: { 'ETag': etag, 'Cache-Control': BROWSER_CACHE } });
+  }
+  const toBrowser = res => {
+    const h = new Headers(res.headers);
+    h.set('Cache-Control', BROWSER_CACHE);
+    h.set('ETag', etag);
+    return new Response(res.body, { status: res.status, headers: h });
+  };
+
   const cacheKey = new Request(new URL('/api/faq-image?id=' + encodeURIComponent(id), request.url).toString());
   const cache = typeof caches !== 'undefined' ? caches.default : null;
   if (cache) {
     const hit = await cache.match(cacheKey);
-    if (hit) return hit;
+    if (hit) return toBrowser(hit);
   }
 
   try {
@@ -62,7 +105,7 @@ export async function onRequestGet({ request, env, waitUntil }) {
       }
     });
     if (cache) waitUntil(cache.put(cacheKey, response.clone()));
-    return response;
+    return toBrowser(response);
   } catch (error) {
     return json({ error: 'upstream_error' }, 502);
   }
