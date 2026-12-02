@@ -1,0 +1,11 @@
+# 정적 파일(manager.js, faq.js, motion/*.html, css 등)에 붙는 보안 헤더
+# Functions 가 처리하는 경로(/, /api/*)는 functions/_middleware.js 가 같은 헤더를 붙인다.
+/*
+  X-Frame-Options: SAMEORIGIN
+  Content-Security-Policy: frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=31536000
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin
+  ! Access-Control-Allow-Origin
