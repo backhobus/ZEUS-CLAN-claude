@@ -7,6 +7,10 @@ const json = (data, status = 502) => new Response(JSON.stringify(data), {
   }
 });
 
+// SVG 등 스크립트를 담을 수 있는 형식은 내보내지 않는다.
+const ALLOWED_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
+const isAllowedImage = type => ALLOWED_IMAGE_TYPES.has(String(type || '').split(';')[0].trim().toLowerCase());
+
 let live = null;
 async function liveIds(env, request, waitUntil) {
   if (live && live.exp > Date.now()) return live.set;
@@ -63,7 +67,7 @@ export async function onRequestGet({ request, env, waitUntil }) {
   const cache = typeof caches !== 'undefined' ? caches.default : null;
   if (cache) {
     const hit = await cache.match(cacheKey);
-    if (hit) return toBrowser(hit);
+    if (hit && isAllowedImage(hit.headers.get('Content-Type'))) return toBrowser(hit);
   }
 
   try {
@@ -87,8 +91,11 @@ export async function onRequestGet({ request, env, waitUntil }) {
 
     const mimeType = String(result?.mimeType || '').toLowerCase();
     const base64 = String(result?.base64 || '');
-    if (result?.error || !/^image\/[a-z0-9.+-]+$/.test(mimeType) || !base64) {
+    if (result?.error || !base64) {
       return json({ error: result?.error || 'image_unavailable' }, 404);
+    }
+    if (!isAllowedImage(mimeType)) {
+      return json({ error: 'unsupported_image_type' }, 415);
     }
 
     const binary = atob(base64);
@@ -101,7 +108,8 @@ export async function onRequestGet({ request, env, waitUntil }) {
         'Content-Type': mimeType,
         'Content-Length': String(bytes.byteLength),
         'Cache-Control': 'public, max-age=604800',
-        'X-Content-Type-Options': 'nosniff'
+        'X-Content-Type-Options': 'nosniff',
+        'Content-Security-Policy': "default-src 'none'; sandbox"
       }
     });
     if (cache) waitUntil(cache.put(cacheKey, response.clone()));

@@ -47,7 +47,7 @@
     if(!warm)return;
     warm=false;
     restoreDraw.forEach(function(f){f();});restoreDraw=[];
-    try{window.parent.postMessage({zeusEvt:'warm'},'*');}catch(e){}
+    try{window.parent.postMessage({zeusEvt:'warm'},location.origin);}catch(e){}
   }
   setTimeout(finishWarm,20000);
 
@@ -87,7 +87,7 @@
   }
 
   window.addEventListener('message',function(e){
-    if(e.source!==window.parent||!e.data||typeof e.data.zeus!=='string')return;
+    if(e.origin!==location.origin||e.source!==window.parent||!e.data||typeof e.data.zeus!=='string')return;
     var c=e.data.zeus;
     if(c==='play')play();else if(c==='pause')pause();else if(c==='replay')replay();
   });

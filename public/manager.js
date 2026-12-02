@@ -88,7 +88,7 @@
   });
   var warmWaiters={};
   window.addEventListener('message',function(e){
-    if(!e.data||e.data.zeusEvt!=='warm')return;
+    if(e.origin!==location.origin||!e.data||e.data.zeusEvt!=='warm')return;
     for(var i=0;i<frames.length;i++){
       if(frames[i]&&frames[i].contentWindow===e.source){frames[i].__zWarm=true;if(warmWaiters[i])warmWaiters[i]();}
     }
@@ -135,7 +135,7 @@
   /* ---- 재생 제어 ---- */
   function send(i,cmd){
     var f=frames[i];if(!f)return;
-    var post=function(){try{f.contentWindow.postMessage({zeus:cmd},'*');}catch(e){}};
+    var post=function(){try{f.contentWindow.postMessage({zeus:cmd},location.origin);}catch(e){}};
     post();
     /* 아직 로드 중이면 load 후 한 번 더 보냄 (브리지가 늦게 준비되는 경우) */
     if(cmd!=='pause'&&!f.__zLoaded){

@@ -116,7 +116,48 @@ function decodeClientHint(value) {
   return String(value || '').trim().replace(/^"|"$/g, '');
 }
 
+// 우리 페이지(같은 출처)의 브라우저에서 보낸 요청인지 확인한다. (CSRF 방어)
+//  - Sec-Fetch-Site 가 있으면(최신 브라우저) 반드시 same-origin
+//  - 없으면 Origin 이 우리 호스트와 같아야 한다. (브라우저는 POST 에 항상 Origin 을 붙인다)
+//  - 둘 다 없으면 브라우저 요청이 아니므로 거부
+function fromOurPage(request) {
+  const host = new URL(request.url).host;
+  const site = request.headers.get('Sec-Fetch-Site');
+  if (site) return site === 'same-origin';
+  const origin = request.headers.get('Origin');
+  if (!origin) return false;
+  try { return new URL(origin).host === host; } catch (error) { return false; }
+}
+
+// text/plain 등 CORS 프리플라이트를 우회하는 형식은 거부하고 JSON 만 받는다.
+function isJsonRequest(request) {
+  const type = String(request.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase();
+  return type === 'application/json';
+}
+
+// 닉네임은 클라이언트가 보낸 값을 믿지 않고 서버에서 UID 로 다시 조회한다.
+async function lookupNick(env, uid) {
+  const url = new URL('/api/nickname', env.NICK_URL);
+  url.searchParams.set('id', uid);
+  const res = await fetch(url.toString(), { headers: { 'Accept': 'application/json', 'X-Nick-Token': env.NICK_TOKEN } });
+  let j = null;
+  try { j = await res.json(); } catch (error) { j = null; }
+  if (res.ok && j && j.name) return { name: String(j.name), krw: j.krw === true };
+  if (j && j.error === 'not found') return null;
+  throw new Error('nick_lookup');
+}
+
 export async function onRequestPost({ request, env }) {
+  if (!fromOurPage(request)) {
+    return json({ ok: false, code: 'FORBIDDEN' }, 403);
+  }
+  if (!isJsonRequest(request)) {
+    return json({ ok: false, code: 'INVALID' }, 415);
+  }
+  if (Number(request.headers.get('Content-Length') || 0) > 20000) {
+    return json({ ok: false, code: 'INVALID' }, 413);
+  }
+
   const ip = String(request.headers.get('CF-Connecting-IP') || '').trim().toLowerCase();
   if (!ip || ip === 'unknown') {
     return json({ ok: false, code: 'IP_MISSING' }, 403);
@@ -147,6 +188,32 @@ export async function onRequestPost({ request, env }) {
     return json({ ok: false, code: 'INVALID' }, 400);
   }
 
+  // 서버 측 입력 검증 (클라이언트 화면의 제한과 동일하게)
+  const uid = cleanText(payload.uid, 30).toUpperCase();
+  const ageText = cleanText(payload.age, 10);
+  const age = /^\d{1,2}$/.test(ageText) ? Number(ageText) : NaN;
+  const why = cleanText(payload.why, 1001);
+  const tour = cleanText(payload.tour, 10);
+  if (!/^[0-9A-Z]{7,16}$/.test(uid) || uid.includes('O') || !/[A-Z]/.test(uid) ||
+      !(age >= 17 && age <= 60) ||
+      !why || why.length > 1000 ||
+      !['예', '아니요'].includes(tour)) {
+    return json({ ok: false, code: 'INVALID' }, 400);
+  }
+
+  // 닉네임 서버 재확인 (NICK_URL/NICK_TOKEN 이 설정된 경우)
+  let nick = cleanText(payload.nick, 100);
+  if (env.NICK_URL && env.NICK_TOKEN) {
+    let found;
+    try {
+      found = await lookupNick(env, uid);
+    } catch (error) {
+      return json({ ok: false, code: 'UPSTREAM_ERROR' }, 502);
+    }
+    if (!found || !found.krw) return json({ ok: false, code: 'INVALID' }, 400);
+    nick = cleanText(found.name, 100);
+  }
+
   let browserId = getBrowserId(request);
   const cookieToSet = browserId ? '' : browserCookie(browserId = crypto.randomUUID());
 
@@ -158,11 +225,11 @@ export async function onRequestPost({ request, env }) {
   const deviceModel = cleanText(hintedModel || payload.deviceModel, 100, '기종 확인 불가');
 
   const allowedPayload = {
-    nick: cleanText(payload.nick, 100),
-    uid: cleanText(payload.uid, 30).toUpperCase(),
-    age: cleanText(payload.age, 100),
-    why: cleanText(payload.why, 2000),
-    tour: cleanText(payload.tour, 10),
+    nick,
+    uid,
+    age: String(age),
+    why,
+    tour,
     ipAddress: ip,
     // 차단 IP도 신청은 받고, Apps Script에서 확인 대상으로 표시합니다.
     ipBlocked: isBlockedIp(ip, getBlockedIps(env.BLOCKED_APPLICATION_IPS)),
