@@ -39,9 +39,9 @@ label.lb{display:block;font-size:13.5px;font-weight:700;color:var(--mut);margin:
 .who{display:inline-flex;align-items:center;gap:8px;min-width:0;max-width:100%;box-sizing:border-box;padding:5px 5px 5px 14px;border-radius:999px;border:1px solid rgba(233,196,106,.45);background:rgba(233,196,106,.1)}
 .who-nick{min-width:0;font-size:15px;font-weight:800;color:#f6dc9b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .who-role{flex:none;padding:3px 10px;border-radius:999px;background:linear-gradient(90deg,#f2cf5a,#e9c46a);color:#1a1405;font-size:12px;font-weight:800;line-height:1.4}
-.who-role.super{background:linear-gradient(90deg,#ff3b3b,#e10600);color:#fff}
-.who-role.legend{background:linear-gradient(90deg,#b46cff,#8b2cf5);color:#fff}
-.who-role.hero{background:linear-gradient(90deg,#ffa53b,#f26a00);color:#fff}
+.who-role.super,.who-role.admin{background:linear-gradient(90deg,#ff3b3b,#e10600);color:#fff}
+.who-role.legend{background:#ba55d3;color:#fff}
+.who-role.hero{background:#ffa500;color:#1a1405}
 .wrap{max-width:980px;margin:0 auto;padding:20px 16px 60px}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
 .bar .note{margin:0}
