@@ -612,7 +612,7 @@
   function setWho(){
     var w=$('fqWho');
     if(!session){w.hidden=true;w.textContent='';return;}
-    w.textContent='';w.appendChild(el('b','who-nick',session.nick+'님'));
+    w.textContent='';w.appendChild(el('b','who-nick',session.nick));
     var r=roleOf(session);if(r)w.appendChild(el('span','who-role '+r[1],r[0]));
     w.hidden=false;
     $('fqWrite').textContent=session.isSuper||session.isAdmin?'글쓰기 · 글 관리':'글쓰기 · 내 글 관리';
