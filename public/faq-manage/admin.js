@@ -225,7 +225,7 @@ var posts=[];
 function isAdminRes(j){return !!(j&&j.email&&String(j.email).indexOf('uid:')!==0);}
 function enterApp(){
   $('loginView').classList.add('hidden');$('appView').classList.remove('hidden');
-  $('who').textContent=session.nick+'님'+(session.isSuper?' · 전체 관리':'');
+  var w=$('who');w.textContent='';w.appendChild(el('b','who-nick',session.nick+'님'));w.appendChild(el('span','who-role',session.isSuper?'전체 관리자':session.isAdmin?'관리자':'클랜원'));
   $('permNote').textContent=session.isSuper?'전체 관리자라서 모든 글을 수정·삭제할 수 있어요.':session.isAdmin?'내 글은 수정·삭제하고, 다른 클랜원의 글은 삭제할 수 있어요. 다른 관리자의 글은 삭제할 수 없어요.':'내가 쓴 글만 수정·삭제할 수 있어요.';
   $('allDrafts').classList.toggle('hidden',!session.isSuper);
   $('adminLog').classList.toggle('hidden',!session.isSuper);
@@ -1870,7 +1870,6 @@ function openPwDialog(){
   dlgShow();
   setTimeout(function(){cur.focus();},30);
 }
-$('pwBtn').addEventListener('click',openPwDialog);
 
 var PEEK_SIZE={1:'.75em',2:'.875em',4:'1.25em',5:'1.55em',6:'1.9em'},PEEK_COLOR={};
 PALETTE.forEach(function(p){PEEK_COLOR[p[0]]=p[1];});
