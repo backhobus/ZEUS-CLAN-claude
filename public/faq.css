@@ -107,9 +107,7 @@ body.faq-open{overflow:hidden}
 .fc-green{color:#32cd32}.fc-lime{color:#00ff00}.fc-teal{color:#008080}.fc-aqua{color:#00ffff}
 .fc-navy{color:#000080}.fc-blue{color:#1e90ff}.fc-purple{color:#ba55d3}.fc-fuchsia{color:#ff00ff}
 .fc-orange{color:#ffa500}.fc-pink{color:#ffc0cb}
-.fq-who{position:absolute;z-index:3;top:calc(env(safe-area-inset-top,0px) + 14px);right:max(18px,env(safe-area-inset-right,0px));height:48px;max-width:calc(50% - 50px);display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:1px;font-size:13.5px;line-height:1.25;color:var(--gold2,#f6dc9b);font-weight:700;text-align:right}
-.fq-who-n,.fq-who-r{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fq-who-r{font-size:11.5px;font-weight:600;opacity:.78}
+.fq-who{margin:8px 0 0;font-size:13.5px;font-weight:700;color:var(--gold2,#f6dc9b);overflow-wrap:anywhere}
 .fq-who[hidden]{display:none}
 .fq-tools{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:-8px auto 26px;padding:0 16px}
 .fq-tools[hidden]{display:none}
@@ -159,10 +157,12 @@ body.faq-open{overflow:hidden}
 .fq-reply>.fq-c-box{background:#161b26}
 .fq-c-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;font-size:13px;color:var(--mut,#9aa3b5)}
 .fq-c-nick{color:var(--gold2,#f6dc9b);font-weight:700;font-size:14px}
-.fq-c-mention{margin-right:6px;color:#4ea8ff;font-weight:700}
-.fq-cm-in{display:flex;align-items:flex-start;gap:8px}
-.fq-cm-in .fq-cm-ta{flex:1;min-width:0}
-.fq-cm-to{flex:none;max-width:40%;padding-top:10px;color:#4ea8ff;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fq-c-mention{color:#4ea8ff;font-weight:700}
+.fq-cm-hl{display:grid}
+.fq-cm-hl>.fq-cm-ta{grid-area:1/1;min-width:0;margin:0;font:400 15px/1.6 'Noto Sans KR',sans-serif;letter-spacing:normal;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal}
+.fq-cm-hl>textarea.fq-cm-ta{resize:none;overflow:hidden;background:transparent;color:transparent;caret-color:#eef0f5}
+.fq-cm-hl>.fq-cm-back{pointer-events:none;border-color:transparent;color:#eef0f5}
+.fq-cm-at{color:#4ea8ff;font-weight:400}
 .fq-c-ed{font-size:12px}
 .fq-c-text{margin-top:6px;font-size:15px;line-height:1.7;color:#dfe3ea;white-space:pre-wrap;overflow-wrap:anywhere}
 .fq-c-text[hidden],.fq-c-act[hidden]{display:none}
@@ -174,6 +174,5 @@ body.faq-open{overflow:hidden}
   .fq-cm-row{flex-wrap:wrap}
 }
 @media(min-width:900px){
-  .fq-who{top:28px;height:56px;right:32px}
 }
 #faqView.fq-dopen .fq-who{display:none}
