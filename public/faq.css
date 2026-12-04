@@ -105,3 +105,63 @@ body.faq-open{overflow:hidden}
 .fc-green{color:#32cd32}.fc-lime{color:#00ff00}.fc-teal{color:#008080}.fc-aqua{color:#00ffff}
 .fc-navy{color:#000080}.fc-blue{color:#1e90ff}.fc-purple{color:#ba55d3}.fc-fuchsia{color:#ff00ff}
 .fc-orange{color:#ffa500}.fc-pink{color:#ffc0cb}
+/* ---------- 클랜원 로그인 · 닉네임 · 메뉴 ---------- */
+#faqView .who{font-size:13.5px;color:var(--gold2,#f6dc9b);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fq-user{position:absolute;z-index:2;top:calc(env(safe-area-inset-top,0px) + 14px);right:max(18px,env(safe-area-inset-right,0px));left:76px;height:48px;display:flex;align-items:center;justify-content:flex-end;min-width:0;text-align:right}
+.fq-user[hidden],.fq-bar[hidden],.fq-auth[hidden]{display:none}
+.fq-scroll.authed .fq-head{padding-top:calc(env(safe-area-inset-top,0px) + 72px)}
+.fq-bar{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:1680px;margin:0 auto 22px;padding:0 16px}
+.fq-pill{display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:10px;border:1.5px solid var(--line,rgba(233,196,106,.38));background:#141821;color:var(--gold2,#f6dc9b);font:700 13.5px 'Noto Sans KR',sans-serif;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:border-color .2s}
+.fq-pill.primary{background:linear-gradient(135deg,#f6dc9b,#e9c46a);color:#15120a;border-color:transparent}
+.fq-pill[hidden]{display:none}
+.fq-pill:focus-visible{outline:2px solid var(--gold2,#f6dc9b);outline-offset:2px}
+@media(hover:hover){.fq-pill:hover{border-color:#fff3c4}}
+.fq-auth{padding:0 16px calc(env(safe-area-inset-bottom,0px) + 40px)}
+@media(min-width:900px){
+  .fq-user{top:28px;height:56px;right:32px;left:110px}
+  .fq-scroll.authed .fq-head{padding-top:96px}
+}
+
+/* ---------- 댓글 · 답글 ---------- */
+.fq-cm{margin-top:40px;padding-top:24px;border-top:1px solid rgba(255,255,255,.08)}
+.fq-cm-h{margin:0 0 14px;font-size:19px;font-weight:800;color:#fff}
+.fq-cm-h span{color:var(--gold2,#f6dc9b)}
+.fq-cform{margin:0 0 18px}
+.fq-cta{width:100%;box-sizing:border-box;min-height:84px;resize:vertical;border-radius:12px;border:1.5px solid rgba(255,255,255,.12);background:#0d1017;color:#eef0f5;padding:12px 14px;font:15px/1.6 'Noto Sans KR',sans-serif;outline:none}
+.fq-cta:focus{border-color:var(--line,rgba(233,196,106,.38))}
+.fq-crow{display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap}
+.fq-cerr{color:#ff6b6b;font-size:13.5px;flex:1;min-width:0}
+.fq-ccnt{font-size:12.5px;color:var(--mut,#9aa3b5);font-variant-numeric:tabular-nums}
+.fq-cbtns{display:flex;gap:6px}
+.fq-cbtn{height:34px;padding:0 14px;border-radius:10px;border:1.5px solid var(--line,rgba(233,196,106,.38));background:#141821;color:var(--gold2,#f6dc9b);font:700 13.5px 'Noto Sans KR',sans-serif;cursor:pointer}
+.fq-cbtn.primary{background:linear-gradient(135deg,#f6dc9b,#e9c46a);color:#15120a;border-color:transparent}
+.fq-cbtn:disabled{opacity:.5}
+.fq-c{margin-top:12px}
+.fq-cbox{background:#121620;border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:12px 14px}
+.fq-c.reply>.fq-cbox{background:#0f131b;border-color:rgba(233,196,106,.16)}
+.fq-ckids{margin-left:18px;padding-left:12px;border-left:2px solid rgba(233,196,106,.28)}
+.fq-c[data-depth="5"] .fq-ckids{margin-left:0}
+.fq-chead{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;font-size:13px;color:var(--mut,#9aa3b5)}
+.fq-chead .fq-nick{font-size:13.5px}
+.fq-rtag{flex-basis:100%;font-size:12.5px;font-weight:700;color:#c9963a}
+.fq-ctext{margin:8px 0 0;font-size:15px;line-height:1.7;color:#dfe3ea;white-space:pre-wrap;overflow-wrap:anywhere}
+.fq-ctext.gone{color:var(--mut,#9aa3b5);font-style:italic}
+.fq-cacts{display:flex;gap:14px;margin-top:8px}
+.fq-cacts[hidden]{display:none}
+.fq-clink{background:none;border:0;padding:2px 0;color:var(--mut,#9aa3b5);font:700 13px 'Noto Sans KR',sans-serif;cursor:pointer}
+.fq-clink:hover{color:var(--gold2,#f6dc9b)}
+.fq-clink.danger:hover{color:#ff8f8f}
+.fq-cslot .fq-cform{margin:10px 0 0}
+.fq-pnote{color:var(--mut,#9aa3b5);font-size:14px;line-height:1.6;margin:8px 0}
+
+/* ---------- 전체 관리자: 회원 임시저장 ---------- */
+.fq-panel{z-index:3}
+.fq-panel .fq-art h1{margin-bottom:6px}
+.fq-dlist{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+.fq-ditem{display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%;text-align:left;padding:14px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.07);background:#121620;color:inherit;font:inherit;cursor:pointer}
+@media(hover:hover){.fq-ditem:hover{border-color:rgba(233,196,106,.38)}}
+.fq-dtitle{font-size:16.5px;color:#fff}
+.fq-dtitle.none{color:var(--mut,#9aa3b5)}
+.fq-dex{font-size:14px;color:var(--mut,#9aa3b5);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fq-dmeta{font-size:12.5px;color:var(--mut,#9aa3b5)}
+.fq-linkbtn{background:none;border:0;padding:0;margin:0 0 14px;color:var(--mut,#9aa3b5);font:700 14px 'Noto Sans KR',sans-serif;cursor:pointer}
