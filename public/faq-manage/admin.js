@@ -81,6 +81,7 @@ function limitInput(f,max,clean){
   });
 }
 function uidClean(v){return v.toUpperCase().replace(/[^0-9A-Z]/g,'');}
+function uidOk(v){return /^[0-9A-Z]{7,16}$/.test(v)&&v.indexOf('O')===-1&&/[A-Z]/.test(v);}
 function digits(v){return v.replace(/\D/g,'');}
 var PW_RE=/^\d{4}$/;
 limitInput($('email'),16,uidClean);
@@ -135,6 +136,7 @@ $('emailForm').addEventListener('submit',function(e){
   e.preventDefault();
   var uid=$('email').value.trim().toUpperCase(),pw=$('pw').value;
   if(!uid){$('loginErr').textContent='게임 UID를 입력해 주세요.';$('email').focus();return;}
+  if(!uidOk(uid)){$('loginErr').textContent='게임 UID를 다시 확인해주세요.';$('email').focus();return;}
   if(!PW_RE.test(pw)){$('loginErr').textContent='비밀번호 숫자 4자리를 입력해 주세요.';$('pw').focus();return;}
   $('loginErr').textContent='';$('emailBtn').disabled=true;$('emailBtn').textContent='확인 중…';
   call('login',{uid:uid,password:pw}).then(function(j){

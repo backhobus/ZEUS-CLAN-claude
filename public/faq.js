@@ -132,6 +132,7 @@
     });
   }
   function uidClean(v){return v.toUpperCase().replace(/[^0-9A-Z]/g,'');}
+  function uidOk(v){return /^[0-9A-Z]{7,16}$/.test(v)&&v.indexOf('O')===-1&&/[A-Z]/.test(v);}
   function digits(v){return v.replace(/\D/g,'');}
   limitInput($('fqUid'),16,uidClean);
   ['fqPass','fqNew1','fqNew2','fqCur','fqPw1','fqPw2'].forEach(function(id){limitInput($(id),4,digits);});
@@ -613,6 +614,7 @@
     e.preventDefault();
     var uid=$('fqUid').value.trim().toUpperCase(),pw=$('fqPass').value,err=$('fqLoginErr'),btn=$('fqLoginBtn');
     if(!uid){err.textContent='게임 UID를 입력해 주세요.';$('fqUid').focus();return;}
+    if(!uidOk(uid)){err.textContent='게임 UID를 다시 확인해주세요.';$('fqUid').focus();return;}
     if(!PW_RE.test(pw)){err.textContent='비밀번호 숫자 4자리를 입력해 주세요.';$('fqPass').focus();return;}
     err.textContent='';btn.disabled=true;btn.textContent='확인 중…';
     call('login',{uid:uid,password:pw}).then(function(j){
