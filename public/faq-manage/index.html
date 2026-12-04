@@ -16,23 +16,33 @@
 <section class="login" id="loginView">
   <div class="lcard">
     <h1>ZEUS CLAN FAQ</h1>
-    <p class="note" id="loginNote">가입 중인 클랜원만 이용할 수 있어요. 게임 UID와 비밀번호로 로그인해 주세요.</p>
-    <form id="emailForm">
+    <p class="note" id="loginNote">가입 중인 클랜원만 이용할 수 있어요.</p>
+    <form id="emailForm" novalidate>
       <label class="lb" for="email">게임 UID</label>
-      <input class="field" id="email" type="text" autocomplete="username" autocapitalize="characters" spellcheck="false" maxlength="20" required placeholder="예: 428BCBA023C04781">
+      <input class="field" id="email" type="text" autocomplete="username" autocapitalize="characters" spellcheck="false" maxlength="16" required placeholder="예: 428BCBA023C04781">
       <label class="lb" for="pw" style="margin-top:14px">비밀번호</label>
-      <input class="field" id="pw" type="password" autocomplete="current-password" maxlength="64" required placeholder="처음이라면 0000">
+      <input class="field" id="pw" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="current-password" maxlength="4" required>
       <button class="btn primary" id="emailBtn" type="submit">로그인</button>
     </form>
-    <form id="codeForm" class="hidden">
-      <p class="note" id="codeNote" style="margin:0 0 14px">처음 로그인했어요. 앞으로 쓸 새 비밀번호를 정해 주세요. (6~64자, 0000 제외)</p>
+    <form id="codeForm" class="hidden" novalidate>
+      <p class="note" id="codeNote" style="margin:0 0 14px">처음 로그인했어요. 앞으로 쓸 비밀번호를 숫자 4자리로 정해 주세요. (0000 제외)</p>
       <label class="lb" for="code">새 비밀번호</label>
-      <input class="field" id="code" type="password" autocomplete="new-password" minlength="6" maxlength="64" required>
+      <input class="field" id="code" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="new-password" maxlength="4" required>
       <label class="lb" for="code2" style="margin-top:14px">새 비밀번호 확인</label>
-      <input class="field" id="code2" type="password" autocomplete="new-password" minlength="6" maxlength="64" required>
+      <input class="field" id="code2" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="new-password" maxlength="4" required>
       <button class="btn primary" id="codeBtn" type="submit">비밀번호 저장하고 시작하기</button>
       <div class="row2">
         <button class="linkbtn" id="changeEmail" type="button">처음으로</button>
+      </div>
+    </form>
+    <form id="mailForm" class="hidden" novalidate>
+      <p class="note" id="mailNote" style="margin:0 0 14px"></p>
+      <label class="lb" for="mailCode">메일로 받은 코드</label>
+      <input class="field" id="mailCode" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="6" required>
+      <button class="btn primary" id="mailBtn" type="submit">확인</button>
+      <div class="row2">
+        <button class="linkbtn" id="mailResend" type="button">코드 다시 받기</button>
+        <button class="linkbtn" id="mailBack" type="button">처음으로</button>
       </div>
     </form>
     <p class="err" id="loginErr" role="alert"></p>

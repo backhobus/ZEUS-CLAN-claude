@@ -154,19 +154,16 @@ body.faq-open{overflow:hidden}
 .fq-c-box{padding:12px 14px;border-radius:12px;background:#121620;border:1px solid rgba(255,255,255,.07)}
 .fq-reply>.fq-c-box{background:#161b26}
 .fq-c-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;font-size:13px;color:var(--mut,#9aa3b5)}
-.fq-c-tag{font-size:12px;font-weight:800;color:#e9c46a}
 .fq-c-nick{color:var(--gold2,#f6dc9b);font-weight:700;font-size:14px}
-.fq-c-to{color:#c8b98a;font-weight:600}
+.fq-c-mention{margin-right:6px;color:#e9c46a;font-weight:700}
 .fq-c-ed{font-size:12px}
 .fq-c-text{margin-top:6px;font-size:15px;line-height:1.7;color:#dfe3ea;white-space:pre-wrap;overflow-wrap:anywhere}
 .fq-c-text[hidden],.fq-c-act[hidden]{display:none}
 .fq-c-act{display:flex;gap:6px;margin-top:10px}
 .fq-c-gone{margin:0;font-size:14px;color:var(--mut,#9aa3b5);font-style:italic}
 .fq-c-kids{display:flex;flex-direction:column;gap:10px;margin:10px 0 0 22px;padding-left:12px;border-left:2px solid rgba(233,196,106,.35)}
-.fq-c[data-depth="6"]>.fq-c-kids{margin-left:0}
 @media(max-width:560px){
   .fq-c-kids{margin-left:10px;padding-left:9px}
-  .fq-c[data-depth="3"]>.fq-c-kids,.fq-c[data-depth="4"]>.fq-c-kids,.fq-c[data-depth="5"]>.fq-c-kids,.fq-c[data-depth="6"]>.fq-c-kids{margin-left:0}
   .fq-cm-row{flex-wrap:wrap}
 }
 @media(min-width:900px){
