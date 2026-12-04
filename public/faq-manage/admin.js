@@ -123,14 +123,14 @@ function loggedIn(j){
       showLogin('쓰던 글의 계정('+reloginEmail+')으로 로그인해 주세요.',true);
       return;
     }
-    saveSession({token:j.token,nick:j.nick,uid:j.uid,isSuper:!!j.isSuper,isAdmin:isAdminRes(j)});
+    saveSession({token:j.token,nick:j.nick,uid:j.uid,isSuper:!!j.isSuper,isAdmin:isAdminRes(j),title:j.title||''});
     relogin=false;reloginEmail='';
     $('loginView').classList.add('hidden');$('loginView').classList.remove('over');
     toast('다시 로그인했어요. 이어서 쓰고 [저장]을 눌러 주세요.',5000);
     retryAuthFailed();
     return;
   }
-  saveSession({token:j.token,nick:j.nick,uid:j.uid,isSuper:!!j.isSuper,isAdmin:isAdminRes(j)});
+  saveSession({token:j.token,nick:j.nick,uid:j.uid,isSuper:!!j.isSuper,isAdmin:isAdminRes(j),title:j.title||''});
   enterApp();
 }
 $('emailForm').addEventListener('submit',function(e){
@@ -222,10 +222,11 @@ $('logout').addEventListener('click',function(){
 });
 
 var posts=[];
+function roleOf(s){return s.isSuper?['전체 관리자','super']:s.isAdmin?['관리자','admin']:s.title==='전설'?['전설','legend']:s.title==='영웅'?['영웅','hero']:null;}
 function isAdminRes(j){return !!(j&&j.email&&String(j.email).indexOf('uid:')!==0);}
 function enterApp(){
   $('loginView').classList.add('hidden');$('appView').classList.remove('hidden');
-  var w=$('who');w.textContent='';w.appendChild(el('b','who-nick',session.nick+'님'));w.appendChild(el('span','who-role',session.isSuper?'전체 관리자':session.isAdmin?'관리자':'클랜원'));
+  var w=$('who');w.textContent='';w.appendChild(el('b','who-nick',session.nick+'님'));var r=roleOf(session);if(r)w.appendChild(el('span','who-role '+r[1],r[0]));
   $('permNote').textContent=session.isSuper?'전체 관리자라서 모든 글을 수정·삭제할 수 있어요.':session.isAdmin?'내 글은 수정·삭제하고, 다른 클랜원의 글은 삭제할 수 있어요. 다른 관리자의 글은 삭제할 수 없어요.':'내가 쓴 글만 수정·삭제할 수 있어요.';
   $('allDrafts').classList.toggle('hidden',!session.isSuper);
   $('adminLog').classList.toggle('hidden',!session.isSuper);
@@ -1988,7 +1989,7 @@ $('adminLog').addEventListener('click',openAdminLog);
 if(session&&session.token){
   $('loginView').classList.add('hidden');
   call('me').then(function(j){
-    if(j.ok){session.nick=j.nick;session.uid=j.uid;session.isSuper=!!j.isSuper;session.isAdmin=isAdminRes(j);saveSession(session);enterApp();}
+    if(j.ok){session.nick=j.nick;session.uid=j.uid;session.isSuper=!!j.isSuper;session.isAdmin=isAdminRes(j);session.title=j.title||'';saveSession(session);enterApp();}
     else if(j.error!=='unauthorized')showLogin('서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.');
   });
 }else{

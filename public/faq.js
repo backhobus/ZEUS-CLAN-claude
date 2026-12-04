@@ -608,11 +608,12 @@
   });
 
   var pendingId='',changeToken='',codeToken='';
+  function roleOf(s){return s.isSuper?['전체 관리자','super']:s.isAdmin?['관리자','admin']:s.title==='전설'?['전설','legend']:s.title==='영웅'?['영웅','hero']:null;}
   function setWho(){
     var w=$('fqWho');
     if(!session){w.hidden=true;w.textContent='';return;}
     w.textContent='';w.appendChild(el('b','who-nick',session.nick+'님'));
-    w.appendChild(el('span','who-role',session.isSuper?'전체 관리자':session.isAdmin?'관리자':'클랜원'));
+    var r=roleOf(session);if(r)w.appendChild(el('span','who-role '+r[1],r[0]));
     w.hidden=false;
     $('fqWrite').textContent=session.isSuper||session.isAdmin?'글쓰기 · 글 관리':'글쓰기 · 내 글 관리';
   }
@@ -641,7 +642,7 @@
     if(had)showLogin('로그인이 만료됐어요. 다시 로그인해 주세요.');
   }
   function loggedIn(j){
-    saveSession({token:j.token,nick:j.nick,uid:j.uid,isSuper:!!j.isSuper,isAdmin:!!(j.email&&String(j.email).indexOf('uid:')!==0)});
+    saveSession({token:j.token,nick:j.nick,uid:j.uid,isSuper:!!j.isSuper,isAdmin:!!(j.email&&String(j.email).indexOf('uid:')!==0),title:j.title||''});
     checked=true;posts=null;postCache={};
     $('fqPass').value='';
     showApp();
@@ -772,7 +773,7 @@
     call('me').then(function(j){
       if(!j.ok)return;
       checked=true;
-      session.nick=j.nick;session.uid=j.uid;session.isSuper=!!j.isSuper;session.isAdmin=!!(j.email&&String(j.email).indexOf('uid:')!==0);saveSession(session);
+      session.nick=j.nick;session.uid=j.uid;session.isSuper=!!j.isSuper;session.isAdmin=!!(j.email&&String(j.email).indexOf('uid:')!==0);session.title=j.title||'';saveSession(session);
       setWho();
     });
   }
