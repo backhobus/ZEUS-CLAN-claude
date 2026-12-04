@@ -1971,7 +1971,7 @@ $('allDrafts').addEventListener('click',function(){allDraftCache=null;openAllDra
 function openAdminLog(){
   var d=dlgReset();d.classList.add('wide');
   dlgHead('관리 로그');
-  d.appendChild(el('p','note','일반 관리자가 다른 클랜원의 글·댓글·대댓글을 삭제한 기록이에요. 최근 50건까지 남아요.'));
+  d.appendChild(el('p','note','관리자가 다른 클랜원의 글·댓글·대댓글을 삭제한 기록이에요. 최근 50건까지 남아요.'));
   var list=el('div','dlist');d.appendChild(list);
   dlgFoot('닫기',closeDlg);
   dlgShow();
