@@ -611,8 +611,10 @@
   function setWho(){
     var w=$('fqWho');
     if(!session){w.hidden=true;w.textContent='';return;}
-    w.textContent=session.nick+'님'+(session.isSuper?' · 전체 관리':'');
+    w.textContent='';w.appendChild(el('b','who-nick',session.nick+'님'));
+    w.appendChild(el('span','who-role',session.isSuper?'전체 관리자':session.isAdmin?'관리자':'클랜원'));
     w.hidden=false;
+    $('fqWrite').textContent=session.isSuper||session.isAdmin?'글쓰기 · 글 관리':'글쓰기 · 내 글 관리';
   }
   function showLogin(errMsg){
     closeModal();
@@ -639,7 +641,7 @@
     if(had)showLogin('로그인이 만료됐어요. 다시 로그인해 주세요.');
   }
   function loggedIn(j){
-    saveSession({token:j.token,nick:j.nick,uid:j.uid,isSuper:!!j.isSuper});
+    saveSession({token:j.token,nick:j.nick,uid:j.uid,isSuper:!!j.isSuper,isAdmin:!!(j.email&&String(j.email).indexOf('uid:')!==0)});
     checked=true;posts=null;postCache={};
     $('fqPass').value='';
     showApp();
@@ -770,7 +772,7 @@
     call('me').then(function(j){
       if(!j.ok)return;
       checked=true;
-      session.nick=j.nick;session.uid=j.uid;session.isSuper=!!j.isSuper;saveSession(session);
+      session.nick=j.nick;session.uid=j.uid;session.isSuper=!!j.isSuper;session.isAdmin=!!(j.email&&String(j.email).indexOf('uid:')!==0);saveSession(session);
       setWho();
     });
   }
