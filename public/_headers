@@ -7,5 +7,3 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
   Cross-Origin-Opener-Policy: same-origin
   ! Access-Control-Allow-Origin
-/faq-manage/*
-  X-Robots-Tag: noindex, nofollow, noarchive
