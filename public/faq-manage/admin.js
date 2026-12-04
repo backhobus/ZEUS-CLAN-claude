@@ -223,10 +223,18 @@ $('logout').addEventListener('click',function(){
 
 var posts=[];
 function roleOf(s){return s.isSuper?['전체 관리자','super']:s.isAdmin?['관리자','admin']:s.title==='전설'?['전설','legend']:s.title==='영웅'?['영웅','hero']:null;}
+function fitWho(){
+  var w=$('who'),n=w.querySelector('.who-nick'),r=w.querySelector('.who-role.legend,.who-role.hero');
+  if(!n||!r)return;
+  r.hidden=false;
+  if(n.scrollWidth>n.clientWidth+1)r.hidden=true;
+}
+window.addEventListener('resize',fitWho);
 function isAdminRes(j){return !!(j&&j.email&&String(j.email).indexOf('uid:')!==0);}
 function enterApp(){
   $('loginView').classList.add('hidden');$('appView').classList.remove('hidden');
   var w=$('who');w.textContent='';w.appendChild(el('b','who-nick',session.nick+'님'));var r=roleOf(session);if(r)w.appendChild(el('span','who-role '+r[1],r[0]));
+  fitWho();
   $('permNote').textContent=session.isSuper?'전체 관리자라서 모든 글을 수정·삭제할 수 있어요.':session.isAdmin?'내 글은 수정·삭제하고, 다른 클랜원의 글은 삭제할 수 있어요. 다른 관리자의 글은 삭제할 수 없어요.':'내가 쓴 글만 수정·삭제할 수 있어요.';
   $('allDrafts').classList.toggle('hidden',!session.isSuper);
   $('adminLog').classList.toggle('hidden',!session.isSuper);
