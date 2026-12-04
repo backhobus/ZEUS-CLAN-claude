@@ -2,8 +2,6 @@
   'use strict';
   var API='/api/faq';
   function imgUrl(id){return '/api/faq-image?id='+encodeURIComponent(id);}
-  var imgSrc=imgUrl;
-  function draftImgUrl(id){return '/api/faq-edit-image?id='+encodeURIComponent(id);}
   function videoUrl(id){return '/api/faq-video?id='+encodeURIComponent(id);}
   var COLORS={white:1,red:1,orange:1,yellow:1,green:1,aqua:1,blue:1,pink:1,black:1,silver:1,gray:1,maroon:1,purple:1,fuchsia:1,lime:1,olive:1,navy:1,teal:1};
   var SIZES={1:1,2:1,4:1,5:1,6:1};
@@ -25,15 +23,7 @@
   root.innerHTML=
     '<div class="fq-scroll" id="fqScroll">'+
       '<button class="fq-back" id="fqBack" type="button" aria-label="뒤로가기">'+ICON.back+'</button>'+
-      '<div class="fq-user" id="fqUser" hidden><span class="who" id="fqWho"></span></div>'+
       '<header class="fq-head"><h2 class="fq-title">FAQ</h2><p class="fq-sub">ZEUS CLAN · 자주 묻는 질문</p></header>'+
-      '<nav class="fq-bar" id="fqBar" hidden aria-label="FAQ 메뉴">'+
-        '<a class="fq-pill primary" id="fqWrite" href="/faq-manage/">글쓰기 · 내 글 관리</a>'+
-        '<button class="fq-pill" id="fqDraftsBtn" type="button" hidden>회원 임시저장 보기</button>'+
-        '<button class="fq-pill" id="fqPw" type="button">비밀번호 변경</button>'+
-        '<button class="fq-pill" id="fqLogout" type="button">로그아웃</button>'+
-      '</nav>'+
-      '<div class="fq-auth" id="fqAuth" hidden></div>'+
       '<div class="fq-grid" id="fqGrid"></div>'+
       '<div class="fq-msg" id="fqMsg" hidden></div>'+
     '</div>'+
@@ -42,18 +32,10 @@
       '<button class="fq-back fq-share" id="fqShare" type="button" aria-label="글 링크 복사">'+ICON.share+'</button>'+
       '<div class="fq-toast" id="fqToast" role="status" aria-live="polite" hidden></div>'+
       '<article class="fq-art" id="fqArt"></article>'+
-    '</div>'+
-    '<div class="fq-detail fq-panel" id="fqPanel" hidden>'+
-      '<button class="fq-back" id="fqPanelBack" type="button" aria-label="닫기">'+ICON.back+'</button>'+
-      '<div class="fq-art" id="fqPanelBody"></div>'+
     '</div>';
   document.body.appendChild(root);
   var $=function(id){return root.querySelector('#'+id);};
   var grid=$('fqGrid'),msg=$('fqMsg'),scroller=$('fqScroll'),detail=$('fqDetail'),art=$('fqArt');
-  var authBox=$('fqAuth'),bar=$('fqBar'),userBox=$('fqUser'),panel=$('fqPanel'),panelBody=$('fqPanelBody');
-  var Auth=window.ZeusFaqAuth,pendingId='';
-  function sess(){return Auth?Auth.load():null;}
-  function authed(){return !!sess();}
 
   function urlFor(id){
     var u=new URL(location.href);u.searchParams.delete(PARAM);
@@ -69,25 +51,18 @@
     return fetch(url,{headers:{'Accept':'application/json'},cache:'no-store'})
       .then(function(r){return r.json().catch(function(){return {};}).then(function(j){if(!r.ok){var e=new Error(j&&j.error||'load');e.status=r.status;throw e;}return j;});});
   }
-  function api(action,data){
-    if(!Auth||!authed()){var e0=new Error('auth');e0.auth=true;return Promise.reject(e0);}
-    return Auth.call(action,data).then(function(j){
-      if(j&&j.error==='unauthorized'){expired();var e=new Error('auth');e.auth=true;throw e;}
-      return j||{ok:false};
-    });
-  }
   function load(){
     if(loading)return loading;
-    loading=api('feed')
-      .then(function(j){if(!j.ok||!Array.isArray(j.posts))throw new Error('load');posts=j.posts;loadedAt=Date.now();postCache={};return posts;})
+    loading=getJson(API)
+      .then(function(j){if(!Array.isArray(j.posts))throw new Error('load');posts=j.posts;loadedAt=Date.now();postCache={};return posts;})
       .finally(function(){loading=null;});
     return loading;
   }
   function loadPost(id){
     var hit=postCache[id];
     if(hit&&Date.now()-hit.at<60000)return Promise.resolve(hit.post);
-    return api('post',{id:id}).then(function(j){
-      if(!j.ok||!j.post||!Array.isArray(j.post.blocks)){var e=new Error('load');if(j.error==='not_found')e.status=404;throw e;}
+    return getJson(API+'?id='+encodeURIComponent(id)).then(function(j){
+      if(!j.post||!Array.isArray(j.post.blocks))throw new Error('load');
       postCache[id]={post:j.post,at:Date.now()};return j.post;
     });
   }
@@ -155,8 +130,7 @@
   }
   function refresh(){
     if(!posts){skeleton(8);msg.hidden=true;}
-    load().then(render).catch(function(err){
-      if(err&&err.auth)return;
+    load().then(render).catch(function(){
       if(!posts){grid.textContent='';showMsg('글을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.',true);}
     });
   }
@@ -222,8 +196,8 @@
     v.src=videoUrl(b.id);
     return v;
   }
-  function renderBlocks(blocks,opt){
-    var imgUrl=opt&&opt.img||imgSrc,box=el('div','fq-blocks'),imgCount=0;
+  function renderBlocks(blocks){
+    var box=el('div','fq-blocks'),imgCount=0;
     blocks.forEach(function(b){
       if(b.t==='text'){
         var t=el('div','fq-text');
@@ -259,21 +233,13 @@
         });
         box.appendChild(row);
       }
-      else if(b.t==='video'){
-        if(opt&&opt.draft){
-          var dv=el('div','fq-vid-err');
-          if(b.poster){var dp=document.createElement('img');dp.className='fq-img';dp.alt='';dp.src=imgUrl(b.poster);dp.onerror=function(){dp.remove();};dv.appendChild(dp);}
-          dv.appendChild(el('p',null,'영상 (임시저장 미리보기에서는 재생되지 않아요)'));
-          box.appendChild(dv);
-        }else box.appendChild(videoBlock(b));
-      }
+      else if(b.t==='video')box.appendChild(videoBlock(b));
       else if(b.t==='youtube')box.appendChild(frame('https://www.youtube-nocookie.com/embed/'+encodeURIComponent(b.v)+'?rel=0&playsinline=1','YouTube 영상'));
     });
     return box;
   }
   var detailSeq=0,detailId='';
   function openDetail(p,opt){
-    if(!authed()){pendingId=p.id;if(isOpen)showAuth();return;}
     var seq=++detailSeq;
     detailId=p.id;
     art.textContent='';
@@ -292,10 +258,8 @@
         if(!p.title){h1.textContent=full.title||'';var nm=meta(full);mt.replaceWith(nm);mt=nm;}
         document.title=(full.title||'FAQ')+' · FAQ';
         body.replaceWith(renderBlocks(full.blocks));
-        art.appendChild(commentSection(p.id,function(){return seq===detailSeq&&!detail.hidden;}));
       }).catch(function(err){
         if(seq!==detailSeq||detail.hidden)return;
-        if(err&&err.auth)return;
         body.className='fq-msg';body.textContent='';
         if(err&&err.status===404){
           if(!p.title)h1.textContent='찾을 수 없는 글';
@@ -335,210 +299,14 @@
     copyText(url).then(function(){toast('글 링크를 복사했어요');},function(){toast('복사하지 못했어요. 주소창의 주소를 복사해 주세요');});
   });
 
-  /* ---------- 클랜원 로그인 · 닉네임 · 메뉴 ---------- */
-  var authUi=null;
-  function showAuth(message){
-    bar.hidden=true;userBox.hidden=true;scroller.classList.remove('authed');
-    grid.textContent='';msg.hidden=true;authBox.hidden=false;
-    if(!Auth){authBox.textContent='로그인 화면을 불러오지 못했어요. 새로고침해 주세요.';return;}
-    authUi=Auth.mount(authBox,{message:message||'',onDone:function(){
-      authUi=null;posts=null;postCache={};
-      showApp();refresh();
-      if(pendingId){var id=pendingId;pendingId='';openDetail({id:id},{push:false});}
-    }});
-  }
-  function showApp(){
-    var s=sess();if(!s)return showAuth();
-    if(authUi){authUi.destroy();authUi=null;}
-    authBox.hidden=true;authBox.textContent='';
-    $('fqWho').textContent=s.nick+'님'+(s.isSuper?' · 전체 관리':'');
-    userBox.hidden=false;bar.hidden=false;scroller.classList.add('authed');
-    $('fqDraftsBtn').hidden=!s.isSuper;
-  }
-  function expired(){
-    if(Auth)Auth.save(null);
-    posts=null;postCache={};closePanel();
-    if(!detail.hidden){closeDetailNow();setUrl(urlFor(''));}
-    if(isOpen)showAuth('로그인이 만료됐어요. 다시 로그인해 주세요.');
-  }
-  $('fqLogout').addEventListener('click',function(){
-    if(!confirm('로그아웃할까요?'))return;
-    if(Auth){Auth.call('logout');Auth.save(null);}
-    posts=null;postCache={};showAuth();
-  });
-  $('fqPw').addEventListener('click',function(){
-    if(!Auth)return;
-    Auth.changePassword({onDone:function(){toast('비밀번호를 바꿨어요');},onExpired:expired});
-  });
-  $('fqDraftsBtn').addEventListener('click',openDrafts);
-  $('fqPanelBack').addEventListener('click',closePanel);
-
-  var dtFmt;
-  try{dtFmt=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'});}catch(e){dtFmt=null;}
-  function fmtDateTime(ms){var d=new Date(Number(ms)||0);return dtFmt?dtFmt.format(d):d.toLocaleString();}
-
-  /* ---------- 전체 관리자: 다른 회원의 임시저장 (읽기 전용) ---------- */
-  var panelSeq=0;
-  function closePanel(){panelSeq++;panel.hidden=true;panelBody.textContent='';}
-  function openDrafts(){
-    var my=++panelSeq;
-    panel.hidden=false;panel.scrollTop=0;panelBody.textContent='';
-    panelBody.appendChild(el('h1',null,'회원 임시저장'));
-    panelBody.appendChild(el('p','fq-pnote','다른 회원이 임시저장한 글이에요. 전체 관리자만 볼 수 있고, 여기서는 읽기만 할 수 있어요.'));
-    var list=el('div','fq-dlist');list.appendChild(el('p','fq-pnote','불러오는 중…'));panelBody.appendChild(list);
-    setTimeout(function(){try{$('fqPanelBack').focus({preventScroll:true});}catch(e){}},30);
-    api('draftAll').then(function(j){
-      if(my!==panelSeq)return;
-      list.textContent='';
-      if(!j.ok){list.appendChild(el('p','fq-pnote',j.error==='forbidden'?'전체 관리자만 볼 수 있어요.':'임시저장 목록을 불러오지 못했어요.'));return;}
-      if(!j.drafts.length){list.appendChild(el('p','fq-pnote','다른 회원의 임시저장이 없어요.'));return;}
-      j.drafts.forEach(function(x){
-        var it=el('button','fq-ditem');it.type='button';
-        var n=el('span','fq-nick');n.innerHTML=ICON.user;n.appendChild(document.createTextNode(x.nick||''));
-        it.appendChild(n);
-        it.appendChild(el('b','fq-dtitle'+(x.title?'':' none'),x.title||'(제목 없음)'));
-        if(x.excerpt)it.appendChild(el('span','fq-dex',x.excerpt));
-        it.appendChild(el('span','fq-dmeta','마지막 저장 '+fmtDateTime(x.updatedAt)));
-        it.addEventListener('click',function(){openDraft(x);});
-        list.appendChild(it);
-      });
-    }).catch(function(){});
-  }
-  function openDraft(x){
-    var my=++panelSeq;
-    panelBody.textContent='';panel.scrollTop=0;
-    var back=el('button','fq-linkbtn','← 임시저장 목록');back.type='button';back.addEventListener('click',openDrafts);
-    panelBody.appendChild(back);
-    panelBody.appendChild(el('h1',null,x.title||'(제목 없음)'));
-    var m=el('div','fq-meta');var n=el('span','fq-nick');n.innerHTML=ICON.user;n.appendChild(document.createTextNode(x.nick||''));
-    m.appendChild(n);m.appendChild(el('span',null,'임시저장 · '+fmtDateTime(x.updatedAt)));panelBody.appendChild(m);
-    var body=el('p','fq-pnote','불러오는 중…');panelBody.appendChild(body);
-    api('draftView',{draftId:x.id}).then(function(j){
-      if(my!==panelSeq)return;
-      if(!j.ok){body.textContent='임시저장을 찾을 수 없어요. 이미 삭제됐거나 기간이 지났을 수 있어요.';return;}
-      body.replaceWith(j.draft.blocks.length?renderBlocks(j.draft.blocks,{img:draftImgUrl,draft:true}):el('p','fq-pnote','내용이 없어요.'));
-    }).catch(function(){});
-  }
-
-  /* ---------- 댓글 · 답글 (일반 텍스트, 무제한 답글) ---------- */
-  var CM_MAX=2000;
-  var CM_MSG={comment_empty:'내용을 입력해 주세요.',comment_too_long:'2000자까지 쓸 수 있어요.',forbidden:'내 댓글만 수정·삭제할 수 있어요.',not_found:'이미 삭제된 댓글이거나 글이 없어요.',parent_gone:'답글을 달 댓글이 삭제됐어요.',network:'인터넷 연결을 확인해 주세요.'};
-  function cmErr(code){return CM_MSG[code]||'처리하지 못했어요. 잠시 후 다시 시도해 주세요.';}
-  function cmForm(value,label,onSubmit,onCancel){
-    var f=el('form','fq-cform');f.noValidate=true;
-    var ta=el('textarea','fq-cta');ta.maxLength=CM_MAX;ta.rows=3;ta.placeholder=label;ta.value=value||'';ta.setAttribute('aria-label',label);
-    var row=el('div','fq-crow'),cnt=el('span','fq-ccnt'),er=el('span','fq-cerr');er.setAttribute('role','alert');
-    var btns=el('div','fq-cbtns');
-    if(onCancel){var c=el('button','fq-cbtn','취소');c.type='button';c.addEventListener('click',onCancel);btns.appendChild(c);}
-    var ok=el('button','fq-cbtn primary',value?'저장':'등록');ok.type='submit';btns.appendChild(ok);
-    function upd(){cnt.textContent=ta.value.length+' / '+CM_MAX;}
-    ta.addEventListener('input',upd);upd();
-    row.appendChild(er);row.appendChild(cnt);row.appendChild(btns);
-    f.appendChild(ta);f.appendChild(row);
-    f.addEventListener('submit',function(e){
-      e.preventDefault();
-      var v=ta.value.trim();
-      if(!v){er.textContent=cmErr('comment_empty');ta.focus();return;}
-      ok.disabled=true;er.textContent='';
-      onSubmit(v).then(function(code){ok.disabled=false;if(code)er.textContent=cmErr(code);else if(!onCancel){ta.value='';upd();}});
-    });
-    f._ta=ta;
-    return f;
-  }
-  function commentSection(postId,alive){
-    var sec=el('section','fq-cm');
-    var h=el('h2','fq-cm-h','댓글 '),count=el('span',null,'');h.appendChild(count);sec.appendChild(h);
-    var list=el('div','fq-clist');
-    function act(action,data){
-      return api(action,data).then(function(j){if(!j.ok)return j.error||'error';reload();return '';},function(err){return err&&err.auth?'':'network';});
-    }
-    sec.appendChild(cmForm('','댓글을 남겨 주세요 (글자만 쓸 수 있어요)',function(v){return act('cAdd',{id:postId,text:v});}));
-    sec.appendChild(list);
-    var comments=[];
-    function reload(){
-      return api('cList',{id:postId}).then(function(j){
-        if(!alive())return;
-        if(!j.ok){list.textContent='';list.appendChild(el('p','fq-pnote','댓글을 불러오지 못했어요.'));return;}
-        comments=j.comments||[];paint();
-      }).catch(function(){});
-    }
-    function paint(){
-      list.textContent='';
-      var byId={},kids={},roots=[];
-      comments.forEach(function(c){byId[c.id]=c;});
-      comments.forEach(function(c){
-        if(c.parent&&byId[c.parent])(kids[c.parent]=kids[c.parent]||[]).push(c);else roots.push(c);
-      });
-      count.textContent=String(comments.filter(function(c){return !c.deleted;}).length);
-      if(!roots.length){list.appendChild(el('p','fq-pnote','아직 댓글이 없어요. 첫 댓글을 남겨 보세요.'));return;}
-      roots.forEach(function(c){list.appendChild(item(c,0));});
-      function item(c,depth){
-        var wrap=el('div','fq-c'+(depth?' reply':'')+(c.deleted?' gone':''));wrap.dataset.depth=String(depth);
-        var box=el('div','fq-cbox');
-        var head=el('div','fq-chead');
-        if(depth){
-          var p=byId[c.parent];
-          head.appendChild(el('span','fq-rtag','↳ 답글'+(p&&!p.deleted&&p.nick?' · '+p.nick+'님에게':'')));
-        }
-        if(c.deleted){
-          box.appendChild(head);box.appendChild(el('p','fq-ctext gone','삭제된 댓글이에요.'));
-        }else{
-          var n=el('span','fq-nick');n.innerHTML=ICON.user;n.appendChild(document.createTextNode(c.nick||''));head.appendChild(n);
-          var t=el('time','fq-ctime',fmtDateTime(c.createdAt)+(c.updatedAt>c.createdAt?' (수정됨)':''));t.dateTime=new Date(Number(c.createdAt)||0).toISOString();
-          head.appendChild(t);box.appendChild(head);
-          var text=el('p','fq-ctext',c.text);box.appendChild(text);
-          var acts=el('div','fq-cacts');
-          var rp=el('button','fq-clink','답글');rp.type='button';acts.appendChild(rp);
-          var slot=el('div','fq-cslot');
-          rp.addEventListener('click',function(){
-            if(slot.firstChild){slot.textContent='';return;}
-            var f=cmForm('',c.nick+'님에게 답글 쓰기',function(v){return act('cAdd',{id:postId,parent:c.id,text:v});},function(){slot.textContent='';});
-            f.querySelector('.fq-cbtn.primary').textContent='답글 등록';
-            slot.appendChild(f);f._ta.focus();
-          });
-          if(c.canEdit){
-            var ed=el('button','fq-clink','수정');ed.type='button';
-            var del=el('button','fq-clink danger','삭제');del.type='button';
-            ed.addEventListener('click',function(){
-              var f=cmForm(c.text,'댓글 수정',function(v){return act('cEdit',{cid:c.id,text:v});},function(){f.replaceWith(text);acts.hidden=false;});
-              text.replaceWith(f);acts.hidden=true;slot.textContent='';f._ta.focus();
-            });
-            del.addEventListener('click',function(){
-              var whose=c.own?'':c.nick+'님의 ';
-              if(!confirm(whose+'댓글을 삭제할까요?\n삭제하면 되돌릴 수 없어요. (달린 답글은 그대로 남아요)'))return;
-              act('cDelete',{cid:c.id}).then(function(code){if(code)toast(cmErr(code));});
-            });
-            acts.appendChild(ed);acts.appendChild(del);
-          }
-          box.appendChild(acts);box.appendChild(slot);
-        }
-        wrap.appendChild(box);
-        var ks=kids[c.id];
-        if(ks&&ks.length){
-          var kb=el('div','fq-ckids');
-          ks.forEach(function(k){kb.appendChild(item(k,depth+1));});
-          wrap.appendChild(kb);
-        }
-        return wrap;
-      }
-    }
-    list.appendChild(el('p','fq-pnote','댓글 불러오는 중…'));
-    reload();
-    return sec;
-  }
-
   var STATE='__zeusFaq',isOpen=false,lastFocus=null;
   function open(opt){
     if(isOpen)return;
     isOpen=true;lastFocus=document.activeElement;
     root.classList.add('open');root.setAttribute('aria-hidden','false');
     document.body.classList.add('faq-open');
-    if(!authed())showAuth();
-    else{
-      showApp();
-      if(posts)render();
-      if(!posts||Date.now()-loadedAt>60000)refresh();
-    }
+    if(posts)render();
+    if(!posts||Date.now()-loadedAt>60000)refresh();
     scroller.scrollTop=0;
     if(!opt||opt.push!==false){try{history.pushState({[STATE]:1},'',urlFor(''));}catch(e){}}
     setTimeout(function(){if(isOpen&&window.__zeusHomeHold)window.__zeusHomeHold(true);},350);
@@ -546,7 +314,7 @@
   }
   function closeNow(){
     if(!isOpen)return;
-    isOpen=false;closeDetailNow();closePanel();
+    isOpen=false;closeDetailNow();
     root.classList.remove('open');root.setAttribute('aria-hidden','true');
     document.body.classList.remove('faq-open');
     if(window.__zeusHomeHold)window.__zeusHomeHold(false);
@@ -571,11 +339,7 @@
   });
   $('fqBack').addEventListener('click',goBack);
   $('fqDetailBack').addEventListener('click',goBack);
-  document.addEventListener('keydown',function(e){
-    if(!isOpen||e.key!=='Escape')return;
-    e.preventDefault();
-    if(!panel.hidden)closePanel();else goBack();
-  });
+  document.addEventListener('keydown',function(e){if(isOpen&&e.key==='Escape'){e.preventDefault();goBack();}});
 
   function bind(){var b=document.getElementById('goFaq');if(b)b.addEventListener('click',function(){open();});}
 
@@ -602,7 +366,7 @@
   if(document.getElementById('goFaq'))start();else document.addEventListener('DOMContentLoaded',start,{once:true});
 
   var prefetched=false;
-  function prefetch(){if(prefetched||posts||!authed())return;prefetched=true;load().catch(function(){prefetched=false;});}
+  function prefetch(){if(prefetched||posts)return;prefetched=true;load().catch(function(){prefetched=false;});}
   window.addEventListener('zeus:motionwarm',function(){setTimeout(prefetch,500);},{once:true});
   window.addEventListener('load',function(){setTimeout(prefetch,15000);},{once:true});
 
