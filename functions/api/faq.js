@@ -8,15 +8,15 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), {
   }
 });
 
-const RENAME = { login: 'memberLogin', firstPassword: 'memberFirstPassword', changePassword: 'memberPassword' };
+const RENAME = { login: 'memberLogin', firstPassword: 'memberFirstPassword', changePassword: 'memberPassword', code: 'memberCode', resend: 'memberResend' };
 const ACTIONS = new Set([
-  'login', 'firstPassword', 'changePassword', 'me', 'logout',
+  'login', 'firstPassword', 'code', 'resend', 'changePassword', 'me', 'logout',
   'list', 'get', 'uploadImage', 'videoStart', 'touch', 'discard', 'save', 'delete',
   'draftList', 'draftGet', 'draftSave', 'draftDelete', 'draftAll', 'draftPeek',
   'commentList', 'commentAdd', 'commentEdit', 'commentDelete'
 ]);
 const FIELDS = ['token', 'id', 'ids', 'clientId', 'draftId', 'title', 'blocks', 'mime', 'data', 'name', 'size', 'base', 'session', 'force', 'check', 'end', 'revive',
-  'uid', 'password', 'newPassword', 'confirm', 'changeToken', 'commentId', 'parentId', 'text'];
+  'uid', 'password', 'newPassword', 'confirm', 'changeToken', 'codeToken', 'code', 'commentId', 'parentId', 'text'];
 const VIDEO_CHUNK = 16 * 1024 * 1024;
 const HANDLE_TTL_MS = 6 * 60 * 60 * 1000;
 const MAX_BODY = 40 * 1024 * 1024;
@@ -30,6 +30,12 @@ const STATUS = {
   wrong_current: 400,
   locked_member: 429,
   comment_too_fast: 429,
+  wrong_code: 400,
+  code_expired: 410,
+  too_many_tries: 429,
+  too_soon: 429,
+  locked: 429,
+  mail_busy: 503,
   change_expired: 410,
   conflict: 409,
   draft_conflict: 409,

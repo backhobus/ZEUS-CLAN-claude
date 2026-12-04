@@ -18,10 +18,15 @@
     locked_member:'비밀번호를 여러 번 틀렸어요. 15분 뒤에 다시 시도해 주세요.',
     change_expired:'시간이 지났어요. 처음부터 다시 로그인해 주세요.',
     wrong_current:'지금 비밀번호가 맞지 않아요.',
-    pw_length:'새 비밀번호는 6~64자로 정해 주세요.',
-    pw_invalid:'새 비밀번호에 쓸 수 없는 글자가 있어요.',
+    pw_format:'비밀번호는 숫자 4자리로 정해 주세요.',
     pw_mismatch:'새 비밀번호와 확인이 서로 달라요.',
-    pw_same:'지금 비밀번호나 0000과 다른 비밀번호로 정해 주세요.',
+    pw_same:'지금 비밀번호나 0000과 다른 번호로 정해 주세요.',
+    wrong_code:'코드가 맞지 않아요.',
+    code_expired:'코드가 만료됐어요. [코드 다시 받기]를 눌러 주세요.',
+    too_many_tries:'코드를 여러 번 틀렸어요. [코드 다시 받기]를 눌러 주세요.',
+    too_soon:'코드는 5분에 한 번 받을 수 있어요. 이미 받은 코드를 입력해 주세요.',
+    locked:'오늘 코드를 너무 많이 틀렸어요. 내일 다시 시도해 주세요.',
+    mail_busy:'지금은 메일을 보낼 수 없어요. 잠시 후 다시 시도해 주세요.',
     comment_empty:'내용을 입력해 주세요.',
     comment_too_long:'2000자까지 쓸 수 있어요.',
     comment_too_fast:'조금 뒤에 다시 등록해 주세요.',
@@ -49,7 +54,7 @@
     '<div class="fq-scroll" id="fqScroll">'+
       '<button class="fq-back" id="fqBack" type="button" aria-label="뒤로가기">'+ICON.back+'</button>'+
       '<span class="fq-who" id="fqWho" hidden></span>'+
-      '<header class="fq-head"><h2 class="fq-title">FAQ</h2><p class="fq-sub">ZEUS CLAN · 자주 묻는 질문</p></header>'+
+      '<header class="fq-head"><h2 class="fq-title">FAQ</h2><p class="fq-sub">ZEUS CLAN</p></header>'+
       '<div class="fq-tools" id="fqTools" hidden>'+
         '<a class="fq-tbtn primary" id="fqWrite" href="'+MANAGE+'">글쓰기 · 내 글 관리</a>'+
         '<button class="fq-tbtn" id="fqPw" type="button">비밀번호 변경</button>'+
@@ -58,22 +63,30 @@
       '<div class="fq-login" id="fqLogin" hidden>'+
         '<div class="fq-lcard">'+
           '<h3>클랜원 로그인</h3>'+
-          '<p class="fq-note">FAQ는 가입 중인 ZEUS 클랜원만 볼 수 있어요. 게임 UID와 비밀번호로 로그인해 주세요.</p>'+
+          '<p class="fq-note">FAQ는 가입 중인 ZEUS 클랜원만 볼 수 있어요.</p>'+
           '<form id="fqLoginForm" novalidate>'+
             '<label class="fq-lb" for="fqUid">게임 UID</label>'+
-            '<input class="fq-field" id="fqUid" type="text" autocomplete="username" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="예: 428BCBA023C04781">'+
+            '<input class="fq-field" id="fqUid" type="text" autocomplete="username" autocapitalize="characters" spellcheck="false" maxlength="16" placeholder="예: 428BCBA023C04781">'+
             '<label class="fq-lb" for="fqPass">비밀번호</label>'+
-            '<input class="fq-field" id="fqPass" type="password" autocomplete="current-password" maxlength="64" placeholder="처음이라면 0000">'+
+            '<input class="fq-field" id="fqPass" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="current-password" maxlength="4">'+
             '<button class="fq-btn" id="fqLoginBtn" type="submit">로그인</button>'+
           '</form>'+
           '<form id="fqFirstForm" novalidate hidden>'+
-            '<p class="fq-note">처음 로그인했어요. 앞으로 쓸 새 비밀번호를 정해 주세요. (6~64자, 0000 제외)</p>'+
+            '<p class="fq-note">처음 로그인했어요. 앞으로 쓸 비밀번호를 숫자 4자리로 정해 주세요. (0000 제외)</p>'+
             '<label class="fq-lb" for="fqNew1">새 비밀번호</label>'+
-            '<input class="fq-field" id="fqNew1" type="password" autocomplete="new-password" maxlength="64">'+
+            '<input class="fq-field" id="fqNew1" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="new-password" maxlength="4">'+
             '<label class="fq-lb" for="fqNew2">새 비밀번호 확인</label>'+
-            '<input class="fq-field" id="fqNew2" type="password" autocomplete="new-password" maxlength="64">'+
+            '<input class="fq-field" id="fqNew2" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="new-password" maxlength="4">'+
             '<button class="fq-btn" id="fqFirstBtn" type="submit">비밀번호 저장하고 시작하기</button>'+
             '<button class="fq-link" id="fqFirstBack" type="button">처음으로</button>'+
+          '</form>'+
+          '<form id="fqCodeForm" novalidate hidden>'+
+            '<p class="fq-note" id="fqCodeNote"></p>'+
+            '<label class="fq-lb" for="fqCode">메일로 받은 코드</label>'+
+            '<input class="fq-field" id="fqCode" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="6">'+
+            '<button class="fq-btn" id="fqCodeBtn" type="submit">확인</button>'+
+            '<button class="fq-link" id="fqResend" type="button">코드 다시 받기</button>'+
+            '<button class="fq-link" id="fqCodeBack" type="button">처음으로</button>'+
           '</form>'+
           '<p class="fq-err" id="fqLoginErr" role="alert"></p>'+
         '</div>'+
@@ -90,13 +103,13 @@
     '<div class="fq-modal" id="fqModal" hidden>'+
       '<form class="fq-mcard" id="fqPwForm" novalidate role="dialog" aria-modal="true" aria-labelledby="fqPwTitle">'+
         '<h3 id="fqPwTitle">비밀번호 변경</h3>'+
-        '<p class="fq-note">지금 비밀번호와 새 비밀번호를 입력해 주세요. 새 비밀번호는 6~64자예요.</p>'+
+        '<p class="fq-note">지금 비밀번호와 새 비밀번호를 입력해 주세요. 새 비밀번호는 숫자 4자리예요.</p>'+
         '<label class="fq-lb" for="fqCur">지금 비밀번호</label>'+
-        '<input class="fq-field" id="fqCur" type="password" autocomplete="current-password" maxlength="64">'+
+        '<input class="fq-field" id="fqCur" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="current-password" maxlength="4">'+
         '<label class="fq-lb" for="fqPw1">새 비밀번호</label>'+
-        '<input class="fq-field" id="fqPw1" type="password" autocomplete="new-password" maxlength="64">'+
+        '<input class="fq-field" id="fqPw1" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="new-password" maxlength="4">'+
         '<label class="fq-lb" for="fqPw2">새 비밀번호 확인</label>'+
-        '<input class="fq-field" id="fqPw2" type="password" autocomplete="new-password" maxlength="64">'+
+        '<input class="fq-field" id="fqPw2" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="new-password" maxlength="4">'+
         '<p class="fq-err" id="fqPwErr" role="alert"></p>'+
         '<div class="fq-mact"><button class="fq-tbtn" id="fqPwCancel" type="button">취소</button><button class="fq-tbtn primary" id="fqPwSave" type="submit">변경하기</button></div>'+
       '</form>'+
@@ -104,6 +117,26 @@
   document.body.appendChild(root);
   var $=function(id){return root.querySelector('#'+id);};
   var grid=$('fqGrid'),msg=$('fqMsg'),scroller=$('fqScroll'),detail=$('fqDetail'),art=$('fqArt');
+  var COARSE=(window.matchMedia&&matchMedia('(pointer:coarse)').matches)||/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent||'');
+  function limitInput(f,max,clean){
+    f.removeAttribute('maxlength');
+    f.addEventListener('beforeinput',function(e){
+      if(String(e.inputType||'').indexOf('insert')!==0||e.isComposing)return;
+      var sel=(f.selectionEnd||0)-(f.selectionStart||0);
+      if(f.value.length-sel>=max){e.preventDefault();if(COARSE)f.blur();}
+    });
+    f.addEventListener('input',function(){
+      var v=clean(f.value).slice(0,max);
+      if(v!==f.value){var c=Math.min(f.selectionStart||v.length,v.length);f.value=v;try{f.setSelectionRange(c,c);}catch(e){}}
+      if(COARSE&&v.length>=max)f.blur();
+    });
+  }
+  function uidClean(v){return v.toUpperCase().replace(/[^0-9A-Z]/g,'');}
+  function digits(v){return v.replace(/\D/g,'');}
+  limitInput($('fqUid'),16,uidClean);
+  ['fqPass','fqNew1','fqNew2','fqCur','fqPw1','fqPw2'].forEach(function(id){limitInput($(id),4,digits);});
+  limitInput($('fqCode'),6,digits);
+  var PW_RE=/^\d{4}$/;
 
   function urlFor(id){
     var u=new URL(location.href);u.searchParams.delete(PARAM);
@@ -122,7 +155,7 @@
       .catch(function(){return {ok:false,error:'network'};})
       .then(function(j){
         j=j||{ok:false};
-        if(j.error==='unauthorized'&&action!=='login'&&action!=='firstPassword'&&action!=='logout')expired();
+        if(j.error==='unauthorized'&&action!=='login'&&action!=='firstPassword'&&action!=='code'&&action!=='resend'&&action!=='logout')expired();
         return j;
       });
   }
@@ -391,19 +424,25 @@
     var total=list.filter(function(c){return !c.deleted;}).length;
     box.count.textContent=total?String(total):'';
     if(!roots.some(function(c){return visible[c.id];})){box.list.appendChild(el('p','fq-cm-empty','아직 댓글이 없어요. 첫 댓글을 남겨 보세요.'));return;}
+    function flat(c){
+      var out=[];
+      (function walk(p){kids[p.id].forEach(function(k){if(visible[k.id]){out.push(k);walk(k);}});})(c);
+      return out.sort(function(a,b){return (Number(a.createdAt)||0)-(Number(b.createdAt)||0);});
+    }
     function node(c,depth,parent){
-      var w=el('div','fq-c'+(depth?' fq-reply':'')+(c.deleted?' gone':''));w.dataset.depth=String(Math.min(depth,6));
+      var w=el('div','fq-c'+(depth?' fq-reply':'')+(c.deleted?' gone':''));
       var b=el('div','fq-c-box');
       if(c.deleted){b.appendChild(el('p','fq-c-gone','삭제된 댓글이에요.'));}
       else{
         var hd=el('div','fq-c-head');
-        if(depth){var tag=el('span','fq-c-tag','↳ 답글');hd.appendChild(tag);}
         hd.appendChild(el('b','fq-c-nick',c.nick||''));
-        if(depth&&parent&&!parent.deleted&&parent.nick)hd.appendChild(el('span','fq-c-to','@'+parent.nick));
         var t=el('time','fq-c-time',fmtTime(c.createdAt));t.dateTime=new Date(Number(c.createdAt)||0).toISOString();hd.appendChild(t);
         if(c.updatedAt&&c.updatedAt-c.createdAt>1000)hd.appendChild(el('span','fq-c-ed','(수정됨)'));
         b.appendChild(hd);
-        var tx=el('div','fq-c-text',c.text||'');b.appendChild(tx);
+        var tx=el('div','fq-c-text');
+        if(depth&&parent&&parent.parentId&&!parent.deleted&&parent.nick)tx.appendChild(el('b','fq-c-mention',parent.nick));
+        tx.appendChild(document.createTextNode(c.text||''));
+        b.appendChild(tx);
         var act=el('div','fq-c-act'),slot=el('div','fq-c-slot');
         var rp=el('button','fq-cbtn','답글');rp.type='button';
         rp.addEventListener('click',function(){
@@ -431,11 +470,13 @@
         b.appendChild(act);b.appendChild(slot);
       }
       w.appendChild(b);
-      var ks=kids[c.id].filter(function(k){return visible[k.id];});
-      if(ks.length){
-        var kb=el('div','fq-c-kids');
-        ks.forEach(function(k){kb.appendChild(node(k,depth+1,c));});
-        w.appendChild(kb);
+      if(!depth){
+        var ks=flat(c);
+        if(ks.length){
+          var kb=el('div','fq-c-kids');
+          ks.forEach(function(k){kb.appendChild(node(k,1,byId[k.parentId]));});
+          w.appendChild(kb);
+        }
       }
       return w;
     }
@@ -531,7 +572,7 @@
     copyText(url).then(function(){toast('글 링크를 복사했어요');},function(){toast('복사하지 못했어요. 주소창의 주소를 복사해 주세요');});
   });
 
-  var pendingId='',changeToken='';
+  var pendingId='',changeToken='',codeToken='';
   function setWho(){
     var w=$('fqWho');
     if(!session){w.hidden=true;w.textContent='';return;}
@@ -544,10 +585,10 @@
     setWho();
     $('fqTools').hidden=true;grid.textContent='';msg.hidden=true;
     $('fqLogin').hidden=false;
-    $('fqLoginForm').hidden=false;$('fqFirstForm').hidden=true;
-    $('fqPass').value='';$('fqNew1').value='';$('fqNew2').value='';
+    $('fqLoginForm').hidden=false;$('fqFirstForm').hidden=true;$('fqCodeForm').hidden=true;
+    $('fqPass').value='';$('fqNew1').value='';$('fqNew2').value='';$('fqCode').value='';
     $('fqLoginErr').textContent=errMsg||'';
-    changeToken='';
+    changeToken='';codeToken='';
     if(isOpen)setTimeout(function(){try{($('fqUid').value?$('fqPass'):$('fqUid')).focus({preventScroll:true});}catch(e){}},60);
   }
   function showApp(){
@@ -572,7 +613,7 @@
     e.preventDefault();
     var uid=$('fqUid').value.trim().toUpperCase(),pw=$('fqPass').value,err=$('fqLoginErr'),btn=$('fqLoginBtn');
     if(!uid){err.textContent='게임 UID를 입력해 주세요.';$('fqUid').focus();return;}
-    if(!pw){err.textContent='비밀번호를 입력해 주세요.';$('fqPass').focus();return;}
+    if(!PW_RE.test(pw)){err.textContent='비밀번호 숫자 4자리를 입력해 주세요.';$('fqPass').focus();return;}
     err.textContent='';btn.disabled=true;btn.textContent='확인 중…';
     call('login',{uid:uid,password:pw}).then(function(j){
       btn.disabled=false;btn.textContent='로그인';
@@ -583,13 +624,14 @@
         setTimeout(function(){$('fqNew1').focus();},30);
         return;
       }
+      if(j.needCode){showCode(j);return;}
       loggedIn(j);
     });
   });
   $('fqFirstForm').addEventListener('submit',function(e){
     e.preventDefault();
     var a=$('fqNew1').value,b=$('fqNew2').value,err=$('fqLoginErr'),btn=$('fqFirstBtn');
-    if(a.length<6||a.length>64){err.textContent=errText('pw_length');$('fqNew1').focus();return;}
+    if(!PW_RE.test(a)){err.textContent=errText('pw_format');$('fqNew1').focus();return;}
     if(a!==b){err.textContent=errText('pw_mismatch');$('fqNew2').focus();return;}
     err.textContent='';btn.disabled=true;btn.textContent='저장 중…';
     call('firstPassword',{changeToken:changeToken,newPassword:a,confirm:b}).then(function(j){
@@ -598,11 +640,49 @@
         if(j.error==='change_expired'){showLogin(errText(j.error));return;}
         err.textContent=errText(j.error);return;
       }
+      changeToken='';
+      if(j.needCode){showCode(j,'새 비밀번호를 저장했어요. ');return;}
       loggedIn(j);
       toastMain('새 비밀번호를 저장했어요.');
     });
   });
   $('fqFirstBack').addEventListener('click',function(){showLogin('');});
+  function showCode(j,prefix){
+    codeToken=j.codeToken;
+    $('fqLoginForm').hidden=true;$('fqFirstForm').hidden=true;$('fqCodeForm').hidden=false;
+    $('fqCodeNote').textContent=(prefix||'')+'관리자 계정이에요. '+j.mail+' 로 보낸 6자리 코드를 입력해 주세요.'+(j.sent===false?' (조금 전에 보낸 코드를 그대로 쓰면 돼요)':'');
+    $('fqCode').value='';$('fqLoginErr').textContent='';
+    setTimeout(function(){$('fqCode').focus();},30);
+  }
+  $('fqCodeForm').addEventListener('submit',function(e){
+    e.preventDefault();
+    var code=$('fqCode').value,err=$('fqLoginErr'),btn=$('fqCodeBtn');
+    if(!/^\d{6}$/.test(code)){err.textContent='메일로 받은 6자리 코드를 입력해 주세요.';$('fqCode').focus();return;}
+    err.textContent='';btn.disabled=true;btn.textContent='확인 중…';
+    call('code',{codeToken:codeToken,code:code}).then(function(j){
+      btn.disabled=false;btn.textContent='확인';
+      if(!j.ok){
+        if(j.error==='change_expired'){showLogin(errText(j.error));return;}
+        err.textContent=errText(j.error);$('fqCode').value='';$('fqCode').focus();return;
+      }
+      codeToken='';
+      loggedIn(j);
+    });
+  });
+  $('fqResend').addEventListener('click',function(){
+    var err=$('fqLoginErr'),btn=$('fqResend');
+    btn.disabled=true;
+    call('resend',{codeToken:codeToken}).then(function(j){
+      btn.disabled=false;
+      if(!j.ok){
+        if(j.error==='change_expired'){showLogin(errText(j.error));return;}
+        err.textContent=errText(j.error);return;
+      }
+      err.textContent='';$('fqCode').value='';$('fqCode').focus();
+      $('fqCodeNote').textContent='새 코드를 메일로 보냈어요. 6자리 코드를 입력해 주세요.';
+    });
+  });
+  $('fqCodeBack').addEventListener('click',function(){showLogin('');});
   $('fqLogout').addEventListener('click',function(){
     if(!confirm('로그아웃할까요?'))return;
     if(session)call('logout');
@@ -629,7 +709,7 @@
     e.preventDefault();
     var cur=$('fqCur').value,a=$('fqPw1').value,b=$('fqPw2').value,err=$('fqPwErr'),btn=$('fqPwSave');
     if(!cur){err.textContent='지금 비밀번호를 입력해 주세요.';$('fqCur').focus();return;}
-    if(a.length<6||a.length>64){err.textContent=errText('pw_length');$('fqPw1').focus();return;}
+    if(!PW_RE.test(a)){err.textContent=errText('pw_format');$('fqPw1').focus();return;}
     if(a!==b){err.textContent=errText('pw_mismatch');$('fqPw2').focus();return;}
     err.textContent='';btn.disabled=true;btn.textContent='변경 중…';
     call('changePassword',{password:cur,newPassword:a,confirm:b}).then(function(j){
