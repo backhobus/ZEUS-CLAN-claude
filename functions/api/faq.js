@@ -12,7 +12,7 @@ const RENAME = { login: 'memberLogin', firstPassword: 'memberFirstPassword', cha
 const ACTIONS = new Set([
   'login', 'firstPassword', 'code', 'resend', 'changePassword', 'me', 'logout',
   'list', 'get', 'uploadImage', 'videoStart', 'touch', 'discard', 'save', 'delete',
-  'draftList', 'draftGet', 'draftSave', 'draftDelete', 'draftAll', 'draftPeek',
+  'draftList', 'draftGet', 'draftSave', 'draftDelete', 'draftAll', 'draftPeek', 'adminLog', 'pin', 'unpin',
   'commentList', 'commentAdd', 'commentEdit', 'commentDelete'
 ]);
 const FIELDS = ['token', 'id', 'ids', 'clientId', 'draftId', 'title', 'blocks', 'mime', 'data', 'name', 'size', 'base', 'session', 'force', 'check', 'end', 'revive',
