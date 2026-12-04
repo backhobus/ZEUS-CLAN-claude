@@ -235,7 +235,7 @@ function enterApp(){
   $('loginView').classList.add('hidden');$('appView').classList.remove('hidden');
   var w=$('who');w.textContent='';w.appendChild(el('b','who-nick',session.nick));var r=roleOf(session);if(r)w.appendChild(el('span','who-role '+r[1],r[0]));
   fitWho();
-  $('permNote').textContent=session.isSuper?'전체 관리자라서 모든 글을 수정·삭제할 수 있어요.':session.isAdmin?'내 글은 수정·삭제하고, 다른 클랜원의 글은 삭제할 수 있어요. 다른 관리자의 글은 삭제할 수 없어요.':'내가 쓴 글만 수정·삭제할 수 있어요.';
+  $('permNote').textContent=session.isSuper?'전체 관리자라서 모든 글을 수정·삭제할 수 있어요.':session.isAdmin?'글을 수정·삭제할 수 있어요.':'내가 쓴 글만 수정·삭제할 수 있어요.';
   $('allDrafts').classList.toggle('hidden',!session.isSuper);
   $('adminLog').classList.toggle('hidden',!session.isSuper);
   loadList();
