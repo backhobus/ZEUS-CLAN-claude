@@ -221,6 +221,7 @@
       im.src=cv.src;th.appendChild(im);
     }else ph();
     if(cv&&cv.video){var pl=el('span','fq-play');pl.innerHTML=ICON.play;th.appendChild(pl);}
+    if(p.pinned){var pn=el('span','fq-pin');pn.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 9V4h1c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1h1v5c0 1.66-1.34 3-3 3v2h5.97v7l1 1 1-1v-7H19v-2c-1.66 0-3-1.34-3-3z"/></svg>';pn.setAttribute('aria-label','고정된 글');th.appendChild(pn);}
     var b=el('div','fq-cbody');
     b.appendChild(el('h3','fq-ct',p.title||''));
     if(p.excerpt)b.appendChild(el('p','fq-ex',p.excerpt));
@@ -373,16 +374,18 @@
     cmBox={sec:s,list:list,count:n};
     return s;
   }
-  function commentForm(parentId,done,cancel){
+  function commentForm(parentId,done,cancel,toNick){
     var f=el('form','fq-cm-form'+(parentId?' reply':''));f.noValidate=true;
     var ta=el('textarea','fq-field fq-cm-ta');ta.maxLength=2000;ta.rows=parentId?2:3;
+    var inp=ta;
+    if(parentId&&toNick){inp=el('div','fq-cm-in');inp.appendChild(el('span','fq-cm-to','@'+toNick));inp.appendChild(ta);}
     ta.placeholder=parentId?'답글을 입력해 주세요':'댓글을 입력해 주세요';ta.setAttribute('aria-label',ta.placeholder);
     var row=el('div','fq-cm-row'),cnt=el('span','fq-cm-cnt','0/2000'),err=el('span','fq-cm-err');
     var act=el('div','fq-cm-btns');
     if(cancel){var c=el('button','fq-cbtn','취소');c.type='button';c.addEventListener('click',cancel);act.appendChild(c);}
     var ok=el('button','fq-cbtn primary',parentId?'답글 등록':'등록');ok.type='submit';act.appendChild(ok);
     row.appendChild(cnt);row.appendChild(err);row.appendChild(act);
-    f.appendChild(ta);f.appendChild(row);
+    f.appendChild(inp);f.appendChild(row);
     ta.addEventListener('input',function(){cnt.textContent=ta.value.length+'/2000';err.textContent='';});
     f.addEventListener('submit',function(e){
       e.preventDefault();
@@ -441,20 +444,23 @@
         if(c.updatedAt&&c.updatedAt-c.createdAt>1000)hd.appendChild(el('span','fq-c-ed','(수정됨)'));
         b.appendChild(hd);
         var tx=el('div','fq-c-text');
-        if(depth&&parent&&parent.parentId&&!parent.deleted&&parent.nick)tx.appendChild(el('b','fq-c-mention',parent.nick));
+        if(depth&&parent&&!parent.deleted&&parent.nick)tx.appendChild(el('b','fq-c-mention','@'+parent.nick));
         tx.appendChild(document.createTextNode(c.text||''));
         b.appendChild(tx);
         var act=el('div','fq-c-act'),slot=el('div','fq-c-slot');
         var rp=el('button','fq-cbtn','답글');rp.type='button';
         rp.addEventListener('click',function(){
           if(slot.firstChild){slot.textContent='';return;}
-          var f=commentForm(c.id,function(){slot.textContent='';loadComments();},function(){slot.textContent='';});
+          var f=commentForm(c.id,function(){slot.textContent='';loadComments();},function(){slot.textContent='';},c.nick);
           slot.appendChild(f);f.querySelector('textarea').focus();
         });
         act.appendChild(rp);
         if(c.canEdit){
           var ed=el('button','fq-cbtn','수정');ed.type='button';
           ed.addEventListener('click',function(){editComment(c,b,tx,act);});
+          act.appendChild(ed);
+        }
+        if(c.canDelete){
           var dl=el('button','fq-cbtn danger','삭제');dl.type='button';
           dl.addEventListener('click',function(){
             var whose=c.own?'':c.nick+'님의 ';
@@ -466,7 +472,7 @@
               toast('삭제했어요.');loadComments();
             });
           });
-          act.appendChild(ed);act.appendChild(dl);
+          act.appendChild(dl);
         }
         b.appendChild(act);b.appendChild(slot);
       }
@@ -577,7 +583,7 @@
   function setWho(){
     var w=$('fqWho');
     if(!session){w.hidden=true;w.textContent='';return;}
-    w.textContent=session.nick+'님'+(session.isSuper?' · 전체 관리':'');
+    w.textContent='';w.appendChild(el('b','fq-who-n',session.nick+'님'));if(session.isSuper)w.appendChild(el('small','fq-who-r','전체 관리'));
     w.hidden=false;
   }
   function showLogin(errMsg){

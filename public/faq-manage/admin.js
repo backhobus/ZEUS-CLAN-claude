@@ -6,6 +6,7 @@ function loadMB(){if(!mbPromise)mbPromise=import(MB_URL).catch(function(e){mbPro
 var $=function(id){return document.getElementById(id);};
 var MSG={
   wrong_login:'UID나 비밀번호가 맞지 않거나, 가입 중인 클랜원이 아니에요.',
+  already_pinned:'이미 고정된 글이에요.',
   locked_member:'비밀번호를 여러 번 틀렸어요. 15분 뒤에 다시 시도해 주세요.',
   change_expired:'시간이 지났어요. 처음부터 다시 로그인해 주세요.',
   wrong_current:'지금 비밀번호가 맞지 않아요.',
@@ -122,14 +123,14 @@ function loggedIn(j){
       showLogin('쓰던 글의 계정('+reloginEmail+')으로 로그인해 주세요.',true);
       return;
     }
-    saveSession({token:j.token,nick:j.nick,uid:j.uid,isSuper:!!j.isSuper});
+    saveSession({token:j.token,nick:j.nick,uid:j.uid,isSuper:!!j.isSuper,isAdmin:isAdminRes(j)});
     relogin=false;reloginEmail='';
     $('loginView').classList.add('hidden');$('loginView').classList.remove('over');
     toast('다시 로그인했어요. 이어서 쓰고 [저장]을 눌러 주세요.',5000);
     retryAuthFailed();
     return;
   }
-  saveSession({token:j.token,nick:j.nick,uid:j.uid,isSuper:!!j.isSuper});
+  saveSession({token:j.token,nick:j.nick,uid:j.uid,isSuper:!!j.isSuper,isAdmin:isAdminRes(j)});
   enterApp();
 }
 $('emailForm').addEventListener('submit',function(e){
@@ -221,11 +222,13 @@ $('logout').addEventListener('click',function(){
 });
 
 var posts=[];
+function isAdminRes(j){return !!(j&&j.email&&String(j.email).indexOf('uid:')!==0);}
 function enterApp(){
   $('loginView').classList.add('hidden');$('appView').classList.remove('hidden');
   $('who').textContent=session.nick+'님'+(session.isSuper?' · 전체 관리':'');
-  $('permNote').textContent=session.isSuper?'전체 관리자라서 모든 글을 수정·삭제할 수 있어요.':'내가 쓴 글만 수정·삭제할 수 있어요.';
+  $('permNote').textContent=session.isSuper?'전체 관리자라서 모든 글을 수정·삭제할 수 있어요.':session.isAdmin?'내 글은 수정·삭제하고, 다른 클랜원의 글은 삭제할 수 있어요. 다른 관리자의 글은 삭제할 수 없어요.':'내가 쓴 글만 수정·삭제할 수 있어요.';
   $('allDrafts').classList.toggle('hidden',!session.isSuper);
+  $('adminLog').classList.toggle('hidden',!session.isSuper);
   loadList();
 }
 function fmtDate(ms){
@@ -252,20 +255,31 @@ function renderList(){
   posts.forEach(function(p){
     var it=el('div','item'+(p.own?' own':''));
     var th=el('div','ith'),src=coverSrc(p.cover);
-    if(src){var im=document.createElement('img');im.src=src;im.alt='';im.loading='lazy';im.onerror=function(){im.remove();th.textContent='FAQ';};th.appendChild(im);}else th.textContent='FAQ';
+    if(src){var im=document.createElement('img');im.src=src;im.alt='';im.loading='lazy';im.onerror=function(){im.remove();th.prepend('FAQ');};th.appendChild(im);}else th.textContent='FAQ';
+    if(p.pinned){var pn=el('span','pinb');pn.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 9V4h1c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1h1v5c0 1.66-1.34 3-3 3v2h5.97v7l1 1 1-1v-7H19v-2c-1.66 0-3-1.34-3-3z"/></svg>';pn.setAttribute('aria-label','고정된 글');th.appendChild(pn);}
     var info=el('div','iinfo');
     info.appendChild(el('p','ititle',p.title));
     var m=el('div','imeta');m.appendChild(el('b',null,p.nick));
     m.appendChild(document.createTextNode(' · '+fmtDate(p.createdAt)+(p.updatedAt&&p.updatedAt-p.createdAt>60000?' (수정됨)':'')));
     info.appendChild(m);
     it.appendChild(th);it.appendChild(info);
-    if(p.canEdit){
+    if(p.canEdit||p.canDelete||p.canPin||p.canUnpin){
       var act=el('div','iact');
-      var e=el('button','btn small','수정');e.type='button';e.addEventListener('click',function(){openEditor(p);});
-      var d=el('button','btn small danger','삭제');d.type='button';d.addEventListener('click',function(){removePost(p);});
-      act.appendChild(e);act.appendChild(d);it.appendChild(act);
+      if(p.canEdit){var e=el('button','btn small','수정');e.type='button';e.addEventListener('click',function(){openEditor(p);});act.appendChild(e);}
+      if(p.canPin){var pb=el('button','btn small','고정');pb.type='button';pb.addEventListener('click',function(){togglePin(p,true);});act.appendChild(pb);}
+      if(p.canUnpin){var ub=el('button','btn small','고정 해제');ub.type='button';ub.addEventListener('click',function(){togglePin(p,false);});act.appendChild(ub);}
+      if(p.canDelete){var d=el('button','btn small danger','삭제');d.type='button';d.addEventListener('click',function(){removePost(p);});act.appendChild(d);}
+      it.appendChild(act);
     }
     list.appendChild(it);
+  });
+}
+function togglePin(p,on){
+  busy(true,on?'고정하는 중…':'해제하는 중…');
+  call(on?'pin':'unpin',{id:p.id}).then(function(j){
+    busy(false);
+    if(!j.ok){if(j.error!=='unauthorized')toast(errText(j.error));return;}
+    toast(on?'글을 고정했어요.':'고정을 해제했어요.');loadList();
   });
 }
 function removePost(p){
@@ -1891,14 +1905,14 @@ function peekBlocks(blocks){
 var allDraftCache=null;
 function openAllDrafts(){
   var d=dlgReset();d.classList.add('wide');
-  dlgHead('회원 임시저장');
-  d.appendChild(el('p','note','다른 회원이 임시저장한 글이에요. 전체 관리자만 열어 볼 수 있고, 읽기만 할 수 있어요.'));
+  dlgHead('클랜원 임시저장');
+  d.appendChild(el('p','note','다른 클랜원이 임시저장한 글이에요. 전체 관리자만 열어 볼 수 있고, 읽기만 할 수 있어요.'));
   var list=el('div','dlist');d.appendChild(list);
   dlgFoot('닫기',closeAllDrafts);
   dlgShow();
   function paint(){
     list.textContent='';
-    if(!allDraftCache.length){list.appendChild(el('div','empty','다른 회원의 임시저장이 없어요.'));return;}
+    if(!allDraftCache.length){list.appendChild(el('div','empty','다른 클랜원의 임시저장이 없어요.'));return;}
     allDraftCache.forEach(function(x){
       var it=el('div','ditem');
       it.appendChild(el('p','dtitle'+(x.title?'':' none'),x.title||'(제목 없음)'));
@@ -1946,11 +1960,36 @@ function peekDraft(x){
   });
 }
 $('allDrafts').addEventListener('click',function(){allDraftCache=null;openAllDrafts();});
+function openAdminLog(){
+  var d=dlgReset();d.classList.add('wide');
+  dlgHead('관리 로그');
+  d.appendChild(el('p','note','일반 관리자가 다른 클랜원의 글·댓글·대댓글을 삭제한 기록이에요. 최근 50건까지 남아요.'));
+  var list=el('div','dlist');d.appendChild(list);
+  dlgFoot('닫기',closeDlg);
+  dlgShow();
+  list.appendChild(el('div','empty','불러오는 중…'));
+  call('adminLog').then(function(j){
+    if(!list.isConnected)return;
+    list.textContent='';
+    if(!j.ok){if(j.error==='unauthorized')return;list.appendChild(el('div','empty',j.error==='forbidden'?'전체 관리자만 볼 수 있어요.':'기록을 불러오지 못했어요.'));return;}
+    var logs=j.logs||[];
+    if(!logs.length){list.appendChild(el('div','empty','아직 기록이 없어요.'));return;}
+    logs.forEach(function(x){
+      var it=el('div','ditem');
+      it.appendChild(el('p','dtitle',x.admin+'님이 '+(x.owner||'알 수 없음')+'님의 '+x.kind+'을 삭제'));
+      it.appendChild(el('p','dex',(x.kind==='글'?'제목: ':'글: ')+(x.title||'(제목 없음)')));
+      if(x.text)it.appendChild(el('p','dex',x.text));
+      it.appendChild(el('div','dmeta',fmtShort(x.at)));
+      list.appendChild(it);
+    });
+  });
+}
+$('adminLog').addEventListener('click',openAdminLog);
 
 if(session&&session.token){
   $('loginView').classList.add('hidden');
   call('me').then(function(j){
-    if(j.ok){session.nick=j.nick;session.uid=j.uid;session.isSuper=!!j.isSuper;saveSession(session);enterApp();}
+    if(j.ok){session.nick=j.nick;session.uid=j.uid;session.isSuper=!!j.isSuper;session.isAdmin=isAdminRes(j);saveSession(session);enterApp();}
     else if(j.error!=='unauthorized')showLogin('서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.');
   });
 }else{
