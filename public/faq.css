@@ -107,7 +107,7 @@ body.faq-open{overflow:hidden}
 .fc-green{color:#32cd32}.fc-lime{color:#00ff00}.fc-teal{color:#008080}.fc-aqua{color:#00ffff}
 .fc-navy{color:#000080}.fc-blue{color:#1e90ff}.fc-purple{color:#ba55d3}.fc-fuchsia{color:#ff00ff}
 .fc-orange{color:#ffa500}.fc-pink{color:#ffc0cb}
-.fq-who{position:fixed;z-index:3;top:calc(env(safe-area-inset-top,0px) + 14px);right:max(18px,env(safe-area-inset-right,0px));height:48px;max-width:calc(50% - 50px);display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:1px;font-size:13.5px;line-height:1.25;color:var(--gold2,#f6dc9b);font-weight:700;text-align:right}
+.fq-who{position:absolute;z-index:3;top:calc(env(safe-area-inset-top,0px) + 14px);right:max(18px,env(safe-area-inset-right,0px));height:48px;max-width:calc(50% - 50px);display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:1px;font-size:13.5px;line-height:1.25;color:var(--gold2,#f6dc9b);font-weight:700;text-align:right}
 .fq-who-n,.fq-who-r{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fq-who-r{font-size:11.5px;font-weight:600;opacity:.78}
 .fq-who[hidden]{display:none}
