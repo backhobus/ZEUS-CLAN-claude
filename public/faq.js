@@ -10,7 +10,11 @@
     back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
     user:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.2 2L4.5 13.6h5.6L9 22l9-12h-5.8z"/></svg>',
     play:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>',
-    share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13.5a4.5 4.5 0 0 0 6.4.4l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2"/><path d="M14 10.5a4.5 4.5 0 0 0-6.4-.4l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg>'
+    share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13.5a4.5 4.5 0 0 0 6.4.4l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2"/><path d="M14 10.5a4.5 4.5 0 0 0-6.4-.4l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg>',
+    eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+    heart:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 2.9 4.5 6.6 4.5c2.1 0 3.6 1.2 4.4 2.4h2c.8-1.2 2.3-2.4 4.4-2.4 3.7 0 5.7 3.8 4.2 7.2C19.5 16.4 12 21 12 21z"/></svg>',
+    heartO:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.3-9-8.7C1.6 8.1 3.5 5 6.7 5c2 0 3.5 1.1 4.3 2.4h2C13.8 6.1 15.3 5 17.3 5c3.2 0 5.1 3.1 3.7 6.3C19 15.7 12 20 12 20z"/></svg>',
+    bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg>'
   };
   var ID_RE=/^[a-zA-Z0-9_-]{6,200}$/,PARAM='faq';
   var MSG={
@@ -53,6 +57,7 @@
   root.innerHTML=
     '<div class="fq-scroll" id="fqScroll">'+
       '<button class="fq-back" id="fqBack" type="button" aria-label="뒤로가기">'+ICON.back+'</button>'+
+      '<button class="fq-back fq-bell" id="fqBell" type="button" aria-label="알림" aria-haspopup="dialog" aria-expanded="false" hidden>'+ICON.bell+'<span class="fq-badge" id="fqBadge" hidden></span></button>'+
       '<header class="fq-head"><h2 class="fq-title">FAQ</h2><p class="fq-sub">ZEUS CLAN</p><p class="fq-who" id="fqWho" hidden></p></header>'+
       '<div class="fq-tools" id="fqTools" hidden>'+
         '<a class="fq-tbtn primary" id="fqWrite" href="'+MANAGE+'">글쓰기 · 내 글 관리</a>'+
@@ -98,6 +103,10 @@
       '<button class="fq-back fq-share" id="fqShare" type="button" aria-label="글 링크 복사">'+ICON.share+'</button>'+
       '<div class="fq-toast" id="fqToast" role="status" aria-live="polite" hidden></div>'+
       '<article class="fq-art" id="fqArt"></article>'+
+    '</div>'+
+    '<div class="fq-noti" id="fqNoti" role="dialog" aria-label="알림" hidden>'+
+      '<div class="fq-noti-head"><b>알림</b><button class="fq-cbtn" id="fqNotiAll" type="button">모두 읽음</button><button class="fq-cbtn" id="fqNotiClose" type="button">닫기</button></div>'+
+      '<div class="fq-noti-list" id="fqNotiList"></div>'+
     '</div>'+
     '<div class="fq-modal" id="fqModal" hidden>'+
       '<form class="fq-mcard" id="fqPwForm" novalidate role="dialog" aria-modal="true" aria-labelledby="fqPwTitle">'+
@@ -177,10 +186,15 @@
   function loadPost(id){
     var hit=postCache[id];
     if(hit&&Date.now()-hit.at<60000)return Promise.resolve(hit.post);
-    return req('get',{id:id}).then(function(j){
+    return req('get',{id:id,view:1}).then(function(j){
       if(!j.post||!Array.isArray(j.post.blocks))throw new Error('load');
-      postCache[id]={post:j.post,at:Date.now()};return j.post;
+      postCache[id]={post:j.post,at:Date.now()};syncPost(j.post);return j.post;
     });
+  }
+  function syncPost(p){
+    (posts||[]).forEach(function(x){if(x.id===p.id){x.views=p.views;x.likes=p.likes;x.liked=p.liked;}});
+    var hit=postCache[p.id];if(hit&&hit.post!==p){hit.post.views=p.views;hit.post.likes=p.likes;hit.post.liked=p.liked;}
+    var c=grid.querySelector('[data-pid="'+p.id+'"]');if(c&&c._stats)c._stats(p);
   }
 
   var dateFmt,timeFmt;
@@ -224,6 +238,14 @@
     var b=el('div','fq-cbody');
     b.appendChild(el('h3','fq-ct',p.title||''));
     if(p.excerpt)b.appendChild(el('p','fq-ex',p.excerpt));
+    var st=el('div','fq-stats');b.appendChild(st);
+    c._stats=function(q){
+      st.textContent='';
+      var v=el('span','fq-st');v.innerHTML=ICON.eye;v.appendChild(document.createTextNode(String(Number(q.views)||0)));v.setAttribute('aria-label','조회 '+(Number(q.views)||0));
+      var l=el('span','fq-st'+(q.liked?' on':''));l.innerHTML=q.liked?ICON.heart:ICON.heartO;l.appendChild(document.createTextNode(String(Number(q.likes)||0)));l.setAttribute('aria-label','공감 '+(Number(q.likes)||0));
+      st.appendChild(v);st.appendChild(l);
+    };
+    c._stats(p);c.dataset.pid=p.id;
     b.appendChild(meta(p));
     c.appendChild(th);c.appendChild(b);
     c.addEventListener('click',function(){openDetail(p);});
@@ -334,10 +356,9 @@
             if(typeof r.h==='string'&&/^https?:\/\//i.test(r.h)){
               var a=el('a',cls.join(' ')||null);a.href=r.h;a.target='_blank';a.rel='noopener noreferrer';a.textContent=String(r.x||'');t.appendChild(a);
             }
-            else if(cls.length){var sp=el('span',cls.join(' '));linkify(sp,String(r.x||''));t.appendChild(sp);}
-            else linkify(t,String(r.x||''));
+            else{var sp=el('span',cls.join(' ')||null);linkify(sp,String(r.x||''));t.appendChild(sp);}
           });
-        }else linkify(t,String(b.v||''));
+        }else{var lv=el('span');linkify(lv,String(b.v||''));t.appendChild(lv);}
         box.appendChild(t);
       }
       else if(b.t==='hr'){var hr=el('div','fq-hr zhr');hr.setAttribute('role','separator');hr.dataset.s=/^(solid|thick|dashed|dotted|double|fade|diamond)$/.test(b.s||'')?b.s:'solid';box.appendChild(hr);}
@@ -363,7 +384,48 @@
     return box;
   }
 
-  var cmPost='',cmBox=null,cmSeq=0;
+  function reactBar(post){
+    var bar=el('div','fq-react'),like=el('button','fq-like'),who=el('button','fq-likers'),list=el('div','fq-likers-list');
+    like.type=who.type='button';list.hidden=true;
+    function paint(){
+      like.classList.toggle('on',!!post.liked);like.setAttribute('aria-pressed',String(!!post.liked));
+      like.innerHTML=post.liked?ICON.heart:ICON.heartO;
+      like.appendChild(document.createTextNode('공감 '));like.appendChild(el('b',null,String(Number(post.likes)||0)));
+      who.textContent='공감한 클랜원';who.hidden=!(Number(post.likes)>0);
+      if(who.hidden)list.hidden=true;
+    }
+    function showLikers(){
+      list.textContent='';list.appendChild(el('p','fq-cm-empty','불러오는 중…'));list.hidden=false;who.setAttribute('aria-expanded','true');
+      call('likers',{id:post.id}).then(function(j){
+        list.textContent='';
+        if(!j.ok){if(j.error!=='unauthorized')list.appendChild(el('p','fq-cm-empty',errText(j.error)));return;}
+        if(!j.likers||!j.likers.length){list.appendChild(el('p','fq-cm-empty','아직 공감한 클랜원이 없어요.'));return;}
+        j.likers.forEach(function(n){list.appendChild(el('span','fq-liker',n));});
+      });
+    }
+    like.addEventListener('click',function(){
+      if(like.disabled)return;
+      var on=!post.liked;like.disabled=true;
+      post.liked=on;post.likes=Math.max(0,(Number(post.likes)||0)+(on?1:-1));paint();
+      call('like',{id:post.id,on:on}).then(function(j){
+        like.disabled=false;
+        if(!j.ok){post.liked=!on;post.likes=Math.max(0,(Number(post.likes)||0)+(on?-1:1));paint();if(j.error!=='unauthorized')toast(errText(j.error));return;}
+        post.liked=!!j.liked;post.likes=Number(j.likes)||0;post.views=post.views||0;paint();syncPost(post);
+        if(!list.hidden)showLikers();
+      });
+    });
+    who.addEventListener('click',function(){
+      if(!list.hidden){list.hidden=true;who.setAttribute('aria-expanded','false');return;}
+      showLikers();
+    });
+    who.setAttribute('aria-expanded','false');
+    paint();
+    bar.appendChild(like);bar.appendChild(who);
+    var w=el('div','fq-react-wrap');w.appendChild(bar);w.appendChild(list);
+    return w;
+  }
+
+  var cmPost='',cmBox=null,cmSeq=0,cmFocus='';
   function commentSection(postId){
     cmPost=postId;
     var s=el('section','fq-cm');s.setAttribute('aria-label','댓글');
@@ -379,16 +441,18 @@
     var inp=ta,mention=parentId&&toNick?'@'+toNick:'';
     if(mention){
       inp=el('div','fq-cm-hl');
-      var back=el('div','fq-field fq-cm-ta fq-cm-back');back.setAttribute('aria-hidden','true');
-      inp.appendChild(back);inp.appendChild(ta);
+      var tag=el('span','fq-cm-at',mention);tag.setAttribute('aria-hidden','true');
+      inp.appendChild(ta);inp.appendChild(tag);
       ta.value=mention+' ';
       var prev=ta.value;
+      var grow=function(){ta.style.height='auto';ta.style.height=ta.scrollHeight+3+'px';};
       var paint=function(){
-        back.textContent='';var v=ta.value;
-        if(v.indexOf(mention)===0){back.appendChild(el('span','fq-cm-at',mention));v=v.slice(mention.length);}
-        back.appendChild(document.createTextNode(v+'\u200b'));
+        tag.hidden=ta.value.indexOf(mention)!==0;
+        tag.style.transform=ta.scrollTop?'translateY('+(-ta.scrollTop)+'px)':'';
+        grow();
       };
-      paint();
+      ta.addEventListener('scroll',paint);
+      setTimeout(paint,0);
       ta.addEventListener('focus',function end(){ta.removeEventListener('focus',end);try{ta.setSelectionRange(ta.value.length,ta.value.length);}catch(e){}});
       ta.addEventListener('input',function(){
         var v=ta.value;
@@ -460,7 +524,7 @@
       return out.sort(function(a,b){return (Number(a.createdAt)||0)-(Number(b.createdAt)||0);});
     }
     function node(c,depth,parent){
-      var w=el('div','fq-c'+(depth?' fq-reply':'')+(c.deleted?' gone':''));
+      var w=el('div','fq-c'+(depth?' fq-reply':'')+(c.deleted?' gone':''));w.dataset.cid=c.id;
       var b=el('div','fq-c-box');
       if(c.deleted){b.appendChild(el('p','fq-c-gone','삭제된 댓글이에요.'));}
       else{
@@ -516,6 +580,10 @@
       return w;
     }
     roots.forEach(function(c){if(visible[c.id])box.list.appendChild(node(c,0,null));});
+    if(cmFocus){
+      var fx=box.list.querySelector('[data-cid="'+cmFocus+'"] > .fq-c-box');cmFocus='';
+      if(fx){setTimeout(function(){try{fx.scrollIntoView({block:'center',behavior:'smooth'});}catch(e){fx.scrollIntoView();}fx.classList.add('fq-flash');setTimeout(function(){fx.classList.remove('fq-flash');},2400);},60);}
+    }
   }
   function editComment(c,b,tx,act){
     if(b.querySelector('.fq-cm-form.edit'))return;
@@ -562,9 +630,12 @@
       loadPost(p.id).then(function(full){
         if(seq!==detailSeq||detail.hidden)return;
         if(!p.title){h1.textContent=full.title||'';var nm=meta(full);mt.replaceWith(nm);mt=nm;}
+        var vw=el('span','fq-views');vw.innerHTML=ICON.eye;vw.appendChild(document.createTextNode('조회 '+(Number(full.views)||0)));mt.appendChild(vw);
         document.title=(full.title||'FAQ')+' · FAQ';
         body.replaceWith(renderBlocks(full.blocks));
+        art.appendChild(reactBar(full));
         art.appendChild(commentSection(full.id));
+        cmFocus=opt&&opt.focus||'';
         loadComments();
       }).catch(function(err){
         if(seq!==detailSeq||detail.hidden||(err&&err.code==='unauthorized'))return;
@@ -582,7 +653,11 @@
     };
     show();
   }
-  function closeDetailNow(){detailSeq++;detailId='';detail.hidden=true;root.classList.remove('fq-dopen');art.textContent='';cmBox=null;cmPost='';cmSeq++;document.title=homeTitle;}
+  function closeDetailNow(){
+    var was=!detail.hidden;
+    detailSeq++;detailId='';detail.hidden=true;root.classList.remove('fq-dopen');art.textContent='';cmBox=null;cmPost='';cmSeq++;cmFocus='';document.title=homeTitle;
+    if(was&&session&&isOpen)loadNotis();
+  }
 
   var toastTimer=0;
   function toast(text){
@@ -617,8 +692,63 @@
     w.hidden=false;
     $('fqWrite').textContent=session.isSuper||session.isAdmin?'글쓰기 · 글 관리':'글쓰기 · 내 글 관리';
   }
+  var notis=[],notiSeq=0;
+  var NOTI_TEXT={comment:'님이 내 글에 댓글을 남겼어요.',postReply:'님이 내 글에 답글을 남겼어요.',reply:'님이 내 댓글에 답글을 남겼어요.'};
+  function setBadge(n){
+    var b=$('fqBadge');b.hidden=!n;b.textContent=n>99?'99+':String(n);
+    $('fqBell').setAttribute('aria-label',n?'알림, 안 읽은 알림 '+n+'개':'알림');
+  }
+  function unreadCount(){return notis.filter(function(x){return !x.read;}).length;}
+  function loadNotis(){
+    if(!session)return;
+    var seq=++notiSeq,box=$('fqNotiList');
+    if(!$('fqNoti').hidden&&!notis.length){box.textContent='';box.appendChild(el('p','fq-noti-empty','불러오는 중…'));}
+    call('notis').then(function(j){
+      if(seq!==notiSeq||!session)return;
+      if(!j.ok){if(!$('fqNoti').hidden&&!notis.length&&j.error!=='unauthorized'){box.textContent='';box.appendChild(el('p','fq-noti-empty','알림을 불러오지 못했어요.'));}return;}
+      notis=Array.isArray(j.items)?j.items:[];setBadge(Number(j.unread)||0);
+      if(!$('fqNoti').hidden)renderNotis();
+    });
+  }
+  function renderNotis(){
+    var box=$('fqNotiList');box.textContent='';
+    $('fqNotiAll').disabled=!unreadCount();
+    if(!notis.length){box.appendChild(el('p','fq-noti-empty','최근 30일 동안 받은 알림이 없어요.'));return;}
+    notis.forEach(function(n){
+      var it=el('button','fq-noti-item'+(n.read?'':' new'));it.type='button';
+      var line=el('p','fq-noti-line');line.appendChild(el('b',null,n.nick||''));line.appendChild(document.createTextNode(NOTI_TEXT[n.kind]||'님이 댓글을 남겼어요.'));
+      it.appendChild(line);
+      it.appendChild(el('p','fq-noti-title',n.title||''));
+      if(n.text)it.appendChild(el('p','fq-noti-text',n.text));
+      it.appendChild(el('time','fq-noti-time',fmtTime(n.at)));
+      it.addEventListener('click',function(){
+        if(!n.read){
+          n.read=true;setBadge(unreadCount());
+          call('notiRead',{ids:[n.id]}).then(function(j){if(j.ok&&Array.isArray(j.items)){notis=j.items;setBadge(Number(j.unread)||0);}});
+        }
+        closeNoti();
+        var p=(posts||[]).filter(function(x){return x.id===n.postId;})[0]||{id:n.postId};
+        openDetail(p,{focus:n.id});
+      });
+      box.appendChild(it);
+    });
+  }
+  function openNoti(){$('fqNoti').hidden=false;$('fqBell').setAttribute('aria-expanded','true');renderNotis();loadNotis();}
+  function closeNoti(){$('fqNoti').hidden=true;$('fqBell').setAttribute('aria-expanded','false');}
+  $('fqBell').addEventListener('click',function(e){e.stopPropagation();if($('fqNoti').hidden)openNoti();else closeNoti();});
+  $('fqNotiClose').addEventListener('click',closeNoti);
+  $('fqNotiAll').addEventListener('click',function(){
+    var btn=$('fqNotiAll');btn.disabled=true;
+    notis.forEach(function(x){x.read=true;});setBadge(0);renderNotis();
+    call('notiRead',{ids:'all'}).then(function(j){if(j.ok&&Array.isArray(j.items)){notis=j.items;setBadge(Number(j.unread)||0);if(!$('fqNoti').hidden)renderNotis();}});
+  });
+  root.addEventListener('click',function(e){
+    var pn=$('fqNoti');if(pn.hidden)return;
+    if(pn.contains(e.target)||$('fqBell').contains(e.target))return;
+    closeNoti();
+  });
   function showLogin(errMsg){
-    closeModal();
+    closeModal();closeNoti();$('fqBell').hidden=true;notis=[];setBadge(0);
     if(!detail.hidden)closeDetailNow();
     setWho();
     $('fqTools').hidden=true;grid.textContent='';msg.hidden=true;
@@ -630,8 +760,8 @@
     if(isOpen)setTimeout(function(){try{($('fqUid').value?$('fqPass'):$('fqUid')).focus({preventScroll:true});}catch(e){}},60);
   }
   function showApp(){
-    $('fqLogin').hidden=true;$('fqTools').hidden=false;
-    setWho();
+    $('fqLogin').hidden=true;$('fqTools').hidden=false;$('fqBell').hidden=false;
+    setWho();loadNotis();
     if(posts)render();
     if(!posts||Date.now()-loadedAt>60000)refresh();
     if(pendingId){var id=pendingId;pendingId='';openDetail({id:id});}
@@ -792,7 +922,7 @@
   }
   function closeNow(){
     if(!isOpen)return;
-    isOpen=false;closeDetailNow();closeModal();pendingId='';
+    isOpen=false;closeDetailNow();closeModal();closeNoti();pendingId='';
     root.classList.remove('open');root.setAttribute('aria-hidden','true');
     document.body.classList.remove('faq-open');
     if(window.__zeusHomeHold)window.__zeusHomeHold(false);
@@ -821,6 +951,7 @@
     if(!isOpen||e.key!=='Escape')return;
     e.preventDefault();
     if(!$('fqModal').hidden){closeModal();return;}
+    if(!$('fqNoti').hidden){closeNoti();return;}
     goBack();
   });
 

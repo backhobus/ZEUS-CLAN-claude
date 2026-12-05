@@ -13,10 +13,10 @@ const ACTIONS = new Set([
   'login', 'firstPassword', 'code', 'resend', 'changePassword', 'me', 'logout',
   'list', 'get', 'uploadImage', 'videoStart', 'touch', 'discard', 'save', 'delete',
   'draftList', 'draftGet', 'draftSave', 'draftDelete', 'draftAll', 'draftPeek', 'adminLog', 'pin', 'unpin',
-  'commentList', 'commentAdd', 'commentEdit', 'commentDelete'
+  'commentList', 'commentAdd', 'commentEdit', 'commentDelete', 'like', 'likers', 'notis', 'notiRead'
 ]);
 const FIELDS = ['token', 'id', 'ids', 'clientId', 'draftId', 'title', 'blocks', 'mime', 'data', 'name', 'size', 'base', 'session', 'force', 'check', 'end', 'revive',
-  'uid', 'password', 'newPassword', 'confirm', 'changeToken', 'codeToken', 'code', 'commentId', 'parentId', 'text'];
+  'uid', 'password', 'newPassword', 'confirm', 'changeToken', 'codeToken', 'code', 'commentId', 'parentId', 'text', 'on', 'view'];
 const VIDEO_CHUNK = 16 * 1024 * 1024;
 const HANDLE_TTL_MS = 6 * 60 * 60 * 1000;
 const MAX_BODY = 40 * 1024 * 1024;
