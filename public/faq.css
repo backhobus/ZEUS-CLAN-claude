@@ -5,7 +5,7 @@ body.faq-open{overflow:hidden}
 .fq-detail{background:#07090e;z-index:2}
 .fq-detail[hidden]{display:none}
 
-.fq-back{position:fixed;z-index:3;top:calc(env(safe-area-inset-top,0px) + 14px);left:max(14px,env(safe-area-inset-left,0px));width:48px;height:48px;border-radius:14px;border:1.5px solid var(--line,rgba(233,196,106,.38));background:rgba(16,18,24,.92);color:#f2cf5a;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:0 4px 14px rgba(0,0,0,.4);transition:transform .2s ease,border-color .2s ease}
+.fq-back{position:fixed;z-index:3;top:calc(env(safe-area-inset-top,0px) + 12px);left:max(14px,env(safe-area-inset-left,0px));width:56px;height:56px;border-radius:14px;border:1.5px solid var(--line,rgba(233,196,106,.38));background:rgba(16,18,24,.92);color:#f2cf5a;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:0 4px 14px rgba(0,0,0,.4);transition:transform .2s ease,border-color .2s ease}
 .fq-back svg{width:22px;height:22px}
 .fq-back:active{transform:scale(.95)}
 .fq-back:focus-visible{outline:2px solid var(--gold2,#f6dc9b);outline-offset:3px}
@@ -14,7 +14,7 @@ body.faq-open{overflow:hidden}
 .fq-toast{position:fixed;z-index:4;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 28px);transform:translateX(-50%);max-width:calc(100% - 32px);padding:11px 18px;border-radius:999px;background:rgba(16,18,24,.96);border:1px solid var(--line,rgba(233,196,106,.38));color:#f2f4f8;font-size:14px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.45);text-align:center}
 .fq-toast[hidden]{display:none}
 
-.fq-head{text-align:center;padding:calc(env(safe-area-inset-top,0px) + 26px) 76px 26px}
+.fq-head{text-align:center;padding:calc(env(safe-area-inset-top,0px) + 26px) 84px 26px}
 .fq-title{margin:0;font:900 30px/1.2 'Noto Sans KR',sans-serif;letter-spacing:.04em;background:linear-gradient(90deg,#fff3c4,#e9c46a 55%,#c9963a);-webkit-background-clip:text;background-clip:text;color:transparent}
 .fq-sub{margin:8px 0 0;font-size:14px;color:var(--mut,#9aa3b5)}
 
@@ -57,7 +57,7 @@ body.faq-open{overflow:hidden}
 .fq-text a{color:var(--gold2,#f6dc9b);text-decoration:underline;text-underline-offset:3px}
 
 @media(max-width:560px){
-  .fq-head{padding:calc(env(safe-area-inset-top,0px) + 22px) 70px 20px}
+  .fq-head{padding:calc(env(safe-area-inset-top,0px) + 22px) 78px 20px}
   .fq-title{font-size:25px}
   .fq-sub{font-size:13px}
   .fq-grid{gap:16px}
@@ -66,9 +66,11 @@ body.faq-open{overflow:hidden}
   .fq-text{font-size:15.5px}
 }
 @media(min-width:900px){
-  .fq-back{top:28px;left:32px;width:56px;height:56px;border-radius:16px}
+  .fq-back{top:28px;left:32px;width:68px;height:68px;border-radius:16px}
+  .fq-back svg{width:26px;height:26px}
   .fq-share{left:auto;right:32px}
-  .fq-head{padding-top:34px}
+  .fq-head{padding:34px 116px 26px}
+  .fq-art{padding-top:112px}
   .fq-title{font-size:34px}
   .fq-grid{padding-left:40px;padding-right:40px}
 }
@@ -203,7 +205,7 @@ body.faq-open{overflow:hidden}
 #faqView.fq-dopen .fq-bell,#faqView.fq-dopen .fq-noti{display:none}
 .fq-badge{position:absolute;top:-7px;right:-7px;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:#ff3b3b;color:#fff;font:800 11.5px/20px 'Noto Sans KR',sans-serif;text-align:center;box-shadow:0 0 0 2px #07090e}
 .fq-badge[hidden]{display:none}
-.fq-noti{position:fixed;z-index:5;top:calc(env(safe-area-inset-top,0px) + 70px);right:max(14px,env(safe-area-inset-right,0px));width:min(380px,calc(100vw - 28px));max-height:min(70vh,560px);display:flex;flex-direction:column;background:#121620;border:1px solid var(--line,rgba(233,196,106,.38));border-radius:16px;box-shadow:0 18px 44px rgba(0,0,0,.6);overflow:hidden}
+.fq-noti{position:fixed;z-index:5;top:calc(env(safe-area-inset-top,0px) + 76px);right:max(14px,env(safe-area-inset-right,0px));width:min(380px,calc(100vw - 28px));max-height:min(70vh,560px);display:flex;flex-direction:column;background:#121620;border:1px solid var(--line,rgba(233,196,106,.38));border-radius:16px;box-shadow:0 18px 44px rgba(0,0,0,.6);overflow:hidden}
 .fq-noti[hidden]{display:none}
 .fq-noti-head{display:flex;align-items:center;gap:6px;padding:12px 12px 12px 16px;border-bottom:1px solid rgba(255,255,255,.08)}
 .fq-noti-head b{flex:1;font-size:16px;color:#fff}
@@ -221,6 +223,6 @@ body.faq-open{overflow:hidden}
 .fq-noti-time{display:block;margin-top:5px;font-size:12px;color:#7c8496}
 .fq-noti-item:not(.new) .fq-noti-line{color:#aab1bf}
 @media(hover:hover){.fq-noti-item:hover{background:rgba(255,255,255,.04)}}
-@media(min-width:900px){.fq-bell{left:auto;right:32px}.fq-noti{top:96px;right:32px}}
+@media(min-width:900px){.fq-bell{left:auto;right:32px}.fq-noti{top:108px;right:32px}}
 .fq-c-box{transition:box-shadow .4s ease,border-color .4s ease}
 .fq-c-box.fq-flash{border-color:#e9c46a;box-shadow:0 0 0 2px rgba(233,196,106,.45)}
