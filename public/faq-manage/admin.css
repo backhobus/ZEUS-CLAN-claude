@@ -72,6 +72,8 @@ label.lb{display:block;font-size:13.5px;font-weight:700;color:var(--mut);margin:
 .rt.rt-empty::before{content:attr(data-ph);color:#5f6778;pointer-events:none;position:absolute;left:2px;top:4px;white-space:nowrap}
 .blk.txt{position:relative}
 .rt b,.rt strong{font-weight:800}
+.rt:has(font[size="1"],font[size="2"]){line-height:calc(var(--fs) * 1.2)}
+.rt span.zn,.rt font[size]{line-height:1.8}
 .rt font[size="1"]{font-size:calc(var(--fs) * .75)}
 .rt font[size="2"]{font-size:calc(var(--fs) * .875)}
 .rt font[size="3"]{font-size:var(--fs)}
