@@ -38,8 +38,8 @@
   root.setAttribute('aria-hidden','true');
   root.innerHTML=
     '<div class="mp-stage" id="mpStage"></div>'+
-    '<button class="mp-btn mp-back" id="mpBack" type="button" aria-label="뒤로가기">'+ICON.back+'뒤로</button>'+
-    '<button class="mp-btn mp-replay" id="mpReplay" type="button" aria-label="다시보기">'+ICON.replay+'다시보기</button>'+
+    '<button class="mp-btn mp-back" id="mpBack" type="button" aria-label="뒤로가기">'+ICON.back+'</button>'+
+    '<button class="mp-btn mp-replay" id="mpReplay" type="button" aria-label="다시보기">'+ICON.replay+'</button>'+
     '<nav class="mp-bar" aria-label="매니저 선택">'+
       '<button class="mp-arrow" id="mpPrev" type="button" aria-label="이전 매니저">'+ICON.prev+'</button>'+
       '<div class="mp-list" id="mpList"></div>'+
