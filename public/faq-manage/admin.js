@@ -647,6 +647,11 @@ function caretFormat(ed,key,val){
     var tail=document.createRange();
     tail.setStart(r.startContainer,r.startOffset);tail.setEnd(host,host.childNodes.length);
     var frag=tail.extractContents();
+    if(!realText(frag)&&frag.querySelector('br')){
+      var plain=document.createDocumentFragment();
+      Array.from(frag.querySelectorAll('br')).forEach(function(){plain.appendChild(document.createElement('br'));});
+      frag=plain;
+    }
     host.appendChild(top);host.appendChild(frag);
     pruneEmpty(ed);
   }

@@ -53,6 +53,7 @@ body.faq-open{overflow:hidden}
 .fq-imgs img{width:100%;height:auto;display:block;border-radius:12px;background:#121620;min-height:120px}
 .fq-text{font-size:16.5px;line-height:0;color:#dfe3ea;white-space:pre-wrap;overflow-wrap:anywhere}
 .fq-text>span,.fq-text>a{line-height:1.85}
+.fq-text>span.fq-nl{line-height:0}
 .fq-text a{color:var(--gold2,#f6dc9b);text-decoration:underline;text-underline-offset:3px}
 
 @media(max-width:560px){
@@ -196,13 +197,7 @@ body.faq-open{overflow:hidden}
 .fq-like.on{background:rgba(255,107,129,.16);border-color:#ff6b81}
 .fq-like:active{transform:scale(.96)}
 .fq-like:disabled{cursor:default}
-.fq-likers{height:44px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:transparent;color:var(--mut,#9aa3b5);font:700 13.5px 'Noto Sans KR',sans-serif;cursor:pointer}
-.fq-likers[hidden]{display:none}
-.fq-like:focus-visible,.fq-likers:focus-visible,.fq-noti-item:focus-visible{outline:2px solid var(--gold2,#f6dc9b);outline-offset:2px}
-.fq-likers-list{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:560px;margin:14px auto 0}
-.fq-likers-list[hidden]{display:none}
-.fq-liker{padding:5px 12px;border-radius:999px;background:#161b26;border:1px solid rgba(255,255,255,.08);color:var(--gold2,#f6dc9b);font-size:13.5px;font-weight:700}
-.fq-likers-list .fq-cm-empty{width:100%}
+.fq-like:focus-visible,.fq-noti-item:focus-visible{outline:2px solid var(--gold2,#f6dc9b);outline-offset:2px}
 .fq-bell{left:auto;right:max(14px,env(safe-area-inset-right,0px))}
 .fq-bell[hidden]{display:none}
 #faqView.fq-dopen .fq-bell,#faqView.fq-dopen .fq-noti{display:none}
