@@ -434,6 +434,7 @@ function textBlock(runs){
   ed.addEventListener('input',function(e){dirty=true;lastTA=ed;if(!e.isComposing)stripZw(ed);updateEmpty(ed);refreshMoveButtons();});
   ed.addEventListener('compositionstart',function(){composing=true;});
   ed.addEventListener('compositionend',function(){composing=false;setTimeout(function(){stripZw(ed);},0);});
+  ed.addEventListener('blur',function(){composing=false;});
   ['focus','click','keyup'].forEach(function(ev){ed.addEventListener(ev,function(){lastTA=ed;});});
   ed.addEventListener('paste',onPaste);
   ed.addEventListener('keydown',function(e){
@@ -442,6 +443,13 @@ function textBlock(runs){
     if((e.key==='Delete'||e.key==='Backspace')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.shiftKey&&!e.isComposing&&!composing){
       if(deleteEdgeLine(d,ed,e.key==='Delete'))e.preventDefault();
     }
+  });
+  ed.addEventListener('beforeinput',function(e){
+    var t=e.inputType;
+    if((t!=='deleteContentBackward'&&t!=='deleteContentForward')||e.isComposing)return;
+    var fw=t==='deleteContentForward';
+    if(e.cancelable){if(deleteEdgeLine(d,ed,fw))e.preventDefault();}
+    else setTimeout(function(){if(ed.isConnected)deleteEdgeLine(d,ed,fw);},0);
   });
   ed.addEventListener('drop',function(e){
     if(e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files.length)return;
