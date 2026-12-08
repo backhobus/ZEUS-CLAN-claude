@@ -227,29 +227,25 @@ $('mailResend').addEventListener('click',function(){
   });
 });
 $('mailBack').addEventListener('click',function(){showLogin('',relogin);});
-$('logout').addEventListener('click',function(){
-  var d=dlgReset();
-  dlgHead('로그아웃할까요?');
-  var box=el('div','dact');
-  box.appendChild(dlgButton('취소','',closeDlg));
-  box.appendChild(dlgButton('로그아웃','danger',function(){
-    closeDlg();
-    if(session)call('logout');
-    saveSession(null);showLogin('');
-  }));
-  d.appendChild(box);
-  dlgShow();
-});
-
 var posts=[];
 function roleOf(s){return s.isSuper?['전체 관리자','super']:s.isAdmin?['관리자','admin']:s.title==='전설'?['전설','legend']:s.title==='영웅'?['영웅','hero']:null;}
 function fitWho(){
-  var w=$('who'),n=w.querySelector('.who-nick'),r=w.querySelector('.who-role.legend,.who-role.hero');
+  var w=$('who'),n=w.querySelector('.who-nick'),r=w.querySelector('.who-role');
   if(!n||!r)return;
   r.hidden=false;
   if(n.scrollWidth>n.clientWidth+1)r.hidden=true;
 }
-window.addEventListener('resize',fitWho);
+function fitBar(){
+  var b=$('mbar2');if(!b||!b.offsetParent)return;
+  b.style.setProperty('--s','1');
+  for(var i=0;i<4&&b.scrollWidth>b.clientWidth+1;i++){
+    var s=parseFloat(b.style.getPropertyValue('--s'))||1;
+    b.style.setProperty('--s',String(Math.max(.5,s*b.clientWidth/b.scrollWidth*.98)));
+  }
+}
+function fitTop(){fitWho();fitBar();}
+window.addEventListener('resize',fitTop);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitTop);
 function isAdminRes(j){return !!(j&&j.email&&String(j.email).indexOf('uid:')!==0);}
 function enterApp(){
   $('loginView').classList.add('hidden');$('appView').classList.remove('hidden');
@@ -258,6 +254,7 @@ function enterApp(){
   $('permNote').textContent=session.isSuper?'내 글은 수정·삭제, 다른 사람의 글은 삭제할 수 있어요.':session.isAdmin?'글을 수정·삭제할 수 있어요.':'내가 쓴 글만 수정·삭제할 수 있어요.';
   $('allDrafts').classList.toggle('hidden',!session.isSuper);
   $('adminLog').classList.toggle('hidden',!session.isSuper);
+  fitBar();
   loadList();
 }
 function fmtDate(ms){

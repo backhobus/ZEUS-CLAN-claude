@@ -216,7 +216,8 @@ label.lb{display:block;font-size:13.5px;font-weight:700;color:var(--mut);margin:
 }
 
 a.btn{text-decoration:none}
-.mbar2{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.mbar2{display:flex;flex-wrap:nowrap;gap:calc(8px * var(--s,1));margin-bottom:14px}
+.mbar2>.btn.small{flex:none;white-space:nowrap;height:max(30px,calc(36px * var(--s,1)));padding:0 calc(13px * var(--s,1));font-size:calc(13.5px * var(--s,1))}
 .pwf .lb{margin-top:12px}
 .pwf .lb:first-child{margin-top:0}
 .pwf .dact{margin-top:14px}

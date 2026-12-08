@@ -137,11 +137,8 @@ body.faq-open{overflow:hidden}
 .fq-tbtn:disabled{opacity:.5;cursor:default}
 .fq-tbtn:focus-visible,.fq-btn:focus-visible,.fq-cbtn:focus-visible{outline:2px solid var(--gold2,#f6dc9b);outline-offset:2px}
 @media(hover:hover){.fq-tbtn:hover{border-color:#fff3c4}}
-@media(orientation:portrait){
-  .fq-tools::before{content:'';order:1;flex-basis:100%;height:0;margin-top:-8px}
-  .fq-tools>.fq-tbtn{order:2}
-  .fq-tools>.fq-tbtn.primary{order:0}
-}
+.fq-tools{flex-wrap:nowrap;gap:clamp(4px,1.6vw,8px);padding:0 clamp(8px,3vw,16px)}
+.fq-tools>.fq-tbtn{flex:0 1 auto;height:clamp(32px,9.5vw,38px);padding:0 clamp(6px,2.6vw,15px);font-size:clamp(9px,3.4vw,13.5px)}
 
 .fq-login{display:grid;place-items:center;padding:4px 16px calc(env(safe-area-inset-bottom,0px) + 40px)}
 .fq-login[hidden]{display:none}
