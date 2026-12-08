@@ -1,0 +1,2 @@
+/faq-manage /guide-manage/ 301
+/faq-manage/* /guide-manage/:splat 301

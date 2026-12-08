@@ -1,6 +1,6 @@
 (function(){
   'use strict';
-  var API='/api/faq',STORE='zeusFaqMember',MANAGE='/faq-manage/',OG_IMG='/ZEUSog.png';
+  var API='/api/faq',STORE='zeusFaqMember',MANAGE='/guide-manage/',OG_IMG='/ZEUSog.png';
   function imgUrl(id){return '/api/faq-image?id='+encodeURIComponent(id);}
   function videoUrl(id){return '/api/faq-video?id='+encodeURIComponent(id);}
   var COLORS={white:1,red:1,orange:1,yellow:1,green:1,aqua:1,blue:1,pink:1,black:1,silver:1,gray:1,maroon:1,purple:1,fuchsia:1,lime:1,olive:1,navy:1,teal:1};
@@ -17,7 +17,7 @@
     chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5h16v10.5H10l-4.5 3.5V16H4z"/></svg>',
     bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg>'
   };
-  var ID_RE=/^[a-zA-Z0-9_-]{6,200}$/,PARAM='faq';
+  var ID_RE=/^[a-zA-Z0-9_-]{6,200}$/,PARAM='guide',OLD_PARAM='faq';
   var MSG={
     wrong_login:'UID나 비밀번호가 맞지 않거나, 가입 중인 클랜원이 아니에요.',
     locked_member:'비밀번호를 여러 번 틀렸어요. 15분 뒤에 다시 시도해 주세요.',
@@ -53,13 +53,13 @@
   root.id='faqView';
   root.setAttribute('role','dialog');
   root.setAttribute('aria-modal','true');
-  root.setAttribute('aria-label','FAQ');
+  root.setAttribute('aria-label','클랜 가이드');
   root.setAttribute('aria-hidden','true');
   root.innerHTML=
     '<div class="fq-scroll" id="fqScroll">'+
       '<button class="fq-back" id="fqBack" type="button" aria-label="뒤로가기">'+ICON.back+'</button>'+
       '<button class="fq-back fq-bell" id="fqBell" type="button" aria-label="알림" aria-haspopup="dialog" aria-expanded="false" hidden>'+ICON.bell+'<span class="fq-badge" id="fqBadge" hidden></span></button>'+
-      '<header class="fq-head"><h2 class="fq-title">FAQ</h2><p class="fq-sub">ZEUS CLAN</p><p class="fq-who" id="fqWho" hidden></p></header>'+
+      '<header class="fq-head"><h2 class="fq-title">클랜 가이드</h2><p class="fq-sub">ZEUS CLAN</p><p class="fq-who" id="fqWho" hidden></p></header>'+
       '<div class="fq-tools" id="fqTools" hidden>'+
         '<a class="fq-tbtn primary" id="fqWrite" href="'+MANAGE+'">글쓰기 · 내 글 관리</a>'+
         '<button class="fq-tbtn" id="fqPw" type="button">비밀번호 변경</button>'+
@@ -68,7 +68,7 @@
       '<div class="fq-login" id="fqLogin" hidden>'+
         '<div class="fq-lcard">'+
           '<h3>클랜원 로그인</h3>'+
-          '<p class="fq-note">FAQ는 가입 중인 ZEUS 클랜원만 볼 수 있어요.</p>'+
+          '<p class="fq-note">클랜 가이드는 가입 중인 ZEUS 클랜원만 볼 수 있어요.</p>'+
           '<form id="fqLoginForm" novalidate>'+
             '<label class="fq-lb" for="fqUid">게임 UID</label>'+
             '<input class="fq-field" id="fqUid" type="text" autocomplete="username" autocapitalize="characters" spellcheck="false" maxlength="16" placeholder="예: 428BCBA023C04781">'+
@@ -239,7 +239,7 @@
       var o=document.createElement('img');
       o.alt='';o.loading='lazy';o.decoding='async';
       o.onload=function(){o.classList.add('ok');};
-      o.onerror=function(){o.remove();th.appendChild(el('span','fq-ph','FAQ'));};
+      o.onerror=function(){o.remove();th.appendChild(el('span','fq-ph','클랜 가이드'));};
       o.src=OG_IMG;th.appendChild(o);
     };
     if(cv&&cv.src){
@@ -656,14 +656,14 @@
     art.appendChild(body);
     detail.hidden=false;detail.scrollTop=0;root.classList.add('fq-dopen');
     if(!opt||opt.push!==false){try{history.pushState({[STATE]:2},'',urlFor(p.id));}catch(e){}}
-    if(p.title)document.title=p.title+' · FAQ';
+    if(p.title)document.title=p.title+' · 클랜 가이드';
     setTimeout(function(){try{$('fqDetailBack').focus({preventScroll:true});}catch(e){}},30);
     var show=function(){
       loadPost(p.id).then(function(full){
         if(seq!==detailSeq||detail.hidden)return;
         if(!p.title){h1.textContent=full.title||'';var nm=meta(full);mt.replaceWith(nm);mt=nm;}
         var vw=el('span','fq-views');vw.innerHTML=ICON.eye;vw.appendChild(document.createTextNode('조회 '+(Number(full.views)||0)));mt.appendChild(vw);
-        document.title=(full.title||'FAQ')+' · FAQ';
+        document.title=(full.title||'클랜 가이드')+' · 클랜 가이드';
         body.replaceWith(renderBlocks(full.blocks));
         art.appendChild(reactBar(full));
         art.appendChild(commentSection(full.id));
@@ -1008,7 +1008,16 @@
     open();
     if(id)openDetail({id:id});
   }
-  function start(){bind();initFromUrl();}
+  function legacyUrl(){
+    try{
+      var u=new URL(location.href);
+      if(!u.searchParams.has(OLD_PARAM)||u.searchParams.has(PARAM))return;
+      var v=u.searchParams.get(OLD_PARAM);u.searchParams.delete(OLD_PARAM);
+      var q=u.searchParams.toString();
+      history.replaceState(history.state,'',u.pathname+'?'+(q?q+'&':'')+PARAM+(v?'='+encodeURIComponent(v):'')+u.hash);
+    }catch(e){}
+  }
+  function start(){bind();legacyUrl();initFromUrl();}
   if(document.getElementById('goFaq'))start();else document.addEventListener('DOMContentLoaded',start,{once:true});
 
   var prefetched=false;

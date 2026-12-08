@@ -264,7 +264,7 @@ function renderList(){
   posts.forEach(function(p){
     var it=el('div','item'+(p.own?' own':''));
     var th=el('div','ith'),src=coverSrc(p.cover);
-    if(src){var im=document.createElement('img');im.src=src;im.alt='';im.loading='lazy';im.onerror=function(){im.remove();th.prepend('FAQ');};th.appendChild(im);}else th.textContent='FAQ';
+    if(src){var im=document.createElement('img');im.src=src;im.alt='';im.loading='lazy';im.onerror=function(){im.remove();th.prepend('클랜 가이드');};th.appendChild(im);}else th.textContent='클랜 가이드';
     if(p.pinned){var pn=el('span','pinb');pn.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 9V4h1c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1h1v5c0 1.66-1.34 3-3 3v2h5.97v7l1 1 1-1v-7H19v-2c-1.66 0-3-1.34-3-3z"/></svg>';pn.setAttribute('aria-label','고정된 글');th.appendChild(pn);}
     var info=el('div','iinfo');
     info.appendChild(el('p','ititle',p.title));
@@ -293,7 +293,7 @@ function togglePin(p,on){
 }
 function removePost(p){
   var whose=p.own?'':p.nick+'님의 ';
-  if(!confirm(whose+'"'+p.title+'" 글을 삭제할까요?\n글과 사진·영상이 FAQ에서 사라지고 되돌릴 수 없어요.'))return;
+  if(!confirm(whose+'"'+p.title+'" 글을 삭제할까요?\n글과 사진·영상이 클랜 가이드에서 사라지고 되돌릴 수 없어요.'))return;
   busy(true,'삭제 중…');
   call('delete',{id:p.id}).then(function(j){
     busy(false);
