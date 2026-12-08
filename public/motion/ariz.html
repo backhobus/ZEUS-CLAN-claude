@@ -248,17 +248,12 @@ function stripTex(buf){const dv=new DataView(buf),jl=dv.getUint32(12,true),j=JSO
  const e=new TextEncoder().encode(JSON.stringify(j)),pl=Math.ceil(e.length/4)*4,rest=new Uint8Array(buf,20+jl),out=new Uint8Array(20+pl+rest.length).fill(32),o=new DataView(out.buffer);
  o.setUint32(0,0x46546C67,true);o.setUint32(4,2,true);o.setUint32(8,out.length,true);o.setUint32(12,pl,true);o.setUint32(16,0x4E4F534A,true);out.set(e,20);out.set(rest,20+pl);return out.buffer}
 
-// =====================================================================
-//  CINEMATIC DIRECTOR  — 70 s, 10 shots, film homages, no sound
-// =====================================================================
 let B0=10;const FILM_LEN=70,LAST_TK_FT=58.2,PLAN_SEED=20261130;
-// slow-motion keys  [film-time, sim-speed]
 const SPK=[[0,1],[19.45,1],[19.6,.42],[25.15,.42],[25.5,1],[38.2,1],[39.0,.03],[44.1,.03],[45.0,1],[999,1]];
 const SPK0=SPK.map(k=>k[0]);
 function speedAt(f){for(let i=1;i<SPK.length;i++)if(f<SPK[i][0]){const[a,va]=SPK[i-1],[b,vb]=SPK[i];return va+(vb-va)*(f-a)/(b-a)}return 1}
 function simBetween(f0,f1){let s=0;for(let x=f0;x<f1;x+=.005)s+=speedAt(x+.0025)*Math.min(.005,f1-x);return s}
 
-// ---------- layout / letterbox ----------
 const FILM=document.getElementById('film'),GRAIN=document.getElementById('grain'),FADE=document.getElementById('fade'),FLASH=document.getElementById('flash');
 
 let FA=2.39;
@@ -268,7 +263,6 @@ function fit(){const w=innerWidth,h=innerHeight,a=w/h;FA=a>=1?2.39:a;let cw_,ch_
  GRAIN.width=Math.max(160,cw_>>2);GRAIN.height=Math.max(90,ch_>>2)}
 fit();addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,250));
 
-// ---------- directional CIWS muzzle flash (crossed flame petals + star) ----------
 const mkCv=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t_=new THREE.CanvasTexture(c);t_.colorSpace=THREE.SRGBColorSpace;return t_};
 const petalTx=mkCv(256,64,(x,w,h)=>{const img=x.createImageData(w,h),d=img.data;
  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const u=i/w,v=(j/h-.5)*2,wid=.08+.9*Math.pow(Math.sin(Math.PI*Math.min(1,u*1.15)),.8)*(1-u)*1.25,
@@ -291,7 +285,6 @@ function stepMuzzle(dt){cw.forEach((c,k)=>{const M=MF[k];c.mf=c.fl?1:(c.mf||0)*M
  const far=clamp(cam.position.distanceTo(c.muz)/38,1,6),L_=(1.1+.7*rnd())*far,W_=(.95+.45*rnd())*far;M.g.scale.set(L_,W_,W_);M.g.rotateX(rnd()*Math.PI);
  const o=Math.min(1,c.mf);M.pm.forEach(m=>m.material.opacity=o*(.75+.25*rnd()));M.s.scale.setScalar(.75+.4*rnd());M.s.material.opacity=o})}
 
-// ---------- missile rocket plume (shader) ----------
 const plumeVS='varying vec2 vUv;varying vec3 vN,vV;void main(){vUv=uv;vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}';
 const plumeFS=`uniform float uT,uI,uS,uD;uniform vec3 uC0,uC1,uC2;varying vec2 vUv;varying vec3 vN,vV;
 float h(float x){return fract(sin(x*12.9898)*43758.5453);}
@@ -319,7 +312,6 @@ function stepChaseFx(dt){const e=chaseE;if(shotIdx!==3||!e||!e.mis||e.done){misL
  for(let i=0;i<n;i++){const k=.82+.14*rnd(),j=_mn.clone().addScaledVector(e.dir,-rnd()*1.2);
   fx(j.x,j.y,j.z,_mv.x*k+(rnd()-.5)*4,_mv.y*k+(rnd()-.5)*4,_mv.z*k+(rnd()-.5)*4,.22+rnd()*.2,.7+rnd()*.6,.07+rnd()*.07,1,0)}}
 
-// ---------- missile bodies (pooled) ----------
 const misMat=new THREE.MeshStandardMaterial({color:0x8d939a,metalness:.55,roughness:.42}),misDark=new THREE.MeshStandardMaterial({color:0x2a2e33,metalness:.3,roughness:.6});
 const misGeo=[new THREE.CylinderGeometry(.17,.17,3.2,12),new THREE.ConeGeometry(.17,.75,12).translate(0,1.97,0)],finGeo=[new THREE.BoxGeometry(.95,.5,.035).translate(0,-1.3,0),new THREE.BoxGeometry(.035,.5,.95).translate(0,-1.3,0)];
 const misPool=[],_Y=new THREE.Vector3(0,1,0);
@@ -332,22 +324,19 @@ function getMis(e){const m=misPool.find(g=>!g.userData.busy);if(!m)return null;m
 function posMis(m,p,e){m.position.copy(p);const f=.8+.4*rnd();m.userData.ex.scale.setScalar(.9*f);m.userData.co.scale.setScalar(.3*f)}
 function relMis(m){m.userData.busy=0;m.visible=false}
 
-// ---------- practical lights: explosions & muzzle flashes ----------
 const boomL=new THREE.PointLight(0xff9a55,0,0,0);scene.add(boomL);let boomI=0,chaseE=null,flashT=-9;
 function flashBoom(e){boomL.position.copy(e.P);boomI=Math.min(2.4,boomI+1.1);if(e===chaseE&&shotIdx===3)flashT=ft}
 const muzL=[0,1].map(()=>{const l=new THREE.PointLight(0xffb36a,0,22,2);scene.add(l);return l});
 
-// ---------- helpers ----------
 const cP=Math.cos(PSI),sP=Math.sin(PSI);
-const LW=(x,y,z,v=new THREE.Vector3())=>v.set(x*cP+z*sP,y,-x*sP+z*cP);          // ship-local (bow = -x) -> world, ignoring sea motion
+const LW=(x,y,z,v=new THREE.Vector3())=>v.set(x*cP+z*sP,y,-x*sP+z*cP);
 const ease=u=>(u=clamp(u,0,1),u*u*(3-2*u)),ease5=u=>(u=clamp(u,0,1),u*u*u*(u*(u*6-15)+10)),lerp=(a,b,u)=>a+(b-a)*u;
 const _cp=new THREE.Vector3(),_cl=new THREE.Vector3(),_q1=new THREE.Vector3(),_q2=new THREE.Vector3(),_q3=new THREE.Vector3(),_q4=new THREE.Vector3();
 function camSet(pos,look,fov,roll){cam.position.copy(pos);cam.up.set(0,1,0);cam.lookAt(look);if(roll)cam.rotateZ(roll);cam.fov=adjFov(fov);cam.updateProjectionMatrix();cam.updateMatrixWorld()}
 function bz(a,b,c,d,u,o){const v=1-u;return o.set(0,0,0).addScaledVector(a,v*v*v).addScaledVector(b,3*v*v*u).addScaledVector(c,3*v*u*u).addScaledVector(d,u*u*u)}
-const nz=(x,s)=>Math.sin(x*1.7+s)*.5+Math.sin(x*3.1+s*2.3)*.3+Math.sin(x*7.3+s*.7)*.2;   // cheap handheld noise
-const PC=new THREE.Vector3();   // smoke-letter centroid
+const nz=(x,s)=>Math.sin(x*1.7+s)*.5+Math.sin(x*3.1+s*2.3)*.3+Math.sin(x*7.3+s*.7)*.2;
+const PC=new THREE.Vector3();
 
-// ---------- shot list ----------
 const SHOTS=[
  {a:0,   b:8.5, n:'STAR WARS (1977)',            d:'오프닝 — 별하늘에서 틸트 다운, 머리 위로 지나가는 거대한 선체'},
  {a:8.5, b:15,  n:'TITANIC (1997)',              d:'선수를 넘어 갑판을 훑고 지나가는 헬리콥터 숏'},
@@ -374,59 +363,56 @@ function direct(rdt){
  if(i!==shotIdx){shotIdx=i;shotInit(i)}
  const S=SHOTS[i],lt=ft-S.a,u=lt/(S.b-S.a);
  switch(i){
- case 0:{ // STAR WARS — stars, tilt down, hull slides past overhead
+ case 0:{
   const x=62-70*(u*.8+.2*ease(u));LW(x,0,17,_q1);const y=2.4+.35*waveY(_q1.x,_q1.z,t);
   LW(x,y,17,_cp);const p=(78-68*ease5(lt/6.2))*D2R,yw=14*D2R;
   _q2.set(-Math.cos(p)*Math.cos(yw),Math.sin(p),-Math.cos(p)*Math.sin(yw));LW(_q2.x,_q2.y,_q2.z,_q3);_cl.copy(_cp).addScaledVector(_q3,60);
   camSet(_cp,_cl,52,(-4+4*ease(u))*D2R);break}
- case 1:{ // TITANIC — over the bow, sweeping back along the deck
+ case 1:{
   const v=ease(u);bz(LW(-125,2.6,10),LW(-78,4.5,8),LW(-54,25,3),LW(-22,31,-1.5),v,_cp);
   _cl.lerpVectors(LW(-43,6.5,0,_q1),LW(18,12,0,_q2),Math.pow(v,1.4));
   camSet(_cp,_cl,lerp(46,40,v),-7*Math.sin(Math.PI*v)*D2R);break}
- case 2:{ // JAWS — dolly in / zoom out on the forward CIWS
+ case 2:{
   const c=cw[1];_cl.copy(c.pw).y+=.7;const v=ease(u),d=lerp(46,10,v);LW(-1,.34,.46,_q1).normalize();_cp.copy(_cl).addScaledVector(_q1,d);
   const f=2*Math.atan(10*Math.tan(27.5*D2R)/d)/D2R;camSet(_cp,_cl,f,0);break}
- case 3:{ // PEARL HARBOR — ride behind an incoming missile into the intercept
+ case 3:{
   const e=SS.e;if(!e){camSet(BASEP,_cl.set(base.lx,base.ly,0),38,0);break}
   const dir=_q1.copy(e.P).sub(e.S).normalize(),up=_q2.set(0,1,0).addScaledVector(dir,-dir.y).normalize(),sd=_q3.crossVectors(dir,up);
   const m=_q4.copy(mp(e,T)),back=e.done?8-Math.min(6,(T-e.tk)*10):8;
   _cp.copy(m).addScaledVector(dir,-back).addScaledVector(up,1.35).addScaledVector(sd,2.9);_cl.copy(m).addScaledVector(dir,30).addScaledVector(up,.6).addScaledVector(sd,1.6);
   camSet(_cp,_cl,58,(3*Math.sin(lt*1.3))*D2R);break}
- case 4:{ // SAVING PRIVATE RYAN — handheld over the shoulder of the aft CIWS
+ case 4:{
   const c=cw[0],bd=_q1.copy(c.muz).sub(c.pw).normalize();if(!SS.sd)SS.sd=bd.clone();SS.sd.lerp(bd,1-Math.exp(-3.5*rdt)).normalize();
   const hd=_q2.copy(SS.sd).setY(0).normalize(),sd=_q3.crossVectors(hd,_Y);const k=c.fl2||0;
   _cp.copy(c.pw).addScaledVector(hd,-5.2).addScaledVector(sd,2.3).add(_q4.set(nz(ft,1)*.09+(rnd()-.5)*.05*k,1.05+nz(ft,2)*.07+(rnd()-.5)*.05*k,nz(ft,3)*.09));
   _cl.copy(c.pw).addScaledVector(hd,5).addScaledVector(sd,-.6).add(_q4.set(nz(ft*1.3,4)*.3,nz(ft*1.3,5)*.25+2.2+SS.sd.y*3,nz(ft*1.3,6)*.3));
   camSet(_cp,_cl,56,(nz(ft,7)*1.6+(rnd()-.5)*.8*k)*D2R);break}
- case 5:{ // DUNKIRK — long lens, ship silhouetted on the moon path
+ case 5:{
   const v=u;_cp.set(-150+26*v,2.1+.3*waveY(-150,640,t),640);_cl.set(-2+7*v,27,0);camSet(_cp,_cl,12.5,0);break}
- case 6:{ // THE MATRIX — bullet-time orbit
+ case 6:{
   if(!SS.trig&&((MXS&&cw[SS.g].fl2>.85&&ft>MXS.s-.25)||ft>=(MXS?MXS.s+.3:39.6))){SS.trig=1;SPK[5][0]=ft;SPK[6][0]=ft+.3;SPK[7][0]=44.5;SPK[8][0]=45.3}
   const c=cw[SS.g];_cl.copy(c.pw).y+=.55;const ph=(SS.g?lerp(112,248,ease(u)):lerp(-68,68,ease(u)))*D2R,r=7;LW(Math.cos(ph),0,Math.sin(ph),_q2);
   _cp.copy(_cl).addScaledVector(_q2,r);_cp.y+=1.7+.8*Math.sin(u*Math.PI);
   _q1.copy(c.muz).sub(c.pw).normalize();_cl.addScaledVector(_q1,1.3);camSet(_cp,_cl,40,0);break}
- case 7:{ // 2001 — one-point perspective, dead ahead on the centreline, slow push
+ case 7:{
   LW(lerp(-160,-128,ease(u)),9.5,0,_cp);LW(0,13.5,0,_cl);camSet(_cp,_cl,27,0);break}
- case 8:{ // INCEPTION — the scattered smoke only reads from one vantage point
+ case 8:{
   const off=_q1.copy(BASEP).sub(PC),r0=off.length(),az0=Math.atan2(off.x,off.z),el0=Math.asin(off.y/r0),v=ease5(u);
   const az=az0+lerp(-64,0,v)*D2R,el=el0+lerp(20,0,v)*D2R,r=r0*lerp(1.3,1,v);
   _cp.set(PC.x+r*Math.cos(el)*Math.sin(az),PC.y+r*Math.sin(el),PC.z+r*Math.cos(el)*Math.cos(az));
   _cl.lerpVectors(PC,_q2.set(base.lx,base.ly,0),ease(v*1.05));camSet(_cp,_cl,lerp(44,38,v),lerp(5,0,v)*D2R);break}
- default:{ // EPILOGUE — the original composition
+ default:{
   const w=ease(lt/4);_cp.set(BASEP.x+w*.7*Math.sin(lt*.35),BASEP.y+w*.25*Math.sin(lt*.7),BASEP.z);camSet(_cp,_cl.set(base.lx,base.ly,0),38,0)}}}
 
-// ---------- film state ----------
 let ft=0,t=0,started=false,ended=false;
 function restCW(){cw.forEach(c=>{c.yaw=0;c.pit=.35;c.acc=0;c.hold=0;c.cur=null;c.rest=0;c.hs=0;c.fok=0;c.fl=0;c.fl2=0;c.mf=0;c.yv=0;c.pv=0;c.cy.rotation.y=0;c.cp.rotation.z=c.rx*.35;c.cp.updateWorldMatrix(true,false);c.muz.set(c.rx,0,0).applyMatrix4(c.cp.matrixWorld);c.pw.setFromMatrixPosition(c.cp.matrixWorld)})}
 function planFit(){SPK.forEach((k,i)=>k[0]=SPK0[i]);const target=simBetween(B0,LAST_TK_FT);let best=null;
  for(let w=.3;w<=1.2001;w+=.05){W=w;SEED=PLAN_SEED;clearSeq();buildPlan();const mx=Math.max(...plan.map(e=>e.tk)),sc=mx<=target?target-mx:100+mx-target;if(!best||sc<best.sc)best={w,sc}}
  W=best.w;SEED=PLAN_SEED;clearSeq();buildPlan();PC.set(0,0,0);plan.forEach(e=>PC.add(e.P));PC.divideScalar(plan.length);
- // bullet-time is armed later, the moment the orbited gun actually opens fire
  for(let i=5;i<=8;i++)SPK[i][0]=990+i}
 let MXS=null;
 function resetState(){outer.position.set(0,0,0);outer.rotation.set(0,PSI,0);outer.updateMatrixWorld(true);restCW();
  SEED=PLAN_SEED;clearSeq();buildPlan();for(let i=5;i<=8;i++)SPK[i][0]=990+i;T=-1;ft=0;t=0;shotIdx=-1;SS={};boomI=0;chaseE=null;flashT=-9;ended=false}
-// quick silent pre-roll: find which CIWS genuinely opens a burst when the bullet-time shot begins
 function dryRun(){const pv=[0,0],bs=[];while(ft<40){step(1/60);cw.forEach((c,k)=>{const on=c.fl2>.85?1:0;if(on&&!pv[k])bs.push({g:k,s:ft,T0:T,T1:1e9});if(!on&&pv[k]){const b=bs.filter(x=>x.g===k).pop();if(b)b.T1=T}pv[k]=on})}
  MXS=bs.filter(b=>b.s>=37.75&&b.T1-b.T0>=.25).sort((a,b)=>a.s-b.s)[0]||null}
 function restart(){outer.position.set(0,0,0);outer.rotation.set(0,PSI,0);outer.updateMatrixWorld(true);restCW();
@@ -442,7 +428,6 @@ function step(rdt){
  boomI*=Math.exp(-dt*7);boomL.intensity=boomI;
  cw.forEach((c,k)=>{const L_=muzL[k];if(c.fl){L_.position.copy(c.muz);L_.intensity=(14+rnd()*14)*(dt>0?1:0);c.fl2=1}else{L_.intensity*=Math.exp(-dt*40);c.fl2*=Math.exp(-rdt*10)}c.fl=0})}
 
-// ---------- overlays ----------
 const gx=GRAIN.getContext('2d');let gTick=0;
 function grain(){if(++gTick%2)return;const w=GRAIN.width,h=GRAIN.height,id=gx.createImageData(w,h),d=id.data;for(let i=0;i<d.length;i+=4){const v=(Math.random()*255)|0;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}gx.putImageData(id,0,0)}
 function overlays(){
@@ -453,7 +438,6 @@ function overlays(){
 function render(){const P=cam.position;updSea(P.x,P.z,t,clamp(P.y/45,1,6));sea.material.uniforms.uT.value=t;sea.material.uniforms.uH.value.set(L,ZW);
  sky.position.copy(P);sky.material.uniforms.uT.value=t;R.render(scene,cam)}
 
-// ---------- main loop ----------
 const clk=new THREE.Clock();let HOLD=false;window.__zr=()=>{started=false};
 R.setAnimationLoop(()=>{const rdt=Math.min(clk.getDelta(),.05);
  if(!ready||!fontOK)return;

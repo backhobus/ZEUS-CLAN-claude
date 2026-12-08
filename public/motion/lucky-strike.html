@@ -27,7 +27,6 @@ import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 
-/* ---------- utils ---------- */
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), UP=V(0,1,0), ZA=V(0,0,1);
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)), lerp=(a,b,k)=>a+(b-a)*k;
 const ss=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
@@ -39,9 +38,7 @@ function noise(x,y){const F=.366025404,G=.211324865,s=(x+y)*F,i=Math.floor(x+s),
  c=(a,b,g)=>{let q=.5-a*a-b*b;if(q<0)return 0;q*=q;const r=GR[g&7];return q*q*(r[0]*a+r[1]*b)};
  return 70*(c(x0,y0,perm[ii+perm[jj]])+c(x1,y1,perm[ii+i1+perm[jj+j1]])+c(x2,y2,perm[ii+1+perm[jj+1]]))}
 
-/* ---------- flight path & timeline ---------- */
 const GE=14;
-// entry S-turn is FLOWN: bank schedule -> roll dynamics (inertia, rate/accel limits) -> coordinated turn rate g·tanφ/V -> track
 const REST=new THREE.CatmullRomCurve3([V(-445,35,0),V(-370,46,0),V(-260,125,0),V(-170,232,0),V(-90,292,0),
  V(10,306,0),V(110,296,8),V(200,225,18),V(270,120,28),V(330,58,34),V(420,44,32),V(510,50,20),V(590,120,0),V(660,290,-40),V(730,540,-110)],false,'centripetal');
 const curve=(()=>{const Vs=100,dt=1/120,SCH=[[0,-.36],[.7,-.95],[2.45,.32],[3.9,0]],TE=5.75;let phi=-.36,pr=0,psi=0,x=0,z=0,acc=0;const F=[];
@@ -69,7 +66,6 @@ function base(t){const u=uOf(t);let f;
  if(t<0){f=curve.getTangentAt(0);return{p:curve.getPointAt(0).addScaledVector(f,t*v0),f,u}}
  if(t>TF){f=curve.getTangentAt(1);return{p:curve.getPointAt(1).addScaledVector(f,(t-TF)*vEnd),f,u}}
  return{p:curve.getPointAt(u),f:curve.getTangentAt(u),u}}
-// rigid-body attitude: lift-vector banking, roll inertia (rate/accel limits), AoA from load factor, adverse yaw, turbulence
 const DT=1/120,T0=-8,NSIM=Math.ceil((TEND+1-T0)/DT)+2,SQ=new Float32Array(NSIM*4),SLF=new Float32Array(NSIM),SW=new Float32Array(NSIM);
 {const GV=V(0,-GE,0),XA=V(1,0,0),h=.3,RA=[uAtX(-175),uAtX(-145)],RB=[uAtX(122),uAtX(150)],m=new THREE.Matrix4(),q=new THREE.Quaternion(),r=new THREE.Quaternion();
  let phi=0,dphi=0,al=.03,dal=0,sw=1,nf=1,bk=0,gy=0,dgy=0;
@@ -91,7 +87,6 @@ function pose(t){const B=base(t),fi=clamp((t-T0)/DT,0,NSIM-1.001),i=fi|0,k=fi-i,
  const q=new THREE.Quaternion(SQ[j],SQ[j+1],SQ[j+2],SQ[j+3]).slerp(_qb.set(SQ[j+4],SQ[j+5],SQ[j+6],SQ[j+7]),k);
  return{p:B.p,f:B.f,q,u:B.u,sweep:lerp(SW[i],SW[i+1],k),n:lerp(SLF[i],SLF[i+1],k),up:V(0,1,0).applyQuaternion(q),side:UP.clone().cross(B.f).normalize()}}
 
-/* ---------- renderer / scene ---------- */
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.88;
@@ -117,7 +112,6 @@ Object.assign(sunL.shadow.camera,{left:-2100,right:2100,top:2100,bottom:-2100,ne
 sunL.shadow.bias=-.0004;sunL.shadow.normalBias=.8;scene.add(sunL,sunL.target);
 scene.add(new THREE.HemisphereLight(0xa9cbe8,0x4a5460,.55));
 
-/* ---------- terrain ---------- */
 const W=3600,D=2800,NX=560,NZ=440,dx=W/NX,dz=D/NZ,HT=new Float32Array((NX+1)*(NZ+1));
 const carve=curve.getSpacedPoints(380);
 {const p0=carve[0],f0=curve.getTangentAt(0);for(let s=20;s<=600;s+=20)carve.push(p0.clone().addScaledVector(V(f0.x,0,f0.z).normalize(),-s))}
@@ -171,7 +165,6 @@ float fb(vec3 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+vec3(1
  float det=dot(sx,r1);normal=normalize(abs(det)*normal-sign(det)*(dh.x*r1+dh.y*r2)*1.4);}`)};
  const m=new THREE.Mesh(g,tm);m.receiveShadow=m.castShadow=true;scene.add(m)}
 
-/* ---------- forest & boulders ---------- */
 const nearPath=(x,z,h,r)=>{for(let i=0;i<carve.length;i+=2){const p=carve[i];if(Math.abs(p.x-x)<r&&Math.abs(p.z-z)<r&&p.y-h<48)return true}return false};
 const slopeAt=(x,z)=>Math.hypot(heightAt(x+4,z)-heightAt(x-4,z),heightAt(x,z+4)-heightAt(x,z-4))/8;
 function scatter(geo,mat,N,ok,scl,R=[-1300,1300,-950,950]){const im=new THREE.InstancedMesh(geo,mat,N),m=new THREE.Matrix4(),q=new THREE.Quaternion(),s=V();let k=0;
@@ -198,7 +191,6 @@ function scatterTrees(N,ok,scl,R){const per=Math.ceil(N/3),out=[],col=new THREE.
  scatter(rg,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9,flatShading:true}),800,
   (x,z,h)=>{const s=slopeAt(x,z);return s>.3&&s<.9&&!nearPath(x,z,h,20)},()=>{const s=1.5+rnd()*4;return[s,s*(.6+rnd()*.6),s*(.8+rnd()*.5),rnd()*.5,rnd()*.5]})}
 
-/* ---------- lake: mirror reflections, procedural ripple normals, depth-aware shoreline ---------- */
 const lakeNormals=(()=>{const N=256,d=new Uint8Array(N*N*4),K=[[3,1,.9],[1,4,.7],[5,-2,.5],[-2,7,.35],[9,3,.25],[-7,10,.18],[13,-5,.12],[4,15,.1]],ph=K.map(()=>rnd()*6.28);
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){let gx=0,gy=0;K.forEach(([a,b,m],k)=>{const w=2*Math.PI*(a*x+b*y)/N+ph[k],c=Math.cos(w)*m;gx+=c*a;gy+=c*b});
   const n=V(-gx*.06,-gy*.06,1).normalize(),o=(y*N+x)*4;d[o]=(n.x*.5+.5)*255;d[o+1]=(n.y*.5+.5)*255;d[o+2]=(n.z*.5+.5)*255;d[o+3]=255}
@@ -215,13 +207,11 @@ lake.material.fragmentShader=lake.material.fragmentShader.replace('uniform float
   gl_FragColor=vec4(col,alpha*smoothstep(-.1,.6,dep));`);
 lake.material.needsUpdate=true;scene.add(lake);
 
-/* ---------- textures ---------- */
 function canvasTex(draw,s=128){const c=document.createElement('canvas');c.width=c.height=s;draw(c.getContext('2d'),s);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
 const blobTex=(n,soft)=>canvasTex((x,s)=>{for(let i=0;i<n;i++){const r=s*(.12+rnd()*.22),cx=s/2+(rnd()-.5)*s*.45,cy=s/2+(rnd()-.5)*s*.45,
  g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,`rgba(255,255,255,${soft})`);g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,s,s)}});
 const cloudTex=blobTex(26,.22),fireTex=blobTex(10,.55);
 
-/* ---------- aircraft (Tu-22M3M) ---------- */
 const glowMat=(r,g,b,o=1)=>new THREE.MeshBasicMaterial({color:new THREE.Color(r,g,b),transparent:true,opacity:o,blending:THREE.AdditiveBlending,depthWrite:false,fog:false});
 function buildBomb(){const g=new THREE.Group(),m=new THREE.MeshStandardMaterial({color:0x5b6168,metalness:.5,roughness:.5});
  g.add(new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,2.6,14).rotateX(Math.PI/2),m));
@@ -259,7 +249,6 @@ const jet=buildJet();scene.add(jet.J);
 const wingTip=(s,sw)=>jet.tips[s>0?0:1][0].clone().lerp(jet.tips[s>0?0:1][1],sw);
 const bayAt=t=>ss(T_REL-1.4,T_REL-.6,t)*(1-ss(T_RELL+.5,T_RELL+1.3,t));
 
-/* ---------- engine contrails: billboard ribbons ---------- */
 const CN=220,cAges=[...Array(CN)].map((_,k)=>.06+Math.pow(k/(CN-1),1.6)*9);
 const RIB=(dk,st,op,lf=1e3)=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{fc:{value:FOGC},fd:{value:.00026},dk:{value:dk},st:{value:st},op:{value:op},lf:{value:lf},gd:{value:0}},
  vertexShader:`attribute vec4 ad;varying vec4 vD;varying float vZ;void main(){vD=ad;vec4 mv=modelViewMatrix*vec4(position,1.);vZ=-mv.z;gl_Position=projectionMatrix*mv;}`,
@@ -291,7 +280,6 @@ function strip(m,C,ages,wf,vis,t){const P=m.geometry.attributes.position,A=m.geo
 const _c=[...Array(CN)].map(()=>V());
 const T_INV=(()=>{for(let t=TS[1];t<TS[2]+2;t+=.02){const J=pose(t),x=UP.clone().cross(J.f).normalize(),y=J.f.clone().cross(x);if(J.up.dot(y)<-.8)return t}return TS[1]+2.5})(),T_RET=tAtU(uAtX(122));
 const vapAt=t=>ss(T_INV-.3,T_INV+.25,t)*(1-ss(T_RET+.15,T_RET+.7,t));
-// condensation scales with load factor over the ridge: peak G in this window = current (maximum) amount, lowest G = trace only
 const VG=(()=>{let lo=1e9,hi=-1e9;for(let t=T_INV-.3;t<=T_RET+.7;t+=.02){const n=pose(t).n;lo=Math.min(lo,n);hi=Math.max(hi,n)}return{lo,hi,max:clamp(.55+.45*(hi-.4),0,1.3)}})();
 const vapG=n=>VG.max*(.08+.92*Math.pow(ss(VG.lo,VG.hi,n),1.4));
 function updContrail(t){
@@ -305,7 +293,6 @@ function updContrail(t){
  for(const m of VAP){const u=m.userData,fl=.5+.5*noise(t*8+u.ph,u.k),dr=(t*2.6+u.ph)%1;
   m.position.copy(u.o).addScaledVector(u.d,dr);m.scale.setScalar(u.s*(.7+.6*dr)*vS);m.material.opacity=Math.min(1,vI*fl*Math.sin(Math.PI*dr)*1.7)}}
 
-/* ---------- underground bunker ---------- */
 const TRK0=(()=>{const f=curve.getTangentAt(uB);return V(f.x,0,f.z).normalize()})();
 const bunker=new THREE.Group();{const c=new THREE.MeshStandardMaterial({color:0x474b4f,roughness:.92}),sn=new THREE.MeshStandardMaterial({color:0xdfe6ee,roughness:.8});
  const add=(g,p,r=[0,0,0],m=c)=>{const o=new THREE.Mesh(g,m);o.position.set(...p);o.rotation.set(...r);o.castShadow=o.receiveShadow=true;bunker.add(o);return o};
@@ -318,13 +305,11 @@ const bunker=new THREE.Group();{const c=new THREE.MeshStandardMaterial({color:0x
  add(new THREE.BoxGeometry(9,2.6,1.4),[-6,1.4,-3],[0,.5,-.25]);
  bunker.position.copy(BUNK).add(V(0,-.6,0));bunker.rotation.y=Math.atan2(TRK0.x,TRK0.z)+.4;scene.add(bunker);bunker.userData.mat=c}
 
-/* ---------- mist & clouds ---------- */
 const mists=[];function mist(p,s,o){const m=new THREE.Sprite(new THREE.SpriteMaterial({map:cloudTex,color:0xf2f8fc,transparent:true,depthWrite:false,opacity:o}));
  m.position.copy(p);m.scale.set(s,s*.55,1);m.userData.o=o;scene.add(m);mists.push(m)}
 for(let i=0;i<55;i++){const p=carve[Math.floor(rnd()*380)];if(p.y>160)continue;const x=p.x+(rnd()-.5)*140,z=p.z+(rnd()-.5)*160;mist(V(x,heightAt(x,z)+8+rnd()*35,z),110+rnd()*160,.18+rnd()*.18)}
 for(let i=0;i<70;i++){const x=(rnd()-.5)*3000,z=(rnd()-.5)*2300,h=heightAt(x,z);if(h<230){i-=.5;continue}mist(V(x,h+10+rnd()*50,z),220+rnd()*260,.12+rnd()*.14)}
 
-/* ---------- snow particles ---------- */
 const SN=2200,snowG=new THREE.BufferGeometry(),sp=new Float32Array(SN*3);for(let i=0;i<SN*3;i++)sp[i]=rnd()*240;
 snowG.setAttribute('position',new THREE.BufferAttribute(sp,3));
 const snowM=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{cam:{value:V()},tm:{value:0}},
@@ -332,11 +317,9 @@ const snowM=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms
  fragmentShader:`void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(1.,1.,1.,smoothstep(.5,.1,d)*.75);}`});
 const snow=new THREE.Points(snowG,snowM);snow.frustumCulled=false;scene.add(snow);
 
-/* ---------- vapor trails ---------- */
 const TN=46,trails=[1,-1].map(s=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(TN*3),3));
  g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(TN*3),3));const l=new THREE.Line(g,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));l.frustumCulled=false;scene.add(l);l.userData.s=s;return l});
 
-/* ---------- ordnance: 8-round ripple, light high-drag bombs (inherit aircraft velocity + ejector push) ---------- */
 const NB=8,RIP=.14,GB=V(0,-18,0),KD=1.9,EJ=7,VT=GB.clone().divideScalar(KD);
 const TRK=(()=>{const f=pose(tAtU(uB)).f;return V(f.x,0,f.z).normalize()})(),LAT=V(TRK.z,0,-TRK.x);
 function drop(tr){const J=pose(tr),sp=pose(tr+.02).p.sub(pose(tr-.02).p).divideScalar(.04),p0=jet.bay.clone().applyQuaternion(J.q).add(J.p),v0=sp.addScaledVector(J.up,-EJ),
@@ -377,17 +360,14 @@ function ordnance(t){let fl=0;
  bunker.scale.y=tc>0?lerp(1,.35,ss(0,.3,tc)):1;bunker.userData.mat.color.setScalar(tc>0?lerp(.42,.05,ss(0,.4,tc)):.42)}
 const exShake=(t,p)=>IMPS.reduce((a,q,i)=>{const tau=t-TIMP[i];return a+(tau>0?.45*Math.exp(-tau*3)*clamp(220/p.distanceTo(q),0,1.2):0)},0);
 
-/* ---------- camera ---------- */
 const hClamp=p=>{p.y=Math.max(p.y,heightAt(p.x,p.z)+7);return p};
 const mount=(J,a,b,fov)=>({p:a.clone().applyQuaternion(J.q).add(J.p),l:b.clone().applyQuaternion(J.q).add(J.p),up:J.up,fov,m:1});
 const tailCam=(t,J)=>mount(J,jet.cam,jet.look,72);
 const hz=J=>V(J.f.z,0,-J.f.x).normalize(),hand=(t,a)=>V(noise(t*.5,11),noise(t*.45,12),noise(t*.48,13)).multiplyScalar(a*.3),lagP=(t,l)=>pose(t-l).p;
 const ground=(p,h)=>{p.y=heightAt(p.x,p.z)+h;return p};
 const groundSpot=(t,d,h)=>{const J=pose(t),a=ground(J.p.clone().addScaledVector(hz(J),d),h),b=ground(J.p.clone().addScaledVector(hz(J),-d),h);return a.y<b.y?a:b};
-// Top Gun-style coverage: long-lens ground tracking, cockpit POV, chase plane, airframe mounts, fly-unders
 const IC0=IMPS.reduce((a,p)=>a.add(p),V()).divideScalar(NB);
 const sees=(a,b,m=1.5)=>{for(let k=1;k<48;k++){const p=a.clone().lerp(b,k/48);if(p.y<heightAt(p.x,p.z)+m)return false}return true};
-// opening: shoreline long-lens pass over the lake, framed by foreground conifers
 const CA=(()=>{const S=[.2,.8,1.4,2,2.6].map(v=>v/SPK).map(t=>pose(t).p),J=pose(1.5/SPK);
  for(const sd of[1,-1])for(let d=70;d<210;d+=4){const c=J.p.clone().addScaledVector(hz(J),d*sd);const h=heightAt(c.x,c.z);if(h<WY+.8)continue;
   c.y=Math.max(h+6,WY+8);if(S.every(q=>sees(c,q,4)))return c;if(h>WY+14)break}
@@ -407,7 +387,6 @@ const TB0=2.95/SPK,TB1=TB0+.95,CB=(()=>{const tm=(TB0+TB1)/2,J=pose(tm);for(cons
 }
 const T_C=(()=>{for(let t=TS[1]-2.2/SPK;t<TS[1];t+=.05){const J=pose(t),x=UP.clone().cross(J.f).normalize(),y=J.f.clone().cross(x);if(Math.abs(Math.atan2(-J.up.dot(x),J.up.dot(y)))<.07)return t}return TS[1]-1.4/SPK})();
 const HZC=[0,.5,1,1.5].map(k=>hz(pose(T_C+k))).reduce((a,b)=>a.add(b),V()).normalize();
-/* ---------- finale: replay of the strike, buried concrete lettering revealed ---------- */
 const RP0=T_IMPL+4.6,RPS=T_REL-2,RPD=T_IMPL+6-RPS;TEND=RP0+RPD+3.5;
 const RCAM=(()=>{const n0=UP.clone().cross(TRK);for(const sg of[1,-1])for(const h of[150,185,220])for(const d of[70,95,120]){const n=n0.clone().multiplyScalar(sg),c=IC0.clone().addScaledVector(n,-d);c.y=Math.max(IC0.y+h,heightAt(c.x,c.z)+20);
   if([0,30,-30,60,-60].every(k=>{const q=IC0.clone().addScaledVector(TRK,k);for(let i=1;i<40;i++){const p=c.clone().lerp(q,i/40*.93);if(p.y<heightAt(p.x,p.z)+4)return false}return true}))return{c,n,r:TRK.clone().multiplyScalar(sg)}}
@@ -436,11 +415,9 @@ const SLOW=[[CINE[1][0],CINE[3][0]],[CINE[5][0],CINE[6][0]]],WEND=TEND+SLOW.redu
 const warp=w=>{let s=0,acc=0;for(const[a,b]of SLOW){if(w<acc+(a-s))return w-acc+s;acc+=a-s;const d=(b-a)*SPK;if(w<acc+d)return a+(w-acc)/SPK;acc+=d;s=b}return w-acc+s};
 const cinema=(t,J)=>{let i=0;while(i<CINE.length-1&&t>=CINE[i+1][0])i++;return CINE[i][1](t,J)};
 
-/* ---------- post ---------- */
 const composer=new EffectComposer(renderer);composer.addPass(new RenderPass(scene,camera));
 const bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth/2,innerHeight/2),.55,.35,2.0);composer.addPass(bloom);composer.addPass(new OutputPass());
 
-/* ---------- update ---------- */
 let t=0,playing=true,last=performance.now();
 const $=id=>document.getElementById(id);
 function update(T){
@@ -475,7 +452,6 @@ function update(T){
 function frame(now){const dt=Math.min((now-last)/1000,.05);last=now;
  if(playing){t+=dt;if(t>=WEND){t=WEND;setPlay(false)}}update(warp(t));composer.render();requestAnimationFrame(frame)}
 
-/* ---------- playback (cinema camera only) ---------- */
 const setPlay=v=>{playing=v};window.__zr=()=>{t=0;setPlay(true)};
 addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();if(!playing&&t>=WEND)t=0;setPlay(!playing)}else if(e.key==='r'){t=0;setPlay(true)}});
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);composer.setSize(innerWidth,innerHeight)});

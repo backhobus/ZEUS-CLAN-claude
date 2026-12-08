@@ -1,6 +1,6 @@
 (function(){
   'use strict';
-  var API='/api/faq',STORE='zeusFaqMember',MANAGE='/faq-manage/';
+  var API='/api/faq',STORE='zeusFaqMember',MANAGE='/faq-manage/',OG_IMG='/ZEUSog.png';
   function imgUrl(id){return '/api/faq-image?id='+encodeURIComponent(id);}
   function videoUrl(id){return '/api/faq-video?id='+encodeURIComponent(id);}
   var COLORS={white:1,red:1,orange:1,yellow:1,green:1,aqua:1,blue:1,pink:1,black:1,silver:1,gray:1,maroon:1,purple:1,fuchsia:1,lime:1,olive:1,navy:1,teal:1};
@@ -14,6 +14,7 @@
     eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
     heart:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 2.9 4.5 6.6 4.5c2.1 0 3.6 1.2 4.4 2.4h2c.8-1.2 2.3-2.4 4.4-2.4 3.7 0 5.7 3.8 4.2 7.2C19.5 16.4 12 21 12 21z"/></svg>',
     heartO:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.3-9-8.7C1.6 8.1 3.5 5 6.7 5c2 0 3.5 1.1 4.3 2.4h2C13.8 6.1 15.3 5 17.3 5c3.2 0 5.1 3.1 3.7 6.3C19 15.7 12 20 12 20z"/></svg>',
+    chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5h16v10.5H10l-4.5 3.5V16H4z"/></svg>',
     bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg>'
   };
   var ID_RE=/^[a-zA-Z0-9_-]{6,200}$/,PARAM='faq';
@@ -191,10 +192,19 @@
       postCache[id]={post:j.post,at:Date.now()};syncPost(j.post);return j.post;
     });
   }
+  function listItem(id){return (posts||[]).filter(function(x){return x.id===id;})[0]||null;}
+  function paintCard(id){
+    var x=listItem(id),c=grid.querySelector('[data-pid="'+id+'"]');
+    if(x&&c&&c._stats)c._stats(x);
+  }
   function syncPost(p){
-    (posts||[]).forEach(function(x){if(x.id===p.id){x.views=p.views;x.likes=p.likes;x.liked=p.liked;}});
+    var x=listItem(p.id);if(x){x.views=p.views;x.likes=p.likes;x.liked=p.liked;}
     var hit=postCache[p.id];if(hit&&hit.post!==p){hit.post.views=p.views;hit.post.likes=p.likes;hit.post.liked=p.liked;}
-    var c=grid.querySelector('[data-pid="'+p.id+'"]');if(c&&c._stats)c._stats(p);
+    paintCard(p.id);
+  }
+  function syncComments(id,n){
+    var x=listItem(id);if(!x||x.comments===n)return;
+    x.comments=n;paintCard(id);
   }
 
   var dateFmt,timeFmt;
@@ -225,7 +235,13 @@
   function card(p){
     var c=el('button','fq-card');c.type='button';
     var th=el('div','fq-thumb'),cv=coverInfo(p.cover);
-    var ph=function(){th.appendChild(el('span','fq-ph','FAQ'));};
+    var ph=function(){
+      var o=document.createElement('img');
+      o.alt='';o.loading='lazy';o.decoding='async';
+      o.onload=function(){o.classList.add('ok');};
+      o.onerror=function(){o.remove();th.appendChild(el('span','fq-ph','FAQ'));};
+      o.src=OG_IMG;th.appendChild(o);
+    };
     if(cv&&cv.src){
       var im=document.createElement('img');
       im.alt='';im.loading='lazy';im.decoding='async';
@@ -243,7 +259,8 @@
       st.textContent='';
       var v=el('span','fq-st');v.innerHTML=ICON.eye;v.appendChild(document.createTextNode(String(Number(q.views)||0)));v.setAttribute('aria-label','조회 '+(Number(q.views)||0));
       var l=el('span','fq-st'+(q.liked?' on':''));l.innerHTML=q.liked?ICON.heart:ICON.heartO;l.appendChild(document.createTextNode(String(Number(q.likes)||0)));l.setAttribute('aria-label','공감 '+(Number(q.likes)||0));
-      st.appendChild(v);st.appendChild(l);
+      var n=Number(q.comments)||0,cm=el('span','fq-st');cm.innerHTML=ICON.chat;cm.appendChild(document.createTextNode(String(n)));cm.setAttribute('aria-label','댓글 '+n);
+      st.appendChild(v);st.appendChild(l);st.appendChild(cm);
     };
     c._stats(p);c.dataset.pid=p.id;
     b.appendChild(meta(p));
@@ -510,6 +527,7 @@
     roots.forEach(mark);
     var total=list.filter(function(c){return !c.deleted;}).length;
     box.count.textContent=total?String(total):'';
+    syncComments(cmPost,total);
     if(!roots.some(function(c){return visible[c.id];})){box.list.appendChild(el('p','fq-cm-empty','아직 댓글이 없어요. 첫 댓글을 남겨 보세요.'));return;}
     function flat(c){
       var out=[];

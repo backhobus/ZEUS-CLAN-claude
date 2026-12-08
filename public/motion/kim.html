@@ -22,7 +22,6 @@ scene.add(key,key.target,rim,rim.target);
 const outer=new THREE.Group();outer.rotation.order='YXZ';scene.add(outer);
 let L=93,HB=5.5,HTOP=18,NF=64,BK=1,shipAnim=null;
 const b64=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer};
-// 바다
 const SG=160,CS=12,sg=new THREE.PlaneGeometry(SG*CS,SG*CS,SG,SG);sg.rotateX(-Math.PI/2);
 const sp=sg.attributes.position,sx=Float32Array.from(sp.array);
 const SUN=new THREE.Vector3(-.4,.6,.67).normalize(),seaU={uT:{value:0},uCam:{value:new THREE.Vector3()},uSun:{value:SUN}},skyU={uT:seaU.uT,uSun:{value:SUN},uK:{value:new THREE.Vector4(0,1,0,1)},uKR:{value:new THREE.Vector3(1,0,0)},uKU:{value:new THREE.Vector3(0,0,1)},uKS:{value:new THREE.Vector2(1,1)},uClr:{value:0}};
@@ -63,17 +62,17 @@ const mat2 RM=mat2(.8,.6,-.6,.8);float hs(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*vn(p);p=RM*p*2.03+vec2(17.,9.);a*=.5;}return s;}
 float fbm3(vec2 p){float s=0.,a=.5;for(int i=0;i<3;i++){s+=a*vn(p);p=RM*p*2.03+vec2(17.,9.);a*=.5;}return s*1.14;}
-// 대기: 바다 반사(skyG)와 같은 기본 그라데이션 + 천정 심도 + 태양 주변 미산란 + 지평선 연무
+
 vec3 atmo(vec3 d){float e=max(d.y,0.),t=1.-exp(-e*16.);vec3 c=mix(S(vec3(.72,.82,.92)),S(vec3(.09,.31,.70)),pow(t,.85));
  c=mix(c,S(vec3(.05,.20,.55)),smoothstep(.35,1.,e)*.55);
  float mu=max(dot(d,uSun),0.);c+=S(vec3(1.,.92,.78))*(.06*pow(mu,6.)+.22*pow(mu,48.)+1.2*pow(mu,900.));
- c+=S(vec3(1.,.98,.92))*smoothstep(.99985,.99993,mu)*14.;   // 태양 원반
+ c+=S(vec3(1.,.98,.92))*smoothstep(.99985,.99993,mu)*14.;
  return c;}
 void main(){vec3 d=normalize(vD);vec3 col=atmo(d);float mu=dot(d,uSun);
  if(d.y>0.){
-  // KIM 주변 구름 걷힘 마스크(월드 방향 기준)
+
   float kd=dot(d,uK.xyz),m=1.;if(kd>.05){vec3 q=d/kd-uK.xyz;vec2 r=vec2(dot(q,uKR),dot(q,uKU))*uK.w/(uKS*1.41);m=smoothstep(1.,2.8,length(r));}
-  // 적운층: 평면 투영 + 도메인 워프 fBm(6옥타브) + 태양 방향 2점 광학두께(자기그림자) + 은빛 테두리(전방산란)
+
   vec2 uv=d.xz/(d.y+.07),wind=vec2(uT*.010,uT*.004),p=uv*.62+wind;
   vec2 w=vec2(fbm3(p*.7+vec2(1.7,9.2)+uT*.004),fbm3(p*.7+vec2(8.3,2.8)-uT*.003));
   float n=fbm(p+w*.9);n=n*.82+.18*fbm3(p*3.7+w*2.+wind*2.);
@@ -83,14 +82,14 @@ void main(){vec3 d=normalize(vD);vec3 col=atmo(d);float mu=dot(d,uSun);
   float thick=smoothstep(th+.05,th+.45,n);
   vec3 sunC=S(vec3(1.,.97,.91))*1.15,ambT=S(vec3(.66,.74,.86)),ambB=S(vec3(.38,.45,.57));
   vec3 cc=mix(ambB,ambT,1.-thick*.8)*.9+sunC*lit*(.55+.45*(1.-thick));
-  float edge=den*(1.-smoothstep(.15,.75,den));cc+=S(vec3(1.,.95,.84))*edge*(pow(max(mu,0.),5.)*1.6+.15);   // 은빛 테두리
-  float hz=smoothstep(0.,.16,d.y);cc=mix(atmo(d)*1.05,cc,.35+.65*hz);   // 멀수록 대기원근(연무에 묻힘)
-  // 권운층: 높고 얇은 결
+  float edge=den*(1.-smoothstep(.15,.75,den));cc+=S(vec3(1.,.95,.84))*edge*(pow(max(mu,0.),5.)*1.6+.15);
+  float hz=smoothstep(0.,.16,d.y);cc=mix(atmo(d)*1.05,cc,.35+.65*hz);
+
   vec2 cp=RM*uv*.16+wind*.5;float ci=fbm3(vec2(cp.x*.6,cp.y*2.4)+vn(cp*1.3)*.8);float cir=smoothstep(.52,.85,ci)*.35*smoothstep(.02,.2,d.y)*(1.-.6*uClr*(1.-m));
   col=mix(col,S(vec3(.97,.98,1.)),cir);
   col=mix(col,cc,den*smoothstep(0.,.03,d.y)*.97);
  }
- col+=(hs(gl_FragCoord.xy+fract(uT)*91.)-.5)/255.;   // 밴딩 방지 디더
+ col+=(hs(gl_FragCoord.xy+fract(uT)*91.)-.5)/255.;
  gl_FragColor=vec4(col,1.);
 #include <colorspace_fragment>
 }`,side:THREE.BackSide,depthWrite:false,depthTest:false,toneMapped:false}));
@@ -98,7 +97,6 @@ skyDome.renderOrder=-1000;skyDome.frustumCulled=false;
 sea.frustumCulled=false;scene.add(skyDome,sea);
 const waveY=(x,z,t)=>1.3*Math.sin(x*.05+t*1.1)+Math.sin(z*.07-t*.9+x*.02)+.5*Math.sin((x+z)*.13+t*1.7);
 function updSea(cx,cz,t){const ox=Math.round(cx/CS)*CS,oz=Math.round(cz/CS)*CS;for(let i=0;i<sp.count;i++){const x=sx[i*3]+ox,z=sx[i*3+2]+oz;sp.setXYZ(i,x,waveY(x,z,t),z)}sp.needsUpdate=true}
-// 파티클 (foam: 수면 위 포말, 물방울: 포물선)
 const cv=document.createElement('canvas');cv.width=cv.height=64;const cx=cv.getContext('2d'),gr=cx.createRadialGradient(32,32,0,32,32,32);
 gr.addColorStop(0,'#fff');gr.addColorStop(1,'#000');cx.fillStyle=gr;cx.fillRect(0,0,64,64);const tex=new THREE.CanvasTexture(cv);
 function mk(N,size,foam){const P=new Float32Array(N*3),C=new Float32Array(N*3),V=new Float32Array(N*3),A=new Float32Array(N).fill(9),M=new Float32Array(N).fill(1);
@@ -112,13 +110,11 @@ function mk(N,size,foam){const P=new Float32Array(N*3),C=new Float32Array(N*3),V
   g.attributes.position.needsUpdate=g.attributes.color.needsUpdate=true}}}
 const foam=mk(8000,1.6,true),drops=mk(3000,.45,false);
 
-// 연기: 빌보드 인스턴스 퍼프 (항력 + 열부력 + 난류 + 혼입 팽창 + 수면 충돌) — 발사 후 월드에 남아 독립적으로 흩어짐
-// 선체 높이장: 상부구조 포함 실제 메시를 1m 격자에 래스터화 → 연기가 선체에 부딪혀 옆으로 흘러가는 유동 계산에 사용
 const HF={ok:false,x0:0,z0:0,x1:0,z1:0,c:1,nx:0,nz:0,h:null,hi:null,hb:null,top:0,cy:1,sy:0,oy:0,ux:0,uz:0},Q=new Float64Array(6);
 const hn=(a,x,z)=>{const f=HF,i=Math.floor((x-f.x0)/f.c),j=Math.floor((z-f.z0)/f.c);return i<0||j<0||i>=f.nx||j>=f.nz?0:a[j*f.nx+i]};
 function hs(a,x,z){const f=HF,u=(x-f.x0)/f.c-.5,v=(z-f.z0)/f.c-.5,i=Math.floor(u),j=Math.floor(v),fx=u-i,fz=v-j;if(i<0||j<0||i>=f.nx-1||j>=f.nz-1)return 0;const k=j*f.nx+i,n=f.nx;
  return(a[k]*(1-fx)+a[k+1]*fx)*(1-fz)+(a[n+k]*(1-fx)+a[n+k+1]*fx)*fz}
-const wl=(u,s)=>{const f=HF;if(!f.whi)return s*5;const i=Math.max(0,Math.min(f.nx-1,Math.floor((u-f.x0)/f.c)));return s>0?f.whi[i]:f.wlo[i]};   // 수선면(함선-바다 접지선) 현측 z
+const wl=(u,s)=>{const f=HF;if(!f.whi)return s*5;const i=Math.max(0,Math.min(f.nx-1,Math.floor((u-f.x0)/f.c)));return s>0?f.whi[i]:f.wlo[i]};
 function buildHF(root,outer,L,B){const f=HF,c=1;f.c=c;f.x0=-L/2-6;f.z0=-B/2-6;f.nx=Math.ceil((L+12)/c);f.nz=Math.ceil((B+12)/c);f.x1=f.x0+f.nx*c;f.z1=f.z0+f.nz*c;
  const nx=f.nx,nz=f.nz,WLo=new Float32Array(nx).fill(1e9),WHi=new Float32Array(nx).fill(-1e9),h=new Float32Array(nx*nz),m=new THREE.Matrix4(),v=new THREE.Vector3();outer.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(outer.matrixWorld).invert();
  root.traverse(o=>{if(!o.isMesh||!o.visible)return;const pa=o.geometry.attributes.position,ix=o.geometry.index,np=pa.count;m.multiplyMatrices(inv,o.matrixWorld);
@@ -133,19 +129,16 @@ function buildHF(root,outer,L,B){const f=HF,c=1;f.c=c;f.x0=-L/2-6;f.z0=-B/2-6;f.
    for(let j=j0;j<=j1;j++){const pz=f.z0+(j+.5)*c;for(let i=i0;i<=i1;i++){const px=f.x0+(i+.5)*c,l1=((bz-dz)*(px-dx)+(dx-bx)*(pz-dz))/den,l2=((dz-az)*(px-dx)+(ax-dx)*(pz-dz))/den,l3=1-l1-l2;
     if(l1<-.001||l2<-.001||l3<-.001)continue;const y=l1*ay+l2*by+l3*dy;if(y>h[j*nx+i])h[j*nx+i]=y}}}});
  let top=0;for(let i=0;i<h.length;i++){if(h[i]<.4)h[i]=0;else if(h[i]>top)top=h[i]}f.top=top;{let a0=-1;for(let i=0;i<nx;i++){if(WLo[i]<=WHi[i]){if(a0>=0&&i-a0>1)for(let k=a0+1;k<i;k++){const w=(k-a0)/(i-a0);WLo[k]=WLo[a0]+w*(WLo[i]-WLo[a0]);WHi[k]=WHi[a0]+w*(WHi[i]-WHi[a0])}a0=i}}
-  if(a0<0){WLo.fill(-HB);WHi.fill(HB)}else{let fi=0;while(WLo[fi]>WHi[fi])fi++;for(let k=0;k<fi;k++){WLo[k]=WHi[k]=(WLo[fi]+WHi[fi])/2}for(let k=a0+1;k<nx;k++){WLo[k]=WHi[k]=(WLo[a0]+WHi[a0])/2}}f.wlo=WLo;f.whi=WHi}   // 수선면 윤곽(흘수선 교차점) 계산
- // 팽창 높이장(원뿔 거리장): 벽에서 멀어질수록 낮아짐 → 접근 중인 공기가 받는 압력장·표면 법선
+  if(a0<0){WLo.fill(-HB);WHi.fill(HB)}else{let fi=0;while(WLo[fi]>WHi[fi])fi++;for(let k=0;k<fi;k++){WLo[k]=WHi[k]=(WLo[fi]+WHi[fi])/2}for(let k=a0+1;k<nx;k++){WLo[k]=WHi[k]=(WLo[a0]+WHi[a0])/2}}f.wlo=WLo;f.whi=WHi}
  const hi=Float32Array.from(h),S=2.2,S2=S*1.414;
  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const k=j*nx+i;let b=hi[k];if(i>0)b=Math.max(b,hi[k-1]-S);if(j>0){b=Math.max(b,hi[k-nx]-S);if(i>0)b=Math.max(b,hi[k-nx-1]-S2);if(i<nx-1)b=Math.max(b,hi[k-nx+1]-S2)}hi[k]=b}
  for(let j=nz-1;j>=0;j--)for(let i=nx-1;i>=0;i--){const k=j*nx+i;let b=hi[k];if(i<nx-1)b=Math.max(b,hi[k+1]-S);if(j<nz-1){b=Math.max(b,hi[k+nx]-S);if(i<nx-1)b=Math.max(b,hi[k+nx+1]-S2);if(i>0)b=Math.max(b,hi[k+nx-1]-S2)}hi[k]=b}
- // 넓게 블러한 높이장: 물체 중심선에서 멀어지는 방향(정체점 유동이 갈라지는 방향) 판단용
  const hb=Float32Array.from(h),tp=new Float32Array(h.length),R=5;
  for(let ps=0;ps<2;ps++){for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){let q=0;for(let d=-R;d<=R;d++){const ii=i+d;if(ii>=0&&ii<nx)q+=hb[j*nx+ii]}tp[j*nx+i]=q/(2*R+1)}
   for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){let q=0;for(let d=-R;d<=R;d++){const jj=j+d;if(jj>=0&&jj<nz)q+=tp[jj*nx+i]}hb[j*nx+i]=q/(2*R+1)}}
  f.hb=hb;
  f.h=h;f.hi=hi;f.ok=true}
 function hnorm(xl,zl){const f=HF,e=1.2,gx=(hs(f.hi,xl+e,zl)-hs(f.hi,xl-e,zl))/(2*e),gz=(hs(f.hi,xl,zl+e)-hs(f.hi,xl,zl-e))/(2*e),N=Math.sqrt(1+gx*gx+gz*gz);return[-gx/N,1/N,-gz/N,N]}
-// 속도 단계 (선체 좌표계에서 계산): ① 접근 시 법선 속도가 서서히 소멸 → 표면을 따라 휘어짐(포텐셜 유동) ② 경계층 점착 ③ 상부구조 뒤 후류(선체와 함께 끌려가며 하강)
 function hullV(x,y,z,vx,vy,vz,r,dt,sd){const f=HF;Q[0]=vx;Q[1]=vy;Q[2]=vz;
  const dx=x-pos.x,dz=z-pos.z,cy=f.cy,sy=f.sy,xl=cy*dx-sy*dz,zl=sy*dx+cy*dz,yl=y-f.oy;
  if(xl<f.x0||xl>f.x1+14||zl<f.z0||zl>f.z1||yl>f.top+14)return;
@@ -153,12 +146,11 @@ function hullV(x,y,z,vx,vy,vz,r,dt,sd){const f=HF;Q[0]=vx;Q[1]=vy;Q[2]=vz;
  const hI=hs(f.hi,xl,zl);
  if(hI>.3){const M=.5*r+2.5,w=Math.min(1,Math.max(0,(M-(yl-hI))/M));
   if(w>0){const n=hnorm(xl,zl),vn=a*n[0]+b*n[1]+c*n[2];
-   if(vn<0){const k=Math.min(1,7*dt)*w,lat=-Math.tanh(8*(hs(f.hb,xl,zl+4)-hs(f.hb,xl,zl-4))/8+.8*Math.sin(sd*7.3));a-=vn*n[0]*k;b-=vn*n[1]*k;c-=vn*n[2]*k;c+=-vn*k*.8*lat}   // 정체점에서 좌우로 갈라져 선체 곁으로 흘러감
+   if(vn<0){const k=Math.min(1,7*dt)*w,lat=-Math.tanh(8*(hs(f.hb,xl,zl+4)-hs(f.hb,xl,zl-4))/8+.8*Math.sin(sd*7.3));a-=vn*n[0]*k;b-=vn*n[1]*k;c-=vn*n[2]*k;c+=-vn*k*.8*lat}
    const kb=Math.min(1,.9*dt)*w;a*=1-kb;b*=1-kb;c*=1-kb;go=true}}
  const hf=Math.max(hn(f.h,xl-5,zl),hn(f.h,xl-12,zl),hn(f.h,xl-20,zl)*.9);
  if(hf>yl+.3){const wk=Math.min(1,(hf-yl)/6+.25)*.9,k=Math.min(1,1.3*dt)*wk;a*=1-k;c*=1-k;b-=2.5*wk*dt;go=true}
  if(go){Q[0]=cy*a+sy*c+f.ux;Q[1]=b;Q[2]=-sy*a+cy*c+f.uz}}
-// 위치 단계: 선체 내부로 들어온 퍼프를 표면 밖으로 밀어내고 법선 속도 제거(미끄럼 경계)
 function hullX(x,y,z,vx,vy,vz,r,dt){const f=HF;Q[0]=vx;Q[1]=vy;Q[2]=vz;Q[3]=x;Q[4]=y;Q[5]=z;
  const dx=x-pos.x,dz=z-pos.z,cy=f.cy,sy=f.sy,xl=cy*dx-sy*dz,zl=sy*dx+cy*dz,yl=y-f.oy;
  if(xl<f.x0||xl>f.x1||zl<f.z0||zl>f.z1||yl>f.top+1)return;
@@ -180,18 +172,16 @@ const smoke=(()=>{const N=8000,P=new Float32Array(N*3),V=new Float32Array(N*3),D
    const a=M[k]+=dt,life=M[k+1],hold=life*.5,f=Math.max(0,(a-hold)/(life-hold));if(f>=1){on[i]=0;D[d+1]=0;continue}
    const sd=M[k+6],A=1.8*(1+3*f),dp=Math.exp(-1.1*dt);let x=P[j],y=P[j+1],z=P[j+2],vx=V[j],vy=V[j+1],vz=V[j+2];
    vx=(vx+A*(Math.sin(.35*y+1.7*t+sd)+.6*Math.sin(.8*z-2.1*t))*dt)*dp;
-   vy=(vy+(A*(Math.sin(.3*x+1.3*t+2+sd)+.6*Math.sin(.7*z-1.9*t))+5*M[k+5]*Math.exp(-a/1.6))*dt)*dp;   // 열부력(식으며 감소)
+   vy=(vy+(A*(Math.sin(.3*x+1.3*t+2+sd)+.6*Math.sin(.7*z-1.9*t))+5*M[k+5]*Math.exp(-a/1.6))*dt)*dp;
    vz=(vz+A*(Math.sin(.3*y+1.5*t+sd*1.3)+.6*Math.sin(.7*x+1.7*t))*dt)*dp;
-   const r=M[k+2]+(M[k+3]-M[k+2])*(1-Math.exp(-a/.9))+.6*M[k+3]*f,pr=M[k+7];if(r>pr){const q=pr/r;vx*=q;vy*=q;vz*=q}M[k+7]=r;   // 혼입 팽창 → 감속
+   const r=M[k+2]+(M[k+3]-M[k+2])*(1-Math.exp(-a/.9))+.6*M[k+3]*f,pr=M[k+7];if(r>pr){const q=pr/r;vx*=q;vy*=q;vz*=q}M[k+7]=r;
    if(HF.ok){hullV(x,y,z,vx,vy,vz,r,dt,sd);vx=Q[0];vy=Q[1];vz=Q[2]}x+=vx*dt;y+=vy*dt;z+=vz*dt;if(HF.ok){hullX(x,y,z,vx,vy,vz,r,dt);vx=Q[0];vy=Q[1];vz=Q[2];x=Q[3];y=Q[4];z=Q[5]}const fl=waveY(x,z,t)+.25*r;if(y<fl){y=fl;if(vy<0){vx*=1.15;vz*=1.15;vy=0}}
    P[j]=x;P[j+1]=y;P[j+2]=z;V[j]=vx;V[j+1]=vy;V[j+2]=vz;
    D[d]=2*r;D[d+1]=M[k+4]*(1-.25*Math.min(1,a/hold))*Math.pow(1-f,1.5)*Math.min(1,a/.06);D[d+2]=M[k+5]*Math.exp(-a/.5)*.8;D[d+3]=sd}
    g.attributes.iPos.needsUpdate=g.attributes.iA.needsUpdate=true}}})();
-// 목표점(화면의 빨간 점 위치를 해수면 좌표로 환산, 화면에는 그리지 않음) / 발사 시퀀스
 const TGT=new THREE.Vector3(-415,0,-1350),TRIG_X=24,UP=new THREE.Vector3(0,1,0),msl=[],lids=[];
-let SH=null,gunP=null,cells=[],seq=null;   // seq: {t0, shots, closeAt}
+let SH=null,gunP=null,cells=[],seq=null;
 const fG=new THREE.ConeGeometry(.3,1.3,8),fM=new THREE.MeshBasicMaterial({color:0xffa24a,toneMapped:false});
-// 사실적 미사일(SM 계열): 흰 동체 + 오자이브 레이돔 + 컬러 밴드 + 부스터 이음매 + 꼬리날개 4 + 중앙 스트레이크 4 + 노즐 (재질별 병합, 공유 지오메트리)
 const MSL=(()=>{const nz=g=>g.index?g.toNonIndexed():g,V=(r,y)=>new THREE.Vector2(r,y),lt=p=>nz(new THREE.LatheGeometry(p.map(a=>V(a[0],a[1])),16)),
  band=(r,h,y)=>nz(new THREE.CylinderGeometry(r,r,h,16,1,true)).translate(0,y,0),
  fin=(pts,d)=>{const sh=new THREE.Shape();pts.forEach((q,i)=>i?sh.lineTo(q[0],q[1]):sh.moveTo(q[0],q[1]));return nz(new THREE.ExtrudeGeometry(sh,{depth:d,bevelEnabled:false})).translate(0,0,-d/2)},
@@ -205,7 +195,6 @@ const MSL=(()=>{const nz=g=>g.index?g.toNonIndexed():g,V=(r,y)=>new THREE.Vector
   g=new THREE.Group();parts.forEach(([ge,m])=>g.add(new THREE.Mesh(ge,m)));return g})();
 function splash(p,k=1){const y=waveY(p.x,p.z,t);for(let k=0;k<90;k++){const a=rnd()*6.283,s=(4+rnd()*12)*k;foam.emit(p.x,y,p.z,Math.cos(a)*s,0,Math.sin(a)*s,2+rnd()*2.5)}
  for(let k=0;k<120;k++){const a=rnd()*6.283,s=rnd()*7*k;drops.emit(p.x,y+1.5,p.z,Math.cos(a)*s,(10+rnd()*22)*k,Math.sin(a)*s,.8+rnd()*1.2)}}
-// VLS 발사 불꽃: 점화 순간 섬광 + 셀 입구 분출 화염 (가산 혼합 빌보드)
 const fires=[];let fi=0;for(let i=0;i<1000;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,color:0xff8a2a,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,opacity:0,fog:false,toneMapped:false}));sp.visible=false;scene.add(sp);fires.push({sp,on:false,age:0,life:1,r0:1,r1:2,vx:0,vy:0,vz:0,hot:1,g:0})}
 function fire(x,y,z,vx,vy,vz,r0,r1,life,hot,g){const f=fires[fi++%fires.length];f.g=g||0;f.on=true;f.age=0;f.life=life;f.r0=r0;f.r1=r1;f.vx=vx;f.vy=vy;f.vz=vz;f.hot=hot;f.sp.position.set(x,y,z);f.sp.renderOrder=hot===2?9:0;f.sp.visible=true}
 function stepFire(dt){for(const f of fires){if(!f.on)continue;f.age+=dt;const l=f.age/f.life;if(l>=1){f.on=false;f.sp.visible=false;continue}
@@ -213,16 +202,14 @@ function stepFire(dt){for(const f of fires){if(!f.on)continue;f.age+=dt;const l=
  f.sp.material.opacity=(1-l)*(1-l);f.hot===2?f.sp.material.color.setRGB(1,.1+.14*(1-l),.04):f.sp.material.color.setRGB(1,.3+.55*(1-l)*f.hot,.08+.5*(1-l)*(1-l)*f.hot)}}
 const _n=new THREE.Vector3(),_o=new THREE.Vector3(),_w=new THREE.Vector3(),_c=new THREE.Vector3(),_p=new THREE.Vector3(),TOPY=.76,EDGE=.92;
 const ndc=p=>_n.copy(p).applyMatrix4(cam.matrixWorldInverse).applyMatrix4(cam.projectionMatrix);
-function puff(x,y,z,d,sp,sc,big){   // 꼬리에서 진행 반대 방향으로 분출
+function puff(x,y,z,d,sp,sc,big){
  _p.set(rnd()-.5,rnd()-.5,rnd()-.5);_p.addScaledVector(d,-_p.dot(d)).multiplyScalar(sc);
  smoke.emit(x-d.x*1.3,y-d.y*1.3,z-d.z*1.3,-d.x*sp+_p.x,-d.y*sp+_p.y,-d.z*sp+_p.z,(big?1+rnd()*.6:.5+rnd()*.2)*.5,(big?3+rnd()*2:1.5+rnd()*1)*.5,big?.28:.14+rnd()*.05,big?.7:.5,1.5+rnd()*.5)}
-// 비행 궤적: 3차 베지에 곡선 하나 (수직 사출 → 단일 정점 포물선 → 목표). 정점 높이는 화면 상단 안에 들어오도록 자동 조정
-function makeArc(p){const vh=8,p0=p.clone();p0.y+=vh;const tg=new THREE.Vector3(TGT.x,0,TGT.z),d=tg.clone().sub(p0);d.y=0;const dn=d.clone().normalize();let Y=120,cv;   // 3발 모두 같은 먼 목표, VLS에서 vh만큼 수직 상승 후 곡선 시작
- for(let it=0;it<40;it++){const e=new THREE.Vector3(0,Y,0);   // 제어점: 수직 접선 → 앞쪽에서 꺾임 → 끝은 수평에 가깝게(하강·착수 없음). 높이는 화면 상단 안에 들어오도록 자동 조정
+function makeArc(p){const vh=8,p0=p.clone();p0.y+=vh;const tg=new THREE.Vector3(TGT.x,0,TGT.z),d=tg.clone().sub(p0);d.y=0;const dn=d.clone().normalize();let Y=120,cv;
+ for(let it=0;it<40;it++){const e=new THREE.Vector3(0,Y,0);
   cv=new THREE.CubicBezierCurve3(p0.clone(),p0.clone().add(e),p0.clone().addScaledVector(dn,180).add(e),new THREE.Vector3(tg.x,p0.y+Y,tg.z));
   let mx=-9;for(let k=0;k<=100;k++)mx=Math.max(mx,ndc(cv.getPoint(k/100)).y);if(mx<=TOPY||Y<12)break;Y*=.9}
  cv.arcLengthDivisions=600;cv.updateArcLengths();const cl=cv.getLength();return{cv,tg,vh,cl,len:vh+cl,p0:p.clone()}}
-// 하늘 글자 ARIZ: Chakra Petch 글리프를 격자로 샘플링해 점 위치 결정(폰트 로딩 실패 시 5x7 도트 폰트로 대체). 화면 가로 5등분 기준 2/5 지점(NDC x=-0.2)을 중심으로 배치
 const GLY={A:['00100','01010','10001','10001','11111','10001','10001'],R:['11110','10001','10001','11110','10100','10010','10001'],I:['11111','00100','00100','00100','00100','00100','11111'],Z:['11111','00001','00010','00100','01000','10000','11111'],K:['10001','10010','10100','11000','10100','10010','10001'],M:['10001','11011','10101','10001','10001','10001','10001']},WORD='KIM',DEPTH=900;let fontOK=false;
 (function ld(n){if(!document.fonts)return;document.fonts.load('600 100px "Montserrat"').then(f=>{if(f.length)fontOK=true;else if(n<40)setTimeout(()=>ld(n+1),400)}).catch(()=>{})})(0);
 function bitCells(){const w=5,gap=2,cells=[];for(let li=0;li<WORD.length;li++){const g=GLY[WORD[li]];for(let c=0;c<w;c++)for(let r=0;r<7;r++)if(g[r][c]==='1')cells.push([li*(w+gap)+c,r])}return{cells,nc:WORD.length*w+(WORD.length-1)*gap,R:7}}
@@ -235,7 +222,7 @@ function fontCells(){const H=200,F='600 '+H+'px "Montserrat",Arial,sans-serif',m
   for(let y=ya;y<yb;y++)for(let xx=xa;xx<xb;xx++){sum+=d[(y*W+xx)*4+3];cnt++}
   if(cnt&&sum/(cnt*255)>.45)cells.push([c,r])}
  return{cells,nc,R}}
-const STK={A:[[[0,1],[.5,0]],[[.5,0],[1,1]],[[.22,.7],[.78,.7]]],R:[[[0,0],[0,1]],[[0,.02],[.65,.02],[.95,.2],[.95,.38],[.65,.56],[0,.56]],[[.45,.56],[1,1]]],I:[[[.5,0],[.5,1]]],Z:[[[0,0],[1,0]],[[1,0],[0,1]],[[0,1],[1,1]]]};   // 사람이 쓰는 획 순서(정규화 좌표 u→, v↓)
+const STK={A:[[[0,1],[.5,0]],[[.5,0],[1,1]],[[.22,.7],[.78,.7]]],R:[[[0,0],[0,1]],[[0,.02],[.65,.02],[.95,.2],[.95,.38],[.65,.56],[0,.56]],[[.45,.56],[1,1]]],I:[[[.5,0],[.5,1]]],Z:[[[0,0],[1,0]],[[1,0],[0,1]],[[0,1],[1,1]]]};
 function strokeOrder(cs){const cols=[...new Set(cs.map(q=>q[0]))].sort((a,b)=>a-b);let rg=[],cur=[];for(const c of cols){if(cur.length&&c-cur[cur.length-1]>1){rg.push([cur[0],cur[cur.length-1]]);cur=[]}cur.push(c)}if(cur.length)rg.push([cur[0],cur[cur.length-1]]);
  if(rg.length!==WORD.length){const a0=cols[0],b0=cols[cols.length-1],w=(b0-a0+1)/WORD.length;rg=[...WORD].map((_,i)=>[Math.round(a0+i*w),Math.round(a0+(i+1)*w-1)])}
  const out=[],bk=[];
@@ -244,14 +231,12 @@ function strokeOrder(cs){const cols=[...new Set(cs.map(q=>q[0]))].sort((a,b)=>a-
   const o=g.map(q=>{let bs=0,bd=1e9,bt=0;st.forEach((p,si)=>{let L0=0;for(let k=0;k<p.length-1;k++){const ax=p[k][0],ay=p[k][1],dx=p[k+1][0]-ax,dy=p[k+1][1]-ay,l2=dx*dx+dy*dy||1,u=Math.max(0,Math.min(1,((q[0]-ax)*dx+(q[1]-ay)*dy)/l2)),ex=ax+dx*u-q[0],ey=ay+dy*u-q[1],d=ex*ex+ey*ey,sl=Math.sqrt(l2);if(d<bd-1e-9){bd=d;bs=si;bt=L0+u*sl}L0+=sl}});return{q,s:bs,t:bt}}).sort((x,y)=>x.s-y.s||x.t-y.t).map(k=>k.q);
   if(o.length%2)o.push(o[o.length-1]);bk.push(out.length/2);out.push(...o)});
  out.bk=bk;return out}
-// 글자 획 두께 1셀(얇은 K·I·M): 폰트 샘플링 대신 1셀 골격 비트맵 사용 → 필요한 연기 수 감소
 function thinCells(){const G={K:['10001','10010','10100','11100','10100','10010','10001'],I:['1','1','1','1','1','1','1'],M:['1000001','1100011','1010101','1001001','1000001','1000001','1000001']},off={K:0,I:9,M:14},cells=[];
  for(const ch of WORD)G[ch].forEach((row,r)=>[...row].forEach((v,c)=>{if(v==='1')cells.push([off[ch]+c,r])}));return{cells,nc:21,R:7}}
-function layoutDots(){const asp=heroCam.aspect,{cells:c0,nc,R}=thinCells(),cells=strokeOrder(c0),px=asp<1?Math.min(1.1/nc,.05/asp):Math.min(.56/nc,.062/asp),sy=px*asp,cx0=0,cy0=asp<1?.48:.5;   // px: 점 간격(NDC x), 가로 -1~-0.333 구간 안
+function layoutDots(){const asp=heroCam.aspect,{cells:c0,nc,R}=thinCells(),cells=strokeOrder(c0),px=asp<1?Math.min(1.1/nc,.05/asp):Math.min(.56/nc,.062/asp),sy=px*asp,cx0=0,cy0=asp<1?.48:.5;
  heroCam.updateMatrixWorld();const o=heroCam.position.clone(),fw=new THREE.Vector3();heroCam.getWorldDirection(fw);const pts=[];
  for(const[c,r]of cells){const v=new THREE.Vector3(cx0+(c+.5+(rnd()-.5)*.3-nc/2)*px,cy0+(R/2-r-.5+(rnd()-.5)*.3)*sy,.5).unproject(heroCam).sub(o);v.multiplyScalar(DEPTH/v.dot(fw)).add(o);pts.push(v)}
- if(pts.length%2)pts.push(pts[pts.length-1].clone().add(new THREE.Vector3(rnd()-.5,rnd()-.5,0).multiplyScalar(5)));const mp=pts.length/2;let F=mp;if(lids.length>NF&&cells.bk.length>2)F=cells.bk[cells.bk.length-1];   // 전면 VLS=K·I 묶음, 후면 VLS=M 묶음
- // 획순 대신 랜덤: 전면 VLS 구간(AR)과 후면 VLS 구간(IZ)의 목표점을 각각 섞어 임의 위치부터 찍히게 함
+ if(pts.length%2)pts.push(pts[pts.length-1].clone().add(new THREE.Vector3(rnd()-.5,rnd()-.5,0).multiplyScalar(5)));const mp=pts.length/2;let F=mp;if(lids.length>NF&&cells.bk.length>2)F=cells.bk[cells.bk.length-1];
  const shuf=(a,b)=>{for(let i=b-1;i>a;i--){const j=a+Math.floor(rnd()*(i-a+1)),t=pts[i];pts[i]=pts[j];pts[j]=t}};shuf(0,2*F);shuf(2*F,pts.length);
  return{pts,mp,F,sz:px*DEPTH*Math.tan(heroCam.fov*D2R/2)*asp}}
 function makeArcT(p,T){const vh=8,p0=p.clone();p0.y+=vh;const D=T.distanceTo(p0),de=T.clone().sub(p0).normalize();
@@ -260,16 +245,14 @@ function makeArcT(p,T){const vh=8,p0=p.clone();p0.y+=vh;const D=T.distanceTo(p0)
 const dots=[],smTx=[0,1,2].map(k=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');let sd=k*7919+13;const rr=()=>(sd=(sd*16807)%2147483647)/2147483647;
  for(let i=0;i<14;i++){const a=rr()*6.283,d=rr()*34,cx=64+Math.cos(a)*d,cy=64+Math.sin(a)*d,rad=22+rr()*20,g=x.createRadialGradient(cx,cy,0,cx,cy,rad);g.addColorStop(0,'rgba(255,255,255,.55)');g.addColorStop(.6,'rgba(255,255,255,.28)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128)}
  x.globalCompositeOperation='destination-in';const m=x.createRadialGradient(64,64,0,64,64,64);m.addColorStop(0,'#fff');m.addColorStop(.7,'rgba(255,255,255,.8)');m.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=m;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)});
-// 도착: 실제 연기 퍼프(구름 질감 2겹, 일반 블렌딩) — 분출 직후 부풀어 오른 뒤 흩어지거나 사라지지 않고 그대로 유지
 function addDot(T,sz,dl){const sp=[],mk=(k,col,ro,s,o,dx,dy,dz)=>{const q=new THREE.Sprite(new THREE.SpriteMaterial({map:smTx[k%3],color:col,transparent:true,depthWrite:false,fog:false,toneMapped:false,rotation:rnd()*6.283,opacity:0}));q.position.copy(T);q.visible=false;q.renderOrder=ro;scene.add(q);sp.push({q,s:s*sz,o,dx:dx*sz,dy:dy*sz,dz:dz*sz})};
- mk(0,0xffffff,6,1.6,.7,0,0,0);for(let i=0;i<3;i++){const a=rnd()*6.283;mk(i+1,i?0xe6e9ed:0xf4f6f8,7,.8+rnd()*.3,.8,Math.cos(a)*.3,(rnd()-.5)*.3,Math.sin(a)*.3)}mk(2,0xd8dce1,8,.6,.9,0,0,0);   // 대공미사일 공중 폭발 연기: 연한 바깥 껍질 + 울퉁불퉁 회색층 + 어두운 핵
+ mk(0,0xffffff,6,1.6,.7,0,0,0);for(let i=0;i<3;i++){const a=rnd()*6.283;mk(i+1,i?0xe6e9ed:0xf4f6f8,7,.8+rnd()*.3,.8,Math.cos(a)*.3,(rnd()-.5)*.3,Math.sin(a)*.3)}mk(2,0xd8dce1,8,.6,.9,0,0,0);
  dots.push({sp,T,sz,age:0,dl:dl||0,done:0})}
-function stepDots(dt){for(const d of dots){if(d.done)continue;d.age+=dt;const a=d.age-d.dl,e=Math.min(1,Math.max(0,a/.55)),q=1-Math.pow(1-e,3),g=1+.12*Math.min(1,Math.max(0,(a-.55)/2));   // 급팽창 후 서서히 퍼지고 그대로 유지
-  if(!d.fx&&a>=0){d.fx=1;const z=d.sz;fire(d.T.x,d.T.y,d.T.z,0,0,0,.6*z,2.6*z,.3,2);fire(d.T.x,d.T.y,d.T.z,0,0,0,.35*z,1.5*z,.2,1);for(let k=0;k<12;k++){const an=rnd()*6.283,v=z*(1.6+rnd()*2.4);fire(d.T.x,d.T.y,d.T.z,Math.cos(an)*v,Math.sin(an)*v,(rnd()-.5)*v*.3,.32*z,.1*z,.22+rnd()*.2,k%3?2:1)}}   // 폭발 순간 작은 빨간 불꽃
+function stepDots(dt){for(const d of dots){if(d.done)continue;d.age+=dt;const a=d.age-d.dl,e=Math.min(1,Math.max(0,a/.55)),q=1-Math.pow(1-e,3),g=1+.12*Math.min(1,Math.max(0,(a-.55)/2));
+  if(!d.fx&&a>=0){d.fx=1;const z=d.sz;fire(d.T.x,d.T.y,d.T.z,0,0,0,.6*z,2.6*z,.3,2);fire(d.T.x,d.T.y,d.T.z,0,0,0,.35*z,1.5*z,.2,1);for(let k=0;k<12;k++){const an=rnd()*6.283,v=z*(1.6+rnd()*2.4);fire(d.T.x,d.T.y,d.T.z,Math.cos(an)*v,Math.sin(an)*v,(rnd()-.5)*v*.3,.32*z,.1*z,.22+rnd()*.2,k%3?2:1)}}
   for(const u of d.sp){u.q.visible=e>0;u.q.position.set(d.T.x+u.dx*q,d.T.y+u.dy*q+d.sz*.12*q,d.T.z+u.dz*q);u.q.scale.setScalar(u.s*(.12+.88*q)*g);u.q.material.opacity=u.o*Math.min(1,e*2.5)}
   if(a>2.6)d.done=1}}
 const _v=new THREE.Vector3();
-// VLS 셀 분출: 점화 섬광 + 상향 화염 기둥 + 갑판 방사 화염 + 불티 + 분출 연기 (셀 위치를 따라 이동, 선속 포함)
 function vent(m,dt){if(m.age>.4)return;SH.localToWorld(_v.copy(m.loc));const X=_v.x,Y=_v.y,Z=_v.z,k=1-m.age/.4,ux=HF.ux,uz=HF.uz;
  if(!m.v){m.v=1;fire(X,Y+.8,Z,ux,3,uz,1.6,4.5,.12,1);fire(X,Y+1.6,Z,ux,4,uz,1,3,.16,1);
   for(let q=0;q<10;q++){const a=rnd()*6.283,s=(2+rnd()*4)*1.2;fire(X,Y+.3,Z,Math.cos(a)*s+ux,2+rnd()*4,Math.sin(a)*s+uz,.7,2+rnd()*1,.11+rnd()*.07,1)}
@@ -281,12 +264,12 @@ function vent(m,dt){if(m.age>.4)return;SH.localToWorld(_v.copy(m.loc));const X=_
  for(let q=0;q<ns;q++){const a=rnd()*6.283,s=4+rnd()*12;smoke.emit(X+(rnd()-.5),Y+.6,Z+(rnd()-.5),Math.cos(a)*s+ux,5+rnd()*16,Math.sin(a)*s+uz,.6,2+rnd()*1.2,.28,.8,1.5+rnd()*.5)}}
 let VLSX=null,VLSY=null;
 function stepSeq(dt,bowX,tr){
- if(!seq&&tr&&lids.length)seq=Object.assign({t0:t,shots:0,fs:0,rs:0,ro:0,closeAt:-1,closed:false},layoutDots());   // 선수가 중앙선에서 오른쪽 두 번째 선에 도달
+ if(!seq&&tr&&lids.length)seq=Object.assign({t0:t,shots:0,fs:0,rs:0,ro:0,closeAt:-1,closed:false},layoutDots());
  if(seq){const e=t-seq.t0;
-  if(e<.01)lids.forEach(l=>l.tg=1);   // 전·후면 셀 동시 개방
+  if(e<.01)lids.forEach(l=>l.tg=1);
   const IV=.3,LD=3.3,launch=(k,c)=>{const d=c.d,lc=new THREE.Vector3((d.lo[0]+d.hi[0])/2,d.lo[1]+.3,(d.lo[2]+d.hi[2])/2);spawnMsl(SH.localToWorld(lc.clone()),lc,seq.pts[2*k]);const m=msl[msl.length-1];m.dsz=seq.sz;m.T2=seq.pts[2*k+1]};
   if(!seq.ord){const o=[],nf=seq.F,nr=seq.mp-seq.F;for(let i=0;i<Math.max(nf,nr);i++){if(i<nf)o.push([1,i]);if(i<nr)o.push([0,i])}seq.ord=o;seq.n=0}
-  while(seq.n<seq.mp&&e>=LD+IV*seq.n){const[isF,j]=seq.ord[seq.n];if(isF)launch(j,lids[(j*29)%Math.min(NF,lids.length)]);else launch(seq.F+j,lids[NF+(j*13)%(lids.length-NF)]);seq.n++}   // 한 발씩: 전면·후면 셀 교대
+  while(seq.n<seq.mp&&e>=LD+IV*seq.n){const[isF,j]=seq.ord[seq.n];if(isF)launch(j,lids[(j*29)%Math.min(NF,lids.length)]);else launch(seq.F+j,lids[NF+(j*13)%(lids.length-NF)]);seq.n++}
   if(seq.closeAt<0&&seq.n>=seq.mp)seq.closeAt=e+1.6
   if(seq.closeAt>0&&!seq.closed&&e>=seq.closeAt){seq.closed=true;lids.forEach(l=>l.tg=0)}}
  lids.forEach(l=>{if(l.t===l.tg)return;const dl=l.tg>l.t?1:-1;if(l.w>0){l.w-=dt;return}l.t=THREE.MathUtils.clamp(l.t+dl*dt/1.0,0,1);if(Math.abs(l.t-l.tg)<1e-4)l.t=l.tg;
@@ -294,12 +277,9 @@ function stepSeq(dt,bowX,tr){
 
 const D2R=Math.PI/180,VMAX=20,RM=.12,sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
 const pos=new THREE.Vector3();let t=2.5,ft=0,psi=Math.PI/2,r=0,phi=0,phid=0,hd=Math.PI/2,spd=20,ready=false;
-// ===== DX125 함선 (DX125_3D_Model.html에서 이식) =====
-// DX125 좌표계는 선수 +z / 선미 -z → 이 코드의 함선 좌표계(선수 -x / 선미 +x)에 맞춰 hull 그룹을 Y축 -90° 회전,
-// 길이는 기존 함선(L≈87)에 맞춰 확대. 추진 프로펠러(Holder/Rotor)는 처음부터 아래로 내려간 상태로 고정.
 (function buildDX(){
 const D=DXD,X=DXX,WP=DXW,DEG=Math.PI/180,LT=87;
-const LC=h=>new THREE.Color().setRGB((h>>16&255)/255,(h>>8&255)/255,(h&255)/255);   // 원본(three r128)에서 16진 색을 선형값으로 쓰던 밝기 그대로 재현
+const LC=h=>new THREE.Color().setRGB((h>>16&255)/255,(h>>8&255)/255,(h&255)/255);
 const loadTex=(s,srgb)=>new Promise(res=>{const im=new Image();
  im.onload=()=>{const t=new THREE.Texture(im);t.flipY=false;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;res(t)};
  im.onerror=()=>res(null);im.src='data:image/jpeg;base64,'+s});
@@ -307,12 +287,11 @@ const tn=Object.keys(WP.tex);
 Promise.all([loadTex(D.A,true),loadTex(D.NM,false),...tn.map(k=>loadTex(WP.tex[k],!k.endsWith('_N')))]).then(r=>{try{build(r[0],r[1],r.slice(2))}catch(e){console.error(e)}});
 
 function build(texA,texN,wts){
- scene.traverse(o=>{if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.toneMapped=false)});   // 기존 효과(바다·불꽃·연기 등)만 톤매핑 제외 (함선은 제외 안 함)
+ scene.traverse(o=>{if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.toneMapped=false)});
  const envTex=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),.04).texture;
  const ship=new THREE.Group(),hull=new THREE.Group();hull.rotation.y=-Math.PI/2;ship.add(hull);
  const QA=new THREE.Quaternion(),AX=new THREE.Vector3(1,0,0),AY=new THREE.Vector3(0,1,0),AZ=new THREE.Vector3(0,0,1);
 
- // --- 선체 본체 ---
  const g=new THREE.BufferGeometry();
  g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(b64(D.P)),3));
  g.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(b64(D.N)),3,true));
@@ -335,12 +314,11 @@ function build(texA,texN,wts){
   return sg;
  }
 
- // --- 분리 파츠: 환풍구 팬 · 하부 프로펠러 · 유리 · 램프 · VLS 덮개 ---
  const IA0=g.index.array,rm=new Uint8Array(IA0.length/3),mark=t=>{for(const k of t)rm[k]=1};
  X.fans.forEach(([cx,cz,s],i)=>{const t=new Uint16Array(b64(s));mark(t);
   const m=new THREE.Mesh(subGeo(t,cx,0,cz),mat);m.position.set(cx,0,cz);m.userData.dir=(i%2?-1:1);hull.add(m);fanObjs.push(m)});
  X.props.forEach(([px,py,pz,nx,ny,nz,s,sx])=>{const t=new Uint16Array(b64(s));mark(t);
-  const m=new THREE.Mesh(subGeo(t,px,py,pz),mat);m.position.set(px,py,pz);hull.add(m)});   // 하부 프로펠러 고정(정지 상태 = 회전각 0)
+  const m=new THREE.Mesh(subGeo(t,px,py,pz),mat);m.position.set(px,py,pz);hull.add(m)});
  const gl=new Uint16Array(b64(X.glass));mark(gl);
  hull.add(new THREE.Mesh(subGeo(gl,0,0,0),new THREE.MeshBasicMaterial({color:LC(0x22b0ff),toneMapped:false,side:THREE.DoubleSide})));
  const gt=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');
@@ -361,7 +339,6 @@ function build(texA,texN,wts){
   const hg2=new THREE.Group();hg2.position.set(0,.058,0);hg2.rotation.x=.1;hd.add(hg2);
   hg2.add(new THREE.Mesh(HG,hoodMat));hg2.add(new THREE.Mesh(LG,lensMat));
   const bm=new THREE.Mesh(bg,lightMats.b);bm.position.set(0,.012,.36);hd.add(bm)});
- // VLS 덮개: 힌지(덮개 원점)에서 열리고, 열릴 때만 어두운 셀 개구부(h)가 보임
  const holeM=new THREE.MeshBasicMaterial({color:0x040506}),hg=new THREE.PlaneGeometry(.165,.135);hg.rotateX(-Math.PI/2);
  X.vls.forEach(([hx,hz,s,sd,row])=>{const t=new Uint16Array(b64(s));mark(t);
   const m=new THREE.Mesh(subGeo(t,hx,2.19,hz),mat);m.position.set(hx,2.19,hz);hull.add(m);
@@ -372,7 +349,6 @@ function build(texA,texN,wts){
  X.gsp.forEach(p=>{const sp=new THREE.Sprite(lightMats.g);sp.position.set(p[0],p[1],p[2]);sp.scale.setScalar(.13);hull.add(sp)});
  hull.add(new THREE.Mesh(g,mat));
 
- // --- 선미 추진 프로펠러(Holder/Rotor): 처음부터 아래로 내려간(펼친) 상태 ---
  const PD=D.PODS,podMesh=p=>{const q=new THREE.BufferGeometry();
   q.setAttribute('position',new THREE.BufferAttribute(new Float32Array(b64(p.P)),3));
   q.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(b64(p.N)),3,true));
@@ -381,11 +357,10 @@ function build(texA,texN,wts){
  for(const [hn,rn,an] of [['Holder_01','Rotor_07',-Math.PI],['Holder_02','Rotor_08',Math.PI]]){
   const h=new THREE.Object3D();new THREE.Matrix4().fromArray(PD.pieces[hn].M).decompose(h.position,h.quaternion,h.scale);
   const q0=h.quaternion.clone();h.add(podMesh(PD.pieces[hn]));hull.add(h);
-  h.quaternion.copy(q0).multiply(QA.setFromAxisAngle(AZ,an));   // 원본의 '펴기' 완료 자세(e=1)
+  h.quaternion.copy(q0).multiply(QA.setFromAxisAngle(AZ,an));
   const r=new THREE.Object3D();new THREE.Matrix4().fromArray(PD.rel[rn]).decompose(r.position,r.quaternion,r.scale);
   r.add(podMesh(PD.pieces[rn]));h.add(r)}
 
- // --- 함포 · 헬기 ---
  const wgroup=new THREE.Group();hull.add(wgroup);
  const spin=(o,axis,ang)=>{o.quaternion.copy(o.userData.q0);QA.setFromAxisAngle(axis,ang);o.quaternion.multiply(QA)};
  const T={};tn.forEach((k,i)=>T[k]=wts[i]);
@@ -408,23 +383,21 @@ function build(texA,texN,wts){
   const mount=new THREE.Group();mount.name=name;mount.position.set(mp[0],mp[1],mp[2]);
   mount.rotation.set(rot[0]*DEG,rot[1]*DEG,rot[2]*DEG,'ZYX');mount.add(objs[def.nodes.findIndex(n=>n.p<0)]);wgroup.add(mount);
   const ph=idx*1.7,gn=n=>byName[n];
-  if(type==='ZPT98A3')gunAim.push({tu:gn('ZPT98A3_Turret'),gu:gn('ZPT98A3_Gun'),a:0,e:0});   // 함포: 미사일 목표(TGT) 방향 추적
+  if(type==='ZPT98A3')gunAim.push({tu:gn('ZPT98A3_Turret'),gu:gn('ZPT98A3_Gun'),a:0,e:0});
   if(type==='PHH11A'){const tu=gn('PHH11A_Turret');turretAnims.push(t=>spin(tu,AY,0.6*Math.sin(t*0.6+ph)))}
-  if(type==='LD35H'){const ra=gn('LD35H_Radar');turretAnims.push(t=>spin(ra,AY,t*0.9))}   // 방공: 원래 방향 고정, 레이더만 회전
+  if(type==='LD35H'){const ra=gn('LD35H_Radar');turretAnims.push(t=>spin(ra,AY,t*0.9))}
   if(type==='TW200'){def.nodes.forEach(nd=>{if(/_Propeller_[LR]_\d+_LOD0$/.test(nd.n)){const o=gn(nd.n),s=nd.n.includes('_L_')?1:-1;rotorAnims.push(t=>spin(o,AY,s*t*32))}})}
   if(type==='WZ11W'){const b1=gn('WZ11W_Rotor_01_LOD0'),b2=gn('WZ11W_Rotor_02_LOD0');
    rotorAnims.push(t=>{spin(b1,AY,t*26);spin(b2,AX,t*40)})}
  });
 
- // --- 크기·위치: 길이를 기존 함선(LT)에 맞추고, 선저를 수면 아래 4m에 둠 (기존 함선과 동일 규칙) ---
  const tmp=new THREE.Box3(),box=new THREE.Box3(),sz=new THREE.Vector3(),c=new THREE.Vector3();
  const meas=()=>{ship.updateMatrixWorld(true);box.makeEmpty();ship.traverse(o=>{if(o.isMesh&&o.visible){tmp.setFromObject(o);box.union(tmp)}});box.getSize(sz)};
  meas();hull.scale.setScalar(LT/sz.x);hull.updateMatrix();meas();box.getCenter(c);
- L=sz.x;HB=sz.z/2;const DRAFT=8.5;HTOP=Math.max(8,sz.y-DRAFT);BK=HB/5.5;   // BK: 선폭 비율(항적 거품 폭 보정, 기존 함선 반폭 5.5 기준)
- ship.position.set(-c.x,-(box.min.y+DRAFT),-c.z);   // DRAFT: 흘수(선저가 수면 아래로 잠긴 깊이). 클수록 더 물에 잠김(기존 7.2)
+ L=sz.x;HB=sz.z/2;const DRAFT=8.5;HTOP=Math.max(8,sz.y-DRAFT);BK=HB/5.5;
+ ship.position.set(-c.x,-(box.min.y+DRAFT),-c.z);
   outer.add(ship);ship.updateMatrixWorld(true);
 
- // --- VLS: 덮개 32개를 선수 쪽 절반(전면)·선미 쪽 절반(후면)으로 나눠 기존 발사 시퀀스에 연결 ---
  const M4=hull.matrix,TL=(x,y,z)=>new THREE.Vector3(x,y,z).applyMatrix4(M4).toArray();
  vlsL.forEach(v=>{const cx=v.hx+v.sd*.085,a=TL(cx-.0825,2.192,v.hz-.0675),b=TL(cx+.0825,2.242,v.hz+.0675);
   lids.push({pg:v.m,ax:new THREE.Vector3(0,0,v.sd),cm:v.h,mx:1.75,t:0,tg:0,w:0,
@@ -433,11 +406,9 @@ function build(texA,texN,wts){
  VLSX=[Math.min(...lids.map(l=>l.d.lo[0]))+ship.position.x,Math.max(...lids.map(l=>l.d.hi[0]))+ship.position.x];
  VLSY=[Math.min(...lids.map(l=>l.d.lo[1]))+ship.position.y,Math.max(...lids.map(l=>l.d.hi[1]))+ship.position.y];
 
- // --- 재질: 그림자·환경광 (기존 함선과 동일 처리) ---
  ship.traverse(o=>{if(!o.isMesh)return;const st=o.material.isMeshStandardMaterial;o.castShadow=st;o.receiveShadow=st;
   if(st){const m=o.material;m.shadowSide=THREE.DoubleSide;m.envMap=envTex;m.envMapIntensity=.36;m.roughness=Math.max(m.roughness,.62);m.needsUpdate=true}});
 
- // --- 함선 자체 애니메이션: 환풍구 팬 · 등 깜빡임 · 함포 · 헬기 로터 ---
  let gT=0,tA=0;
  shipAnim=dt=>{gT+=dt;tA+=dt;for(const f of fanObjs)f.rotation.y+=f.userData.dir*dt*7;
   const pu=.5+.5*Math.sin(gT*2.2);lightMats.g.opacity=.26+.1*pu;lightMats.l.opacity=.5+.15*pu;lightMats.b.opacity=.5+.12*pu;
@@ -448,8 +419,6 @@ function build(texA,texN,wts){
  ready=true;
 }
 })();
-// ===================== 시네마틱 연출 (약 62초, 대사 없음) =====================
-// 선박 운동은 시간 기반 스크립트(사전 계산 경로)로 고정 → 모든 샷이 과거·미래 위치를 참조해 카메라를 배치
 const rnd=Math.random;let BW=null;
 const FILM=62,TURN_T=19,PSI0=90*D2R,PSIT=30*D2R,DEC_T=26,DEC_D=6.5,SEQ_T=35.2;
 function shipStep(s,dt,f){const rc=Math.max(-RM,Math.min(RM,.5*(PSIT-s.psi)))*sm((f-TURN_T)/3);s.r+=(rc-s.r)*(1-Math.exp(-dt/1.5));s.psi+=s.r*dt;s.hd+=(s.psi-s.hd)*(1-Math.exp(-dt/.4));
@@ -457,14 +426,11 @@ function shipStep(s,dt,f){const rc=Math.max(-RM,Math.min(RM,.5*(PSIT-s.psi)))*sm
  s.x-=s.spd*Math.cos(s.hd)*dt;s.z+=s.spd*Math.sin(s.hd)*dt}
 const PDT=1/60,PATH=(()=>{const s={x:0,z:-560,psi:PSI0,hd:PSI0,r:0,spd:VMAX},a=[];for(let i=0;i<=(FILM+4)/PDT;i++){a.push([s.x,s.z,s.psi,s.hd,s.r,s.spd]);shipStep(s,PDT,i*PDT)}return a})();
 function PW(f){const u=Math.max(0,Math.min(PATH.length-1.001,f/PDT)),i=Math.floor(u),w=u-i,a=PATH[i],b=PATH[i+1];return a.map((v,k)=>v+(b[k]-v)*w)}
-// 선체 좌표(lx: +선미, lz: +카메라 쪽 현측) → 월드
 function SL(lx,ly,lz,o,ps=psi,px=pos.x,pz=pos.z){const c=Math.cos(ps),s=Math.sin(ps);return o.set(px+lx*c+lz*s,ly,pz-lx*s+lz*c)}
 const wob=(x,k)=>Math.sin(x*1.3+k)*.6+Math.sin(x*2.7+k*2.1)*.3+Math.sin(x*5.3+k*3.7)*.1;
-// 화면비 보정: 16:9 기준 가로 화각을 유지, 세로 화면에서는 화각 상한을 두고 피사체 거리만큼 뒤로 물러남
 const _a=new THREE.Vector3(),_b=new THREE.Vector3(),_P=new THREE.Vector3(),_L=new THREE.Vector3(),_m=new THREE.Vector3();
 function fitCam(c,P,Lk,fov,dS){const a=c.aspect,h=Math.tan(fov*D2R/2)*16/9;let tv=Math.tan(fov*D2R/2),k=1;if(a<16/9)tv=h/a;const TV=Math.tan(34*D2R);if(tv>TV){k=tv/TV;tv=TV}
- c.fov=2*Math.atan(tv)/D2R;c.updateProjectionMatrix();_a.subVectors(Lk,P);_a.y=0;if(_a.lengthSq()>1e-6)_a.normalize();c.position.copy(P).addScaledVector(_a,-(k-1)*(dS||P.distanceTo(Lk)));c.position.y=Math.max(c.position.y,2.2);c.lookAt(Lk)}   // 수평으로만 후퇴(수면 아래로 내려가지 않게)
-// 히어로 샷(마지막 와이드): KIM 글자는 이 카메라 기준으로 하늘에 배치
+ c.fov=2*Math.atan(tv)/D2R;c.updateProjectionMatrix();_a.subVectors(Lk,P);_a.y=0;if(_a.lengthSq()>1e-6)_a.normalize();c.position.copy(P).addScaledVector(_a,-(k-1)*(dS||P.distanceTo(Lk)));c.position.y=Math.max(c.position.y,2.2);c.lookAt(Lk)}
 let heroOK=false,kimOK=false,vc=0,vy=8;const heroDir=new THREE.Vector3(),KC=new THREE.Vector3(),KR=new THREE.Vector3(),KU=new THREE.Vector3(),KS=new THREE.Vector2(1,1);
 function setupHero(){const E=PW(FILM),c=Math.cos(E[2]),s=Math.sin(E[2]),fx=-c,fz=s,sx=s,sz=c,a=30*D2R,dx=sx*Math.cos(a)+fx*Math.sin(a),dz=sz*Math.cos(a)+fz*Math.sin(a),D=Math.max(130,L*1.5),hc=15,fov=36;
  heroCam.aspect=cam.aspect;const pitch=Math.atan2(7-hc,D)+Math.atan(.42*Math.tan(fov*D2R/2));
@@ -473,25 +439,24 @@ function setupHero(){const E=PW(FILM),c=Math.cos(E[2]),s=Math.sin(E[2]),fx=-c,fz
  vc=VLSX?(VLSX[0]+VLSX[1])/2:0;vy=VLSY?VLSY[1]:8;heroOK=true}
 function setupKim(){const p=seq.pts;KC.set(0,0,0);p.forEach(q=>KC.add(q));KC.multiplyScalar(1/p.length);KR.setFromMatrixColumn(heroCam.matrixWorld,0);KU.setFromMatrixColumn(heroCam.matrixWorld,1);
  let w=0,h=0;p.forEach(q=>{_a.subVectors(q,KC);w=Math.max(w,Math.abs(_a.dot(KR)));h=Math.max(h,Math.abs(_a.dot(KU)))});KS.set(w+seq.sz*1.2,h+seq.sz*1.2);TGT.copy(KC);kimOK=true}
-// ---- 샷 리스트 [시작, 끝, 함수(s=샷 경과초, u=0~1) → 화각] ----
 let chH=PSI0,shake=0,mOK=false,fdt=1/60;const CH={m:null,f:0,q:new THREE.Vector3(),p:new THREE.Vector3(),d:new THREE.Vector3(0,1,0)};
 const SHOTS=[
- [0,7,(s,u)=>{const A=PW(9.5);SL(-40,34-6*sm(u),150-5*s,_P,A[2],A[0],A[1]);SL(-25,3,0,_L);return 40}],                                       // 1 설정: 높은 드론 샷, 멀리서 다가오는 함선
- [7,13,(s,u)=>{const A=PW(11);SL(0,3+.25*wob(s,1),HB+52,_P,A[2],A[0],A[1]);SL(-10,6+.4*wob(s*1.4,2),0,_L);return 42}],                        // 2 수면 저공: 바로 옆을 스쳐 지나감(휩 팬)
- [13,19.5,(s,u)=>{const e=sm(u);SL(-L*.38+L*.6*e,HTOP*(.72+.25*e),HB+17-5*e,_P);_P.y+=BW?BW[0]:0;SL(-L*.38+L*.6*e-14,HTOP*.45,0,_L);_L.y+=BW?BW[0]:0;return 30}],   // 3 디테일: 상부구조를 따라 흐르는 트래킹
- [19.5,27,(s,u)=>{SL(L*.5+72,40-6*u,24,_P,chH);SL(-L*.25,2,0,_L,chH);return 40}],                                                                // 4 선회: 후미 상공 추적, 항적이 휘어짐
- [27,33.5,(s,u)=>{const E=PW(FILM);SL(-96+10*sm(u),7,56,_P,E[2],E[0],E[1]);SL(-4,6,0,_L);return 34}],                                         // 5 도착: 감속하며 정지
- [33.5,38,(s,u)=>{const e=sm(u);SL(vc+15-5*e,vy+19-5*e,HB*.35+9-3*e,_P);SL(vc,vy,0,_L);return 38}],                                             // 6 VLS 개방: 갑판 부감
- [38,40.7,(s,u)=>{if(!FM){SL(vc+12,vy+6,HB*.3+10,_P);SL(vc,vy+4,0,_L);return 36}                                                            // 7a 콜드런치 클로즈업: 첫 발을 카메라 쪽(목표 반대편)에서 바짝
+ [0,7,(s,u)=>{const A=PW(9.5);SL(-40,34-6*sm(u),150-5*s,_P,A[2],A[0],A[1]);SL(-25,3,0,_L);return 40}],
+ [7,13,(s,u)=>{const A=PW(11);SL(0,3+.25*wob(s,1),HB+52,_P,A[2],A[0],A[1]);SL(-10,6+.4*wob(s*1.4,2),0,_L);return 42}],
+ [13,19.5,(s,u)=>{const e=sm(u);SL(-L*.38+L*.6*e,HTOP*(.72+.25*e),HB+17-5*e,_P);_P.y+=BW?BW[0]:0;SL(-L*.38+L*.6*e-14,HTOP*.45,0,_L);_L.y+=BW?BW[0]:0;return 30}],
+ [19.5,27,(s,u)=>{SL(L*.5+72,40-6*u,24,_P,chH);SL(-L*.25,2,0,_L,chH);return 40}],
+ [27,33.5,(s,u)=>{const E=PW(FILM);SL(-96+10*sm(u),7,56,_P,E[2],E[0],E[1]);SL(-4,6,0,_L);return 34}],
+ [33.5,38,(s,u)=>{const e=sm(u);SL(vc+15-5*e,vy+19-5*e,HB*.35+9-3*e,_P);SL(vc,vy,0,_L);return 38}],
+ [38,40.7,(s,u)=>{if(!FM){SL(vc+12,vy+6,HB*.3+10,_P);SL(vc,vy+4,0,_L);return 36}
   _a.crossVectors(FM.hz,UP).normalize();_P.copy(FM.p0).addScaledVector(FM.hz,-7).addScaledVector(_a,5.5);_P.y=FM.p0.y+2.5+Math.min(13,FM.g.position.y-FM.p0.y)*.85;
   if(!CH.f){CH.f=1;CH.q.copy(FM.g.position)}else CH.q.lerp(FM.g.position,1-Math.exp(-fdt*(FM.ph?2.5:12)));_L.copy(CH.q);return 30}],
- [40.7,42.6,(s,u)=>{const e=sm(u);SL(vc+17-3*e,vy+9+2*e,HB*.3+12,_P);SL(vc,vy+7+9*e,0,_L);return 44}],                                         // 7b 연속 발사: 갑판 셀                                         // 7 발사: 셀에서 솟구치는 화염·연기 클로즈업
- [42.6,44,(s,u)=>{SL(-L*.85-6*u,5,HB+78,_P);SL(vc*.5,vy+12+38*sm(u),0,_L);return 44}],                                                         // 7b 연속 발사: 선수 쪽 로우 와이드, 궤적이 하늘로
+ [40.7,42.6,(s,u)=>{const e=sm(u);SL(vc+17-3*e,vy+9+2*e,HB*.3+12,_P);SL(vc,vy+7+9*e,0,_L);return 44}],
+ [42.6,44,(s,u)=>{SL(-L*.85-6*u,5,HB+78,_P);SL(vc*.5,vy+12+38*sm(u),0,_L);return 44}],
  [44,46.6,(s,u)=>{if(!CH.m){let bd=9;msl.forEach(m=>{const q=Math.abs(m.age-2.3);if(m.ph===1&&q<bd){bd=q;CH.m=m}});if(CH.m){CH.p.copy(CH.m.g.position);CH.d.copy(CH.m.dir)}}
   if(!CH.m){_P.set(pos.x-heroDir.x*34,HTOP+12+6*u,pos.z-heroDir.z*34);_L.copy(mOK?_m:TGT);return 52}
   if(msl.includes(CH.m)){CH.p.copy(CH.m.g.position);CH.d.lerp(CH.m.dir,1-Math.exp(-fdt*6)).normalize()}else CH.p.addScaledVector(CH.d,40*fdt);
-  _a.crossVectors(CH.d,UP).normalize();_P.copy(CH.p).addScaledVector(CH.d,-11).addScaledVector(_a,3.2);_P.y+=1.6;_L.copy(CH.p).addScaledVector(CH.d,70);return 40}],                                         // 8 추격: 미사일 한 발을 뒤따라 KIM 쪽 하늘로
- [46.6,FILM+2,null]];                                                                                                                             // 9 히어로 와이드: KIM 완성 → 페이드아웃
+  _a.crossVectors(CH.d,UP).normalize();_P.copy(CH.p).addScaledVector(CH.d,-11).addScaledVector(_a,3.2);_P.y+=1.6;_L.copy(CH.p).addScaledVector(CH.d,70);return 40}],
+ [46.6,FILM+2,null]];
 let shotI=-1;
 function shotCam(dt){fdt=dt;let i=0;while(i<SHOTS.length-1&&ft>=SHOTS[i][1])i++;const[s0,s1,fn]=SHOTS[i],s=ft-s0,u=Math.min(1,s/(s1-s0));
  chH+=(psi-chH)*(1-Math.exp(-dt/2.2));
@@ -502,21 +467,17 @@ function shotCam(dt){fdt=dt;let i=0;while(i<SHOTS.length-1&&ft>=SHOTS[i][1])i++;
  if(shake>.001){cam.rotateX(wob(ft*11,1)*.006*shake);cam.rotateY(wob(ft*13,2)*.006*shake);cam.rotateZ(wob(ft*9,3)*.004*shake)}}
 function evLaunch(P){const d=cam.position.distanceTo(P);shake=Math.min(1.6,shake+.45*Math.min(1,90/d))}
 function splashS(p){const y=waveY(p.x,p.z,t);for(let k=0;k<25;k++){const a=rnd()*6.283,s=1+rnd()*3;foam.emit(p.x,y,p.z,Math.cos(a)*s,0,Math.sin(a)*s,1.5+rnd())}for(let k=0;k<30;k++){const a=rnd()*6.283,s=rnd()*2.5;drops.emit(p.x,y+.5,p.z,Math.cos(a)*s,3+rnd()*6,Math.sin(a)*s,.6+rnd()*.6)}}
-// ===================== 콜드런치 미사일 =====================
-// ① 가스압 사출(무화염) → ② 자세제어: 카메라 쪽(목표 반대편) 노즐 분사로 기수를 목표 쪽으로 숙임
-// → ③ 직후 반대편 노즐이 역분사해 회전을 상쇄, 목표 각도에서 멈춤 → ④ 상·하 노즐 링이 꽃잎처럼 벌어진 뒤 떨어져 나감 → ⑤ 주 추진기 점화
 const CL={V0:17,G:9.8,A0:.48,TA:.32,TB:.32,SEP:1.16,DET:1.36,IGN:1.5,TILT:34*D2R,RING_Y:1.0};
 const ACSH=(()=>{const mb=new THREE.MeshStandardMaterial({color:0x6b7075,roughness:.5,metalness:.55,side:THREE.DoubleSide}),mn=new THREE.MeshStandardMaterial({color:0x1b1d1f,roughness:.45,metalness:.7}),
  nz=new THREE.CylinderGeometry(.045,.075,.15,8),halves=[];
  for(let h=0;h<2;h++){const g=new THREE.Group(),a0=h*Math.PI,body=new THREE.Group();g.add(body);
   body.add(new THREE.Mesh(new THREE.CylinderGeometry(.325,.325,.9,16,1,true,a0,Math.PI),mb));
   body.add(new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.06,16,1,true,a0,Math.PI),mn).translateY(.43));body.add(new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.06,16,1,true,a0,Math.PI),mn).translateY(-.43));
-  for(let row=0;row<2;row++)for(let k=0;k<3;k++){const a=a0+(k+.5)/3*Math.PI+(row?.35:-.35),dx=Math.sin(a),dz=Math.cos(a),q=new THREE.Mesh(nz,mn);   // 상·하 2열로 둘러진 소형 추진 노즐
+  for(let row=0;row<2;row++)for(let k=0;k<3;k++){const a=a0+(k+.5)/3*Math.PI+(row?.35:-.35),dx=Math.sin(a),dz=Math.cos(a),q=new THREE.Mesh(nz,mn);
    q.position.set(dx*.38,row?.26:-.26,dz*.38);q.quaternion.setFromUnitVectors(UP,new THREE.Vector3(dx,0,dz));body.add(q)}
   g.userData.s=h?-1:1;halves.push(g)}
  return halves})();
 const _q=new THREE.Quaternion(),_r=new THREE.Vector3(),_t=new THREE.Vector3(),_u=new THREE.Vector3(),debris=[];let FM=null;
-// 피치각: 가속(A) → 감속(B) 뱅뱅 제어. A·B 같은 시간 → 목표 각도에서 각속도 0으로 정지
 function pitchAt(a){const al=CL.TILT/(CL.TA*CL.TA),x=a-CL.A0;if(x<=0)return 0;if(x<CL.TA)return .5*al*x*x;const w=al*CL.TA,th1=.5*al*CL.TA*CL.TA,y=Math.min(x-CL.TA,CL.TB),ab=w/CL.TB;return Math.min(CL.TILT,th1+w*y-.5*ab*y*y)}
 function spawnMsl(p,loc,T){const g=MSL.clone(),f=new THREE.Mesh(fG,fM);f.position.y=-3.3;f.rotation.x=Math.PI;f.visible=false;g.add(f);
  const ring=ACSH.map(h=>{const c=h.clone();c.position.y=CL.RING_Y;g.add(c);return c});
@@ -524,9 +485,8 @@ function spawnMsl(p,loc,T){const g=MSL.clone(),f=new THREE.Mesh(fG,fM);f.positio
  const hz=_t.subVectors(T,p).setY(0).normalize().clone();
  const m={g,f,ring,p0:p.clone(),T,hz,age:0,ph:0,s:0,dir:new THREE.Vector3(0,1,0),dotT:T};msl.push(m);if(!FM)FM=m;
  shake=Math.min(1.6,shake+.35*Math.min(1,90/cam.position.distanceTo(p)));
- for(let k=0;k<14;k++){const a=rnd()*6.283,s=2+rnd()*6;smoke.emit(p.x+(rnd()-.5)*.8,p.y+.4,p.z+(rnd()-.5)*.8,Math.cos(a)*s,4+rnd()*9,Math.sin(a)*s,.7,2.6+rnd()*1.6,.34,0,2.2+rnd()*.8)}}   // 사출 가스(증기) — 화염 없음
+ for(let k=0;k<14;k++){const a=rnd()*6.283,s=2+rnd()*6;smoke.emit(p.x+(rnd()-.5)*.8,p.y+.4,p.z+(rnd()-.5)*.8,Math.cos(a)*s,4+rnd()*9,Math.sin(a)*s,.7,2.6+rnd()*1.6,.34,0,2.2+rnd()*.8)}}
 function ejectPos(m,a,o){const h=CL.V0*a-.5*CL.G*a*a,w=pitchAt(a)/CL.TILT;return o.copy(m.p0).setY(m.p0.y+h).addScaledVector(m.hz,1.8*w*w)}
-// 노즐 제트: side=+1 → 목표 쪽 현측 노즐, -1 → 카메라 쪽(목표 반대) 노즐. row: 1 상단, 0 하단
 function jet(m,P,row,side,str,dt){const n=Math.round(90*str*dt+rnd()*str);const ry=(CL.RING_Y+(row?.26:-.26))*.4;
  for(let k=0;k<n;k++){_t.copy(P).addScaledVector(m.dir,ry).addScaledVector(_r,side*.16);const v=7+rnd()*6,j=(rnd()-.5)*1.6;
   fire(_t.x,_t.y,_t.z,_r.x*side*v+j,_r.y*side*v+j,_r.z*side*v+j,.22,.9,.07+rnd()*.05,1.4);
@@ -534,22 +494,20 @@ function jet(m,P,row,side,str,dt){const n=Math.round(90*str*dt+rnd()*str);const 
 function stepMsl(dt){for(let i=msl.length-1;i>=0;i--){const m=msl[i],P=m.g.position;m.age+=dt;const a=m.age;
   if(m.ph===0){
    const pv=_u.copy(P);ejectPos(m,a,P);
-   if(a<.35){const n=Math.round(30*dt+rnd());for(let k=0;k<n;k++)smoke.emit(P.x+(rnd()-.5)*.4,P.y-1.2,P.z+(rnd()-.5)*.4,(rnd()-.5)*2,-2+rnd()*2,(rnd()-.5)*2,.5,1.6,.22,0,1.4)}   // 꼬리에 남는 사출 가스
+   if(a<.35){const n=Math.round(30*dt+rnd());for(let k=0;k<n;k++)smoke.emit(P.x+(rnd()-.5)*.4,P.y-1.2,P.z+(rnd()-.5)*.4,(rnd()-.5)*2,-2+rnd()*2,(rnd()-.5)*2,.5,1.6,.22,0,1.4)}
    const th=pitchAt(a);m.dir.set(0,Math.cos(th),0).addScaledVector(m.hz,Math.sin(th)).normalize();
-   _r.copy(m.hz).addScaledVector(m.dir,-m.hz.dot(m.dir)).normalize();   // 기울어지는 방향(목표 쪽) 단위벡터, 미사일 축에 수직
+   _r.copy(m.hz).addScaledVector(m.dir,-m.hz.dot(m.dir)).normalize();
    const x=a-CL.A0;
-   if(m.ring.length&&x>0&&x<CL.TA){jet(m,P,1,-1,1,dt);jet(m,P,0,-1,.35,dt)}                        // A: 카메라 쪽(목표 반대편) 노즐 분사 → 기수를 목표 쪽으로 숙임
-   else if(m.ring.length&&x>=CL.TA&&x<CL.TA+CL.TB){jet(m,P,1,1,1,dt);jet(m,P,0,1,.35,dt)}           // B: 반대편 노즐 역분사 → 회전을 상쇄해 목표 각도에서 멈춤
-   // 분리 ① 폭발볼트 섬광·가스 → 두 쪽이 꽃잎처럼 벌어짐
+   if(m.ring.length&&x>0&&x<CL.TA){jet(m,P,1,-1,1,dt);jet(m,P,0,-1,.35,dt)}
+   else if(m.ring.length&&x>=CL.TA&&x<CL.TA+CL.TB){jet(m,P,1,1,1,dt);jet(m,P,0,1,.35,dt)}
    if(m.ring.length&&a>=CL.SEP){const e=sm((a-CL.SEP)/(CL.DET-CL.SEP));
     if(!m.pyro){m.pyro=1;for(let k=0;k<2;k++){const s=k?1:-1;_t.copy(P).addScaledVector(m.dir,CL.RING_Y*.4);_q.setFromUnitVectors(UP,m.dir);const sd=new THREE.Vector3(0,0,1).applyQuaternion(m.g.quaternion);
       fire(_t.x+sd.x*.15*s,_t.y+sd.y*.15*s,_t.z+sd.z*.15*s,0,0,0,.15,.55,.08,1.5);for(let j=0;j<5;j++)smoke.emit(_t.x+sd.x*.15*s,_t.y+sd.y*.15*s,_t.z+sd.z*.15*s,sd.x*s*2+(rnd()-.5),sd.y*s*2+(rnd()-.5),sd.z*s*2+(rnd()-.5),.12,.6,.25,.2,.9)}}
-    m.ring.forEach(c=>{const s=c.userData.s;c.position.set(s*.32*e,CL.RING_Y-.25*e,0);c.children[0].rotation.set(0,0,-s*.55*e)})}   // 아래쪽을 축으로 바깥으로 젖혀짐
-   // 분리 ② 링이 떨어져 나가 회전하며 낙하 → 착수
+    m.ring.forEach(c=>{const s=c.userData.s;c.position.set(s*.32*e,CL.RING_Y-.25*e,0);c.children[0].rotation.set(0,0,-s*.55*e)})}
    if(m.ring.length&&a>=CL.DET){m.g.updateMatrixWorld(true);_t.subVectors(P,pv).multiplyScalar(1/Math.max(dt,1e-3));
     m.ring.forEach(c=>{const out=new THREE.Vector3(c.userData.s,0,0).applyQuaternion(m.g.quaternion).normalize();scene.attach(c);
      debris.push({o:c,v:_t.clone().addScaledVector(out,2.5+rnd()*1.5).add(new THREE.Vector3(0,.8+rnd(),0)),w:new THREE.Vector3(rnd()-.5,rnd()-.5,rnd()-.5).multiplyScalar(7),age:0})});m.ring.length=0}
-   if(a>=CL.IGN){m.ph=1;m.f.visible=true;evLaunch(P);   // 주 추진기 점화 → 현재 자세에서 목표까지 3차 베지에
+   if(a>=CL.IGN){m.ph=1;m.f.visible=true;evLaunch(P);
     const D=m.T.distanceTo(P),de=_t.subVectors(m.T,P).normalize();m.cv=new THREE.CubicBezierCurve3(P.clone(),P.clone().addScaledVector(m.dir,.32*D),m.T.clone().addScaledVector(de,-.3*D),m.T.clone());
     m.cv.arcLengthDivisions=400;m.cv.updateArcLengths();m.len=m.cv.getLength();m.s=0;
     for(let k=0;k<4;k++)puff(P.x,P.y,P.z,m.dir,14+rnd()*20,10,true);fire(P.x,P.y,P.z,0,0,0,1.2,3.4,.16,1);for(let k=0;k<8;k++)fire(P.x,P.y,P.z,(rnd()-.5)*6-m.dir.x*8,(rnd()-.5)*6-m.dir.y*8,(rnd()-.5)*6-m.dir.z*8,.6,1.6,.12+rnd()*.1,1)}
@@ -563,25 +521,21 @@ function stepMsl(dt){for(let i=msl.length-1;i>=0;i--){const m=msl[i],P=m.g.posit
   _q.setFromEuler(new THREE.Euler(d.w.x*dt,d.w.y*dt,d.w.z*dt));o.quaternion.multiply(_q);
   if(o.position.y<waveY(o.position.x,o.position.z,t)){splashS(o.position);scene.remove(o);debris.splice(i,1)}}}
 function clearMsl(){msl.forEach(m=>scene.remove(m.g));msl.length=0;debris.forEach(d=>scene.remove(d.o));debris.length=0;FM=null}
-// ---- 오버레이: 레터박스 · 비네트 · 필름 그레인 · 페이드 ----
 const stage=document.getElementById('stage'),fadeEl=document.getElementById('fade'),grainEl=document.getElementById('grain');stage.appendChild(R.domElement);
 {const c=document.createElement('canvas');c.width=c.height=160;const x=c.getContext('2d'),im=x.createImageData(160,160);for(let i=0;i<im.data.length;i+=4){const v=Math.random()*255;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}x.putImageData(im,0,0);grainEl.style.backgroundImage=`url(${c.toDataURL()})`}
 window.__zr=()=>restart();function restart(){clearMsl();seq=null;kimOK=false;heroOK=false;mOK=false;shotI=-1;
  lids.forEach((l,i)=>{l.t=l.tg=0;l.w=i*.004;l.pg.quaternion.identity();l.cm.visible=false});ft=0;t=2.5;phi=phid=0;BW=null;chH=PSI0;shake=0;
  foam.clear();drops.clear();smoke.clear();fires.forEach(f=>{f.on=false;f.sp.visible=false});dots.forEach(d=>d.sp.forEach(u=>scene.remove(u.q)));dots.length=0;skyU.uClr.value=0}
-// ---- 메인 업데이트 ----
 const clk=new THREE.Clock();let SEEK=+(new URLSearchParams(location.search).get('t')||0);const PAUSE=new URLSearchParams(location.search).has('p');
 function update(dt){ft+=dt;t=2.5+ft;if(shipAnim)shipAnim(dt);
  const S=PW(ft);pos.x=S[0];pos.z=S[1];psi=S[2];hd=S[3];r=S[4];spd=S[5];
- phid+=(3.2*(-.85*r*(spd/22)-phi)-1.3*phid)*dt;phi+=phid*dt;   // 원심력 → 횡경사(감쇠진동)
+ phid+=(3.2*(-.85*r*(spd/22)-phi)-1.3*phid)*dt;phi+=phid*dt;
  const a=Math.min(Math.abs(r)/RM,1),bowX=pos.x-Math.cos(psi)*L/2;
- // 부력: 선수·선미·좌현·우현 4점 파고 → 상하·종·횡동요 (1차 지연으로 둔중하게)
  const wc=Math.cos(psi),ws=Math.sin(psi),wH=waveY(pos.x-wc*L*.45,pos.z+ws*L*.45,t),wS=waveY(pos.x+wc*L*.45,pos.z-ws*L*.45,t),wP=waveY(pos.x-ws*HB,pos.z-wc*HB,t),wQ=waveY(pos.x+ws*HB,pos.z+wc*HB,t);
  const BUOY=.55,tg0=[BUOY*(wH+wS+wP+wQ)/4,BUOY*Math.atan2(wS-wH,L*.9),BUOY*Math.atan2(wP-wQ,2*HB)];if(!BW)BW=tg0.slice();const bk=1-Math.exp(-dt/.9);for(let i=0;i<3;i++)BW[i]+=(tg0[i]-BW[i])*bk;
  outer.position.set(pos.x,BW[0],pos.z);outer.rotation.set(phi+BW[2],psi,-.02-.012*a+BW[1]);outer.updateMatrixWorld();
  HF.cy=Math.cos(psi);HF.sy=Math.sin(psi);HF.oy=outer.position.y;HF.ux=-spd*Math.cos(hd);HF.uz=spd*Math.sin(hd);
  stepSeq(dt,bowX,ft>=SEQ_T);if(seq&&!kimOK)setupKim();stepMsl(dt);
- // 항적
  const cy=Math.cos(psi),sy=Math.sin(psi),sX=cy,sZ=-sy,lX=sy,lZ=cy;
  const sf=Math.min(1,spd/VMAX),fg=sm(spd/(.55*VMAX)),nf=Math.floor((380+520*a)*(spd/22)**1.5*fg*dt+rnd()),nh=Math.floor(260*sf**1.5*fg*dt+rnd()),nb=Math.floor(140*sf**1.5*fg*dt+rnd()),ns=Math.floor(45*sf**1.5*fg*dt+rnd()),nd=Math.floor((30+240*a)*(spd/22)*fg*dt+rnd());
  for(let k=0;k<nf;k++){const u=L*(.47+rnd()*.03),lo=wl(u,-1),lz=lo+rnd()*(wl(u,1)-lo),b=1+rnd()*2.5;
@@ -601,9 +555,9 @@ function update(dt){ft+=dt;t=2.5+ft;if(shipAnim)shipAnim(dt);
  key.position.set(pos.x-60,90,pos.z+100);key.target.position.copy(pos);rim.position.set(pos.x+80,40,pos.z-90);rim.target.position.copy(pos);
  seaU.uT.value=t;seaU.uCam.value.copy(cam.position);skyDome.position.copy(cam.position);
  if(kimOK){_a.subVectors(KC,cam.position);const dd=_a.length();_a.multiplyScalar(1/dd);skyU.uK.value.set(_a.x,_a.y,_a.z,dd);skyU.uKR.value.copy(KR).addScaledVector(_a,-KR.dot(_a)).normalize();skyU.uKU.value.crossVectors(skyU.uKR.value,_a).normalize();skyU.uKS.value.copy(KS)}
- skyU.uClr.value=kimOK?sm((ft-45)/8):0;   // 글자가 찍히면서 주변 구름이 서서히 걷힘
- fadeEl.style.opacity=(1-sm(ft/2.2)).toFixed(3);   // 도입 페이드인만 유지 — 끝에서 검게 꺼지지 않음
- /* 엔딩 후 재시작하지 않음: 마지막 히어로 샷에서 함선이 파도에 떠 있는 상태로 무기한 유지 */}
+ skyU.uClr.value=kimOK?sm((ft-45)/8):0;
+ fadeEl.style.opacity=(1-sm(ft/2.2)).toFixed(3);
+ }
 R.setAnimationLoop(()=>{
  if(!ready)return;if(!heroOK){setupHero();if(SEEK){while(ft<SEEK)update(1/30);SEEK=-1}clk.getDelta()}
  const dt=PAUSE?0:Math.min(clk.getDelta(),.05);update(dt);
