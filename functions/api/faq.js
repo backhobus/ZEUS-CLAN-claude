@@ -27,8 +27,7 @@ const STATUS = {
   not_found: 404,
   comment_not_found: 404,
   wrong_login: 400,
-  wrong_current: 400,
-  locked_member: 429,
+  ip_locked: 429,
   comment_too_fast: 429,
   wrong_code: 400,
   code_expired: 410,
@@ -141,6 +140,9 @@ export async function onRequestPost({ request, env }) {
   FIELDS.forEach(key => {
     if (payload[key] !== undefined) forward[key] = payload[key];
   });
+  if (payload.action === 'login') {
+    forward.clientIp = String(request.headers.get('CF-Connecting-IP') || '').trim().toLowerCase();
+  }
 
   try {
     let result;

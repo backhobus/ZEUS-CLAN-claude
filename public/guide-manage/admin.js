@@ -7,9 +7,7 @@ var $=function(id){return document.getElementById(id);};
 var MSG={
   wrong_login:'UID나 비밀번호가 맞지 않거나, 가입 중인 클랜원이 아니에요.',
   already_pinned:'이미 고정된 글이에요.',
-  locked_member:'비밀번호를 여러 번 틀렸어요. 15분 뒤에 다시 시도해 주세요.',
-  change_expired:'시간이 지났어요. 처음부터 다시 로그인해 주세요.',
-  wrong_current:'지금 비밀번호가 맞지 않아요.',
+  ip_locked:'비밀번호가 일치하지 않습니다. 나중에 다시 시도해주세요.',
   pw_format:'비밀번호는 숫자 4자리로 정해 주세요.',
   pw_mismatch:'새 비밀번호와 확인이 서로 달라요.',
   pw_same:'지금 비밀번호나 0000과 다른 번호로 정해 주세요.',
@@ -88,6 +86,25 @@ var PW_RE=/^\d{4}$/;
 limitInput($('email'),16,uidClean);
 ['pw','code','code2'].forEach(function(id){limitInput($(id),4,digits);});
 limitInput($('mailCode'),6,digits);
+var LOGIN_LOCK='zeusLoginLock',loginLockTimer=0;
+function loginLockUntil(){
+  var t=0;try{t=Number(localStorage.getItem(LOGIN_LOCK))||0;}catch(e){t=0;}
+  return t>Date.now()?t:0;
+}
+function applyLoginLock(){
+  var t=loginLockUntil(),btn=$('emailBtn'),err=$('loginErr');
+  clearTimeout(loginLockTimer);
+  btn.disabled=!!t;btn.textContent='로그인';
+  if(t){
+    err.textContent=errText('ip_locked');
+    loginLockTimer=setTimeout(applyLoginLock,Math.min(t-Date.now()+500,2000000000));
+  }else if(err.textContent===errText('ip_locked'))err.textContent='';
+}
+function setLoginLock(until){
+  var t=Number(until)>Date.now()?Number(until):Date.now()+24*60*60*1000;
+  try{localStorage.setItem(LOGIN_LOCK,String(t));}catch(e){}
+  applyLoginLock();
+}
 function showLogin(errMsg,keepEditor){
   closeDlg();
   if(keepEditor){
@@ -103,6 +120,7 @@ function showLogin(errMsg,keepEditor){
   $('emailForm').classList.remove('hidden');$('codeForm').classList.add('hidden');$('mailForm').classList.add('hidden');
   $('pw').value='';$('code').value='';$('code2').value='';$('mailCode').value='';
   $('loginErr').textContent=errMsg||'';
+  applyLoginLock();
   setTimeout(function(){($('email').value?$('pw'):$('email')).focus();},30);
 }
 function expired(){
@@ -136,12 +154,14 @@ function loggedIn(j){
 $('emailForm').addEventListener('submit',function(e){
   e.preventDefault();
   var uid=$('email').value.trim().toUpperCase(),pw=$('pw').value;
+  if(loginLockUntil()){applyLoginLock();return;}
   if(!uid){$('loginErr').textContent='게임 UID를 입력해 주세요.';$('email').focus();return;}
   if(!uidOk(uid)){$('loginErr').textContent='게임 UID를 다시 확인해주세요.';$('email').focus();return;}
   if(!PW_RE.test(pw)){$('loginErr').textContent='비밀번호 숫자 4자리를 입력해 주세요.';$('pw').focus();return;}
   $('loginErr').textContent='';$('emailBtn').disabled=true;$('emailBtn').textContent='확인 중…';
   call('login',{uid:uid,password:pw}).then(function(j){
     $('emailBtn').disabled=false;$('emailBtn').textContent='로그인';
+    if(!j.ok&&j.error==='ip_locked'){$('pw').value='';setLoginLock(j.until);return;}
     if(!j.ok){$('loginErr').textContent=errText(j.error);$('pw').value='';$('pw').focus();return;}
     if(j.mustChange){
       pendingChange=j.changeToken;
@@ -163,7 +183,7 @@ $('codeForm').addEventListener('submit',function(e){
   call('firstPassword',{changeToken:pendingChange,newPassword:a,confirm:b}).then(function(j){
     $('codeBtn').disabled=false;
     if(!j.ok){
-      if(j.error==='change_expired'){showLogin(errText(j.error),relogin);return;}
+      if(j.error==='change_expired'){showLogin('',relogin);return;}
       $('loginErr').textContent=errText(j.error);return;
     }
     pendingChange='';
@@ -187,7 +207,7 @@ $('mailForm').addEventListener('submit',function(e){
   call('code',{codeToken:pendingCode,code:code}).then(function(j){
     $('mailBtn').disabled=false;
     if(!j.ok){
-      if(j.error==='change_expired'){showLogin(errText(j.error),relogin);return;}
+      if(j.error==='change_expired'){showLogin('',relogin);return;}
       $('loginErr').textContent=errText(j.error);$('mailCode').value='';$('mailCode').focus();return;
     }
     pendingCode='';
@@ -199,7 +219,7 @@ $('mailResend').addEventListener('click',function(){
   call('resend',{codeToken:pendingCode}).then(function(j){
     $('mailResend').disabled=false;
     if(!j.ok){
-      if(j.error==='change_expired'){showLogin(errText(j.error),relogin);return;}
+      if(j.error==='change_expired'){showLogin('',relogin);return;}
       $('loginErr').textContent=errText(j.error);return;
     }
     $('loginErr').textContent='';$('mailCode').value='';$('mailCode').focus();
@@ -1904,7 +1924,7 @@ $('save').addEventListener('click',async function(){
 function openPwDialog(){
   var d=dlgReset();
   dlgHead('비밀번호 변경');
-  d.appendChild(el('p','note','지금 비밀번호와 새 비밀번호를 입력해 주세요. 새 비밀번호는 숫자 4자리예요.'));
+  d.appendChild(el('p','note','새 비밀번호를 입력해 주세요.'));
   var f=document.createElement('form');f.className='pwf';f.noValidate=true;
   function field(id,label,ac){
     var l=el('label','lb',label);l.htmlFor=id;
@@ -1912,7 +1932,7 @@ function openPwDialog(){
     limitInput(i,4,digits);
     f.appendChild(l);f.appendChild(i);return i;
   }
-  var cur=field('pwCur','지금 비밀번호','current-password'),nw=field('pwNew','새 비밀번호','new-password'),cf=field('pwNew2','새 비밀번호 확인','new-password');
+  var nw=field('pwNew','새 비밀번호','new-password'),cf=field('pwNew2','새 비밀번호 확인','new-password');
   var err=el('p','err');err.setAttribute('role','alert');f.appendChild(err);
   var box=el('div','dact');
   box.appendChild(dlgButton('취소','',closeDlg));
@@ -1920,19 +1940,18 @@ function openPwDialog(){
   f.appendChild(box);
   f.addEventListener('submit',function(e){
     e.preventDefault();
-    if(!cur.value){err.textContent='지금 비밀번호를 입력해 주세요.';cur.focus();return;}
     if(!PW_RE.test(nw.value)){err.textContent=errText('pw_format');nw.focus();return;}
     if(nw.value!==cf.value){err.textContent=errText('pw_mismatch');cf.focus();return;}
     err.textContent='';ok.disabled=true;ok.textContent='변경 중…';
-    call('changePassword',{password:cur.value,newPassword:nw.value,confirm:cf.value}).then(function(j){
+    call('changePassword',{newPassword:nw.value,confirm:cf.value}).then(function(j){
       ok.disabled=false;ok.textContent='변경하기';
       if(!j.ok){if(j.error!=='unauthorized')err.textContent=errText(j.error);return;}
-      closeDlg();toast('비밀번호를 바꿨어요. 다음 로그인부터 새 비밀번호를 써 주세요.',4500);
+      closeDlg();toast('비밀번호를 바꿨어요.');
     });
   });
   d.appendChild(f);
   dlgShow();
-  setTimeout(function(){cur.focus();},30);
+  setTimeout(function(){nw.focus();},30);
 }
 
 var PEEK_SIZE={1:'.75em',2:'.875em',4:'1.25em',5:'1.55em',6:'1.9em'},PEEK_COLOR={};

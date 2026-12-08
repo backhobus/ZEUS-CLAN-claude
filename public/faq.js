@@ -20,9 +20,7 @@
   var ID_RE=/^[a-zA-Z0-9_-]{6,200}$/,PARAM='guide',OLD_PARAM='faq';
   var MSG={
     wrong_login:'UID나 비밀번호가 맞지 않거나, 가입 중인 클랜원이 아니에요.',
-    locked_member:'비밀번호를 여러 번 틀렸어요. 15분 뒤에 다시 시도해 주세요.',
-    change_expired:'시간이 지났어요. 처음부터 다시 로그인해 주세요.',
-    wrong_current:'지금 비밀번호가 맞지 않아요.',
+    ip_locked:'비밀번호가 일치하지 않습니다. 나중에 다시 시도해주세요.',
     pw_format:'비밀번호는 숫자 4자리로 정해 주세요.',
     pw_mismatch:'새 비밀번호와 확인이 서로 달라요.',
     pw_same:'지금 비밀번호나 0000과 다른 번호로 정해 주세요.',
@@ -112,9 +110,7 @@
     '<div class="fq-modal" id="fqModal" hidden>'+
       '<form class="fq-mcard" id="fqPwForm" novalidate role="dialog" aria-modal="true" aria-labelledby="fqPwTitle">'+
         '<h3 id="fqPwTitle">비밀번호 변경</h3>'+
-        '<p class="fq-note">지금 비밀번호와 새 비밀번호를 입력해 주세요. 새 비밀번호는 숫자 4자리예요.</p>'+
-        '<label class="fq-lb" for="fqCur">지금 비밀번호</label>'+
-        '<input class="fq-field" id="fqCur" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="current-password" maxlength="4">'+
+        '<p class="fq-note">새 비밀번호를 입력해 주세요.</p>'+
         '<label class="fq-lb" for="fqPw1">새 비밀번호</label>'+
         '<input class="fq-field" id="fqPw1" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="new-password" maxlength="4">'+
         '<label class="fq-lb" for="fqPw2">새 비밀번호 확인</label>'+
@@ -144,7 +140,7 @@
   function uidOk(v){return /^[0-9A-Z]{7,16}$/.test(v)&&v.indexOf('O')===-1&&/[A-Z]/.test(v);}
   function digits(v){return v.replace(/\D/g,'');}
   limitInput($('fqUid'),16,uidClean);
-  ['fqPass','fqNew1','fqNew2','fqCur','fqPw1','fqPw2'].forEach(function(id){limitInput($(id),4,digits);});
+  ['fqPass','fqNew1','fqNew2','fqPw1','fqPw2'].forEach(function(id){limitInput($(id),4,digits);});
   limitInput($('fqCode'),6,digits);
   var PW_RE=/^\d{4}$/;
 
@@ -783,6 +779,25 @@
     if(pn.contains(e.target)||$('fqBell').contains(e.target))return;
     closeNoti();
   });
+  var LOGIN_LOCK='zeusLoginLock',loginLockTimer=0;
+  function loginLockUntil(){
+    var t=0;try{t=Number(localStorage.getItem(LOGIN_LOCK))||0;}catch(e){t=0;}
+    return t>Date.now()?t:0;
+  }
+  function applyLoginLock(){
+    var t=loginLockUntil(),btn=$('fqLoginBtn'),err=$('fqLoginErr');
+    clearTimeout(loginLockTimer);
+    btn.disabled=!!t;btn.textContent='로그인';
+    if(t){
+      err.textContent=errText('ip_locked');
+      loginLockTimer=setTimeout(applyLoginLock,Math.min(t-Date.now()+500,2000000000));
+    }else if(err.textContent===errText('ip_locked'))err.textContent='';
+  }
+  function setLoginLock(until){
+    var t=Number(until)>Date.now()?Number(until):Date.now()+24*60*60*1000;
+    try{localStorage.setItem(LOGIN_LOCK,String(t));}catch(e){}
+    applyLoginLock();
+  }
   function showLogin(errMsg){
     closeModal();closeNoti();$('fqBell').hidden=true;notis=[];setBadge(0);
     if(!detail.hidden)closeDetailNow();
@@ -793,6 +808,7 @@
     $('fqPass').value='';$('fqNew1').value='';$('fqNew2').value='';$('fqCode').value='';
     $('fqLoginErr').textContent=errMsg||'';
     changeToken='';codeToken='';
+    applyLoginLock();
     if(isOpen)setTimeout(function(){try{($('fqUid').value?$('fqPass'):$('fqUid')).focus({preventScroll:true});}catch(e){}},60);
   }
   function showApp(){
@@ -816,12 +832,14 @@
   $('fqLoginForm').addEventListener('submit',function(e){
     e.preventDefault();
     var uid=$('fqUid').value.trim().toUpperCase(),pw=$('fqPass').value,err=$('fqLoginErr'),btn=$('fqLoginBtn');
+    if(loginLockUntil()){applyLoginLock();return;}
     if(!uid){err.textContent='게임 UID를 입력해 주세요.';$('fqUid').focus();return;}
     if(!uidOk(uid)){err.textContent='게임 UID를 다시 확인해주세요.';$('fqUid').focus();return;}
     if(!PW_RE.test(pw)){err.textContent='비밀번호 숫자 4자리를 입력해 주세요.';$('fqPass').focus();return;}
     err.textContent='';btn.disabled=true;btn.textContent='확인 중…';
     call('login',{uid:uid,password:pw}).then(function(j){
       btn.disabled=false;btn.textContent='로그인';
+      if(!j.ok&&j.error==='ip_locked'){$('fqPass').value='';setLoginLock(j.until);return;}
       if(!j.ok){err.textContent=errText(j.error);$('fqPass').value='';$('fqPass').focus();return;}
       if(j.mustChange){
         changeToken=j.changeToken;
@@ -842,7 +860,7 @@
     call('firstPassword',{changeToken:changeToken,newPassword:a,confirm:b}).then(function(j){
       btn.disabled=false;btn.textContent='비밀번호 저장하고 시작하기';
       if(!j.ok){
-        if(j.error==='change_expired'){showLogin(errText(j.error));return;}
+        if(j.error==='change_expired'){showLogin('');return;}
         err.textContent=errText(j.error);return;
       }
       changeToken='';
@@ -867,7 +885,7 @@
     call('code',{codeToken:codeToken,code:code}).then(function(j){
       btn.disabled=false;btn.textContent='확인';
       if(!j.ok){
-        if(j.error==='change_expired'){showLogin(errText(j.error));return;}
+        if(j.error==='change_expired'){showLogin('');return;}
         err.textContent=errText(j.error);$('fqCode').value='';$('fqCode').focus();return;
       }
       codeToken='';
@@ -880,7 +898,7 @@
     call('resend',{codeToken:codeToken}).then(function(j){
       btn.disabled=false;
       if(!j.ok){
-        if(j.error==='change_expired'){showLogin(errText(j.error));return;}
+        if(j.error==='change_expired'){showLogin('');return;}
         err.textContent=errText(j.error);return;
       }
       err.textContent='';$('fqCode').value='';$('fqCode').focus();
@@ -898,13 +916,13 @@
   var modalLast=null;
   function openModal(){
     var m=$('fqModal');modalLast=document.activeElement;
-    ['fqCur','fqPw1','fqPw2'].forEach(function(id){$(id).value='';});
+    ['fqPw1','fqPw2'].forEach(function(id){$(id).value='';});
     $('fqPwErr').textContent='';m.hidden=false;
-    setTimeout(function(){$('fqCur').focus();},30);
+    setTimeout(function(){$('fqPw1').focus();},30);
   }
   function closeModal(){
     var m=$('fqModal');if(m.hidden)return;
-    m.hidden=true;['fqCur','fqPw1','fqPw2'].forEach(function(id){$(id).value='';});
+    m.hidden=true;['fqPw1','fqPw2'].forEach(function(id){$(id).value='';});
     if(modalLast&&modalLast.focus){try{modalLast.focus({preventScroll:true});}catch(e){}}
   }
   $('fqPw').addEventListener('click',openModal);
@@ -912,15 +930,14 @@
   $('fqModal').addEventListener('click',function(e){if(e.target===$('fqModal'))closeModal();});
   $('fqPwForm').addEventListener('submit',function(e){
     e.preventDefault();
-    var cur=$('fqCur').value,a=$('fqPw1').value,b=$('fqPw2').value,err=$('fqPwErr'),btn=$('fqPwSave');
-    if(!cur){err.textContent='지금 비밀번호를 입력해 주세요.';$('fqCur').focus();return;}
+    var a=$('fqPw1').value,b=$('fqPw2').value,err=$('fqPwErr'),btn=$('fqPwSave');
     if(!PW_RE.test(a)){err.textContent=errText('pw_format');$('fqPw1').focus();return;}
     if(a!==b){err.textContent=errText('pw_mismatch');$('fqPw2').focus();return;}
     err.textContent='';btn.disabled=true;btn.textContent='변경 중…';
-    call('changePassword',{password:cur,newPassword:a,confirm:b}).then(function(j){
+    call('changePassword',{newPassword:a,confirm:b}).then(function(j){
       btn.disabled=false;btn.textContent='변경하기';
       if(!j.ok){if(j.error!=='unauthorized')err.textContent=errText(j.error);return;}
-      closeModal();toastMain('비밀번호를 바꿨어요. 다음 로그인부터 새 비밀번호를 써 주세요.');
+      closeModal();toastMain('비밀번호를 바꿨어요.');
     });
   });
   var mainToast=el('div','fq-toast');mainToast.setAttribute('role','status');mainToast.setAttribute('aria-live','polite');mainToast.hidden=true;
