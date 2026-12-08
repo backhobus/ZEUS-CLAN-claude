@@ -5,6 +5,7 @@ body{min-height:100vh;min-height:100dvh}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .hidden{display:none!important}
+html.fq-auth #loginView{display:none}
 .btn{height:44px;padding:0 18px;border-radius:12px;border:1.5px solid var(--line);background:#141821;color:var(--gold2);font-weight:700;font-size:14.5px;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:border-color .2s,background .2s,opacity .2s}
 .btn:hover{border-color:#fff3c4}
 .btn:disabled{opacity:.5;cursor:default}

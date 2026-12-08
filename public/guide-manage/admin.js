@@ -2065,6 +2065,7 @@ function openAdminLog(){
 }
 $('adminLog').addEventListener('click',openAdminLog);
 
+document.documentElement.classList.remove('fq-auth');
 if(session&&session.token){
   $('loginView').classList.add('hidden');
   call('me').then(function(j){
