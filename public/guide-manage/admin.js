@@ -231,9 +231,9 @@ var posts=[];
 function roleOf(s){return s.isSuper?['전체 관리자','super']:s.isAdmin?['관리자','admin']:s.title==='전설'?['전설','legend']:s.title==='영웅'?['영웅','hero']:null;}
 function fitWho(){
   var w=$('who'),n=w.querySelector('.who-nick'),r=w.querySelector('.who-role');
-  if(!n||!r)return;
-  r.hidden=false;
-  if(n.scrollWidth>n.clientWidth+1)r.hidden=true;
+  if(!n)return;
+  if(r){r.hidden=false;if(n.scrollWidth>n.clientWidth+1)r.hidden=true;}
+  w.classList.toggle('solo',!r||r.hidden);
 }
 function fitBar(){
   var b=$('mbar2');if(!b||!b.offsetParent)return;

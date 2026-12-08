@@ -32,6 +32,8 @@ label.lb{display:block;font-size:13.5px;font-weight:700;color:var(--mut);margin:
 #appView .top h1{flex:none;white-space:nowrap}
 #appView .top{position:static}
 #appView .who{margin-left:auto}
+.who.solo{padding:5px 14px}
+.who .who-nick,.who .who-role{font-weight:700}
 #appView .top .btn{flex:none;white-space:nowrap}
 .bar .note{min-width:0}
 #newPost{flex:none;white-space:nowrap}
