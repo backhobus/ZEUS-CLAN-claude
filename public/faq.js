@@ -270,10 +270,14 @@
   }
   function skeleton(n){
     grid.textContent='';
+    var bar=function(p,w){var l=el('span','fq-sk-line');l.style.width=w+'%';p.appendChild(l);return p;};
     for(var i=0;i<n;i++){
       var c=el('div','fq-card sk');c.appendChild(el('div','fq-thumb'));
       var b=el('div','fq-cbody');
-      [80,95,60].forEach(function(w){var l=el('div','fq-sk-line');l.style.width=w+'%';b.appendChild(l);});
+      b.appendChild(bar(el('div','fq-ct'),80));
+      b.appendChild(bar(bar(el('div','fq-ex'),95),60));
+      b.appendChild(bar(el('div','fq-stats'),40));
+      b.appendChild(bar(bar(el('div','fq-meta'),30),25));
       c.appendChild(b);grid.appendChild(c);
     }
   }

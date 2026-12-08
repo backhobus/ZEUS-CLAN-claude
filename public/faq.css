@@ -41,6 +41,13 @@ body.faq-open{overflow:hidden}
 .fq-card.sk{pointer-events:none}
 .fq-card.sk .fq-thumb,.fq-sk-line{background:linear-gradient(100deg,#141925 30%,#1c2230 50%,#141925 70%);background-size:300% 100%;animation:fqsk 1.4s ease-in-out infinite}
 .fq-sk-line{height:14px;border-radius:7px;margin-top:10px}
+.fq-card.sk .fq-ct,.fq-card.sk .fq-ex{display:flex;flex-direction:column}
+.fq-card.sk .fq-sk-line{display:block;flex:none;height:12px;border-radius:6px;margin:0}
+.fq-card.sk .fq-ct .fq-sk-line{height:16px;border-radius:8px;margin:calc(.7em - 8px) 0}
+.fq-card.sk .fq-ex .fq-sk-line{margin:calc(.825em - 6px) 0}
+.fq-card.sk .fq-meta{gap:0}
+.fq-card.sk .fq-meta::before{content:'\200b'}
+.fq-card.sk .fq-meta .fq-sk-line:last-child{margin-left:auto}
 @keyframes fqsk{from{background-position:100% 0}to{background-position:0 0}}
 
 .fq-msg{text-align:center;color:var(--mut,#9aa3b5);font-size:15px;margin:40px 16px}
