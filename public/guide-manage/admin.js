@@ -253,7 +253,8 @@ function enterApp(){
   loadList(true);
 }
 function applyUser(){
-  var w=$('who');w.textContent='';w.appendChild(el('b','who-nick',session.nick));var r=roleOf(session);if(r)w.appendChild(el('span','who-role '+r[1],r[0]));
+  var w=$('who');w.textContent='';w.classList.toggle('hidden',!session.nick);
+  if(session.nick){w.appendChild(el('b','who-nick',session.nick));var r=roleOf(session);if(r)w.appendChild(el('span','who-role '+r[1],r[0]));}
   fitWho();
   $('permNote').textContent=session.isSuper?'내 글은 수정·삭제, 다른 사람의 글은 삭제할 수 있어요.':session.isAdmin?'글을 수정·삭제할 수 있어요.':'내가 쓴 글만 수정·삭제할 수 있어요.';
   $('allDrafts').classList.toggle('hidden',!session.isSuper);
@@ -2081,16 +2082,12 @@ $('adminLog').addEventListener('click',openAdminLog);
 
 document.documentElement.classList.remove('fq-auth');
 if(session&&session.token){
-  $('loginView').classList.add('hidden');
-  var known=!!session.nick;
-  if(known)enterApp();
+  enterApp();
   call('me').then(function(j){
-    if(j.ok){
-      var changed=session.nick!==j.nick||!!session.isSuper!==!!j.isSuper||!!session.isAdmin!==isAdminRes(j)||(session.title||'')!==(j.title||'');
-      session.nick=j.nick;session.uid=j.uid;session.isSuper=!!j.isSuper;session.isAdmin=isAdminRes(j);session.title=j.title||'';saveSession(session);
-      if(!known)enterApp();else if(changed&&!$('appView').classList.contains('hidden'))applyUser();
-    }
-    else if(j.error!=='unauthorized'&&!known)showLogin('서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.');
+    if(!j.ok||!session)return;
+    var changed=session.nick!==j.nick||!!session.isSuper!==!!j.isSuper||!!session.isAdmin!==isAdminRes(j)||(session.title||'')!==(j.title||'');
+    session.nick=j.nick;session.uid=j.uid;session.isSuper=!!j.isSuper;session.isAdmin=isAdminRes(j);session.title=j.title||'';saveSession(session);
+    if(changed&&!$('appView').classList.contains('hidden'))applyUser();
   });
 }else{
   showLogin('');
