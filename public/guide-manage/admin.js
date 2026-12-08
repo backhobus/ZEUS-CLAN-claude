@@ -296,7 +296,8 @@ function renderList(){
   posts.forEach(function(p){
     var it=el('div','item'+(p.own?' own':''));
     var th=el('div','ith'),src=coverSrc(p.cover);
-    if(src){var im=document.createElement('img');im.src=src;im.alt='';im.loading='lazy';im.onerror=function(){im.remove();th.prepend('클랜 가이드');};th.appendChild(im);}else th.textContent='클랜 가이드';
+    var ph=function(){var o=document.createElement('img');o.src='/ZEUSog.png';o.alt='';o.loading='lazy';o.onerror=function(){o.remove();th.prepend('클랜 가이드');};th.prepend(o);};
+    if(src){var im=document.createElement('img');im.src=src;im.alt='';im.loading='lazy';im.onerror=function(){im.remove();ph();};th.appendChild(im);}else ph();
     if(p.pinned){var pn=el('span','pinb');pn.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 9V4h1c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1h1v5c0 1.66-1.34 3-3 3v2h5.97v7l1 1 1-1v-7H19v-2c-1.66 0-3-1.34-3-3z"/></svg>';pn.setAttribute('aria-label','고정된 글');th.appendChild(pn);}
     var info=el('div','iinfo');
     info.appendChild(el('p','ititle',p.title));
