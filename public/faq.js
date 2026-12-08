@@ -173,10 +173,16 @@
   }
 
   var posts=null,loading=null,loadedAt=0,postCache={};
+  var LIST_CACHE='zeusFaqList';
+  function writeListCache(){
+    try{if(session&&session.token&&posts&&loadedAt)sessionStorage.setItem(LIST_CACHE,JSON.stringify({t:session.token,at:loadedAt,posts:posts}));}catch(e){}
+  }
+  try{var lc=JSON.parse(sessionStorage.getItem(LIST_CACHE)||'null');if(lc&&session&&session.token&&lc.t===session.token&&Array.isArray(lc.posts)){posts=lc.posts;loadedAt=lc.at;}}catch(e){}
+  window.addEventListener('pagehide',writeListCache);
   function load(){
     if(loading)return loading;
     loading=req('list')
-      .then(function(j){if(!Array.isArray(j.posts))throw new Error('load');posts=j.posts;loadedAt=Date.now();postCache={};return posts;})
+      .then(function(j){if(!Array.isArray(j.posts))throw new Error('load');posts=j.posts;loadedAt=Date.now();postCache={};writeListCache();return posts;})
       .finally(function(){loading=null;});
     return loading;
   }

@@ -249,13 +249,16 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitTop);
 function isAdminRes(j){return !!(j&&j.email&&String(j.email).indexOf('uid:')!==0);}
 function enterApp(){
   $('loginView').classList.add('hidden');$('appView').classList.remove('hidden');
+  applyUser();
+  loadList(true);
+}
+function applyUser(){
   var w=$('who');w.textContent='';w.appendChild(el('b','who-nick',session.nick));var r=roleOf(session);if(r)w.appendChild(el('span','who-role '+r[1],r[0]));
   fitWho();
   $('permNote').textContent=session.isSuper?'내 글은 수정·삭제, 다른 사람의 글은 삭제할 수 있어요.':session.isAdmin?'글을 수정·삭제할 수 있어요.':'내가 쓴 글만 수정·삭제할 수 있어요.';
   $('allDrafts').classList.toggle('hidden',!session.isSuper);
   $('adminLog').classList.toggle('hidden',!session.isSuper);
   fitBar();
-  loadList();
 }
 function fmtDate(ms){
   try{return new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(Number(ms)));}
@@ -268,14 +271,25 @@ function coverSrc(c){
   if(c.indexOf('img:')===0)return imgUrl(c.slice(4));
   return '';
 }
-function loadList(){
-  $('list').innerHTML='<div class="empty">불러오는 중…</div>';
+var LIST_CACHE='zeusFaqList',LIST_FRESH=60000,listAt=0;
+function readListCache(){
+  try{var c=JSON.parse(sessionStorage.getItem(LIST_CACHE)||'null');if(c&&session&&session.token&&c.t===session.token&&Array.isArray(c.posts))return c;}catch(e){}
+  return null;
+}
+function writeListCache(){
+  try{if(session&&session.token&&listAt)sessionStorage.setItem(LIST_CACHE,JSON.stringify({t:session.token,at:listAt,posts:posts}));}catch(e){}
+}
+function loadList(useCache){
+  var c=useCache?readListCache():null;
+  if(c){posts=c.posts;listAt=c.at;renderList();if(Date.now()-c.at<LIST_FRESH)return Promise.resolve();}
+  else $('list').innerHTML='<div class="empty">불러오는 중…</div>';
   return call('list').then(function(j){
-    if(!j.ok){if(j.error!=='unauthorized')$('list').innerHTML='<div class="empty">목록을 불러오지 못했어요.</div>';return;}
-    posts=j.posts||[];renderList();
+    if(!j.ok){if(j.error!=='unauthorized'&&!c)$('list').innerHTML='<div class="empty">목록을 불러오지 못했어요.</div>';return;}
+    posts=j.posts||[];listAt=Date.now();renderList();
   });
 }
 function renderList(){
+  writeListCache();
   var list=$('list');list.textContent='';
   if(!posts.length){list.innerHTML='<div class="empty">아직 등록된 글이 없어요. 첫 글을 써 보세요.</div>';return;}
   posts.forEach(function(p){
@@ -2068,9 +2082,15 @@ $('adminLog').addEventListener('click',openAdminLog);
 document.documentElement.classList.remove('fq-auth');
 if(session&&session.token){
   $('loginView').classList.add('hidden');
+  var known=!!session.nick;
+  if(known)enterApp();
   call('me').then(function(j){
-    if(j.ok){session.nick=j.nick;session.uid=j.uid;session.isSuper=!!j.isSuper;session.isAdmin=isAdminRes(j);session.title=j.title||'';saveSession(session);enterApp();}
-    else if(j.error!=='unauthorized')showLogin('서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.');
+    if(j.ok){
+      var changed=session.nick!==j.nick||!!session.isSuper!==!!j.isSuper||!!session.isAdmin!==isAdminRes(j)||(session.title||'')!==(j.title||'');
+      session.nick=j.nick;session.uid=j.uid;session.isSuper=!!j.isSuper;session.isAdmin=isAdminRes(j);session.title=j.title||'';saveSession(session);
+      if(!known)enterApp();else if(changed&&!$('appView').classList.contains('hidden'))applyUser();
+    }
+    else if(j.error!=='unauthorized'&&!known)showLogin('서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.');
   });
 }else{
   showLogin('');
