@@ -142,7 +142,7 @@ const capTx=(()=>{const c=document.createElement('canvas');c.width=256;c.height=
  const cap=(px,py,w,h,col,bl)=>{x.save();x.shadowColor=col;x.shadowBlur=bl;x.fillStyle=col;const r=h/2;x.beginPath();x.moveTo(px+r,py);x.lineTo(px+w-r,py);x.arc(px+w-r,py+r,r,-Math.PI/2,Math.PI/2);x.lineTo(px+r,py+h);x.arc(px+r,py+r,r,Math.PI/2,Math.PI*1.5);x.closePath();x.fill();x.restore()};
  cap(3,3,250,26,'#ff1f58',4);cap(7,7,242,18,'#ff94ae',0);cap(11,11,234,10,'#ffffff',0);return new THREE.CanvasTexture(c)})();
 const BN=1000,bars=[],tH=Math.tan(FOV*D2R/2),_p1=new THREE.Vector3(),_p2=new THREE.Vector3(),_v3=new THREE.Vector3();let bi=0;
-for(let i=0;i<BN;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:capTx,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,depthTest:false,fog:false,toneMapped:false,opacity:0}));sp.visible=false;sp.renderOrder=6;scene.add(sp);bars.push({sp,on:0,age:0,life:.2,lf:.07,v:new THREE.Vector3(),d:new THREE.Vector3(),c:null,sp0:450})}
+for(let i=0;i<BN;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:capTx,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,depthTest:true,fog:false,toneMapped:false,opacity:0}));sp.visible=false;sp.renderOrder=6;scene.add(sp);bars.push({sp,on:0,age:0,life:.2,lf:.07,v:new THREE.Vector3(),d:new THREE.Vector3(),c:null,sp0:450})}
 function shoot(x,y,z,dx,dy,dz,lf,g){const b=bars[bi++%BN];b.on=1;b.age=0;b.life=lf||.5;b.lf=.009+rnd()*.006;b.d.set(dx,dy,dz);b.v.set(dx,dy,dz).multiplyScalar(BV*(.995+.01*rnd()));b.c=g;b.bn=0;b.sp0=b.v.length();b.sp.position.set(x,y,z);b.sp.visible=true}
 function stepBars(dt){
  for(const b of bars){if(!b.on)continue;b.age+=dt;const l=b.age/b.life;
@@ -309,7 +309,7 @@ const _mv=new THREE.Vector3(),_mn=new THREE.Vector3();
 function stepChaseFx(dt){const e=chaseE;if(shotIdx!==3||!e||!e.mis||e.done){misL.intensity=0;return}
  const m=e.mis;_mn.copy(m.position).addScaledVector(e.dir,-1.7);misL.position.copy(_mn).addScaledVector(e.dir,-.6);misL.intensity=10*(.8+.4*rnd());
  if(dt<=0)return;_mv.copy(e.P).sub(e.S).divideScalar(TF);const n=2+Math.round(dt*240);
- for(let i=0;i<n;i++){const k=.82+.14*rnd(),j=_mn.clone().addScaledVector(e.dir,-rnd()*1.2);
+ for(let i=0;i<n;i++){const k=.82+.14*rnd(),j=_mn.clone().addScaledVector(e.dir,-rnd()*1.2).addScaledVector(_mv,-k*dt);
   fx(j.x,j.y,j.z,_mv.x*k+(rnd()-.5)*4,_mv.y*k+(rnd()-.5)*4,_mv.z*k+(rnd()-.5)*4,.22+rnd()*.2,.7+rnd()*.6,.07+rnd()*.07,1,0)}}
 
 const misMat=new THREE.MeshStandardMaterial({color:0x8d939a,metalness:.55,roughness:.42}),misDark=new THREE.MeshStandardMaterial({color:0x2a2e33,metalness:.3,roughness:.6});
