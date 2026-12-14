@@ -282,7 +282,7 @@ vec3 BRDF_BlinnPhong( const in vec3 lightDir, const in vec3 viewDir, const in ve
 	float G = G_BlinnPhong_Implicit( );
 	float D = D_BlinnPhong( shininess, dotNH );
 	return F * ( G * D );
-} // validated`,am=`#ifdef USE_IRIDESCENCE
+}`,am=`#ifdef USE_IRIDESCENCE
 	const mat3 XYZ_TO_REC709 = mat3(
 		 3.2404542, -0.9692660,  0.0556434,
 		-1.5371385,  1.8760108, -0.2040259,
@@ -3991,7 +3991,7 @@ const float WX[${r}]=float[${r}](${t(e=>e.dx)});
 const float WZ[${r}]=float[${r}](${t(e=>e.dz)});
 const float WW[${r}]=float[${r}](${t(e=>e.w)});
 const float WP[${r}]=float[${r}](${t(e=>e.phase)});
-vec3 waveHG(vec2 p,float t){ // returns (height, d\u03B7/dx, d\u03B7/dz)
+vec3 waveHG(vec2 p,float t){
   float h=0.,gx=0.,gz=0.;
   for(int i=0;i<NW;i++){float a=WK[i]*(WX[i]*p.x+WZ[i]*p.y)-WW[i]*t+WP[i];
     h+=WA[i]*cos(a);float s=-WA[i]*WK[i]*sin(a);gx+=s*WX[i];gz+=s*WZ[i];}

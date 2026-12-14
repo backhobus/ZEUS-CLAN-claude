@@ -261,7 +261,8 @@ const adjFov=f=>FA>=2.39?f:Math.min(100,2*Math.atan(Math.tan(f*D2R/2)*Math.pow(2
 function fit(){const w=innerWidth,h=innerHeight,a=w/h;FA=a>=1?2.39:a;let cw_,ch_;if(a>FA){ch_=h;cw_=Math.round(h*FA)}else{cw_=w;ch_=Math.round(w/FA)}
  Object.assign(FILM.style,{width:cw_+'px',height:ch_+'px',left:((w-cw_)/2)+'px',top:((h-ch_)/2)+'px'});R.setSize(cw_,ch_);cam.aspect=FA;FOV=adjFov(38);cam.updateProjectionMatrix();
  GRAIN.width=Math.max(160,cw_>>2);GRAIN.height=Math.max(90,ch_>>2)}
-fit();addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,250));
+let fitRaf=0;const fitSoon=()=>{if(!fitRaf)fitRaf=requestAnimationFrame(()=>{fitRaf=0;fit();});};
+fit();addEventListener('resize',fitSoon);addEventListener('orientationchange',()=>setTimeout(fit,250));
 
 const mkCv=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t_=new THREE.CanvasTexture(c);t_.colorSpace=THREE.SRGBColorSpace;return t_};
 const petalTx=mkCv(256,64,(x,w,h)=>{const img=x.createImageData(w,h),d=img.data;

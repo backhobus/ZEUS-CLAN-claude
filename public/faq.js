@@ -153,10 +153,10 @@
   function setUrl(url){try{history.replaceState(history.state,'',url);}catch(e){}}
   var homeTitle=document.title;
 
-  function call(action,data){
+  function call(action,data,opt){
     var body=Object.assign({action:action},data||{});
     if(session&&session.token&&!body.token)body.token=session.token;
-    return fetch(API,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},cache:'no-store',body:JSON.stringify(body)})
+    return fetch(API,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},cache:'no-store',keepalive:!!(opt&&opt.keepalive),body:JSON.stringify(body)})
       .then(function(r){return r.json().catch(function(){return {ok:false,error:'upstream_error'};});})
       .catch(function(){return {ok:false,error:'network'};})
       .then(function(j){
@@ -182,7 +182,7 @@
   function load(){
     if(loading)return loading;
     loading=req('list')
-      .then(function(j){if(!Array.isArray(j.posts))throw new Error('load');posts=j.posts;loadedAt=Date.now();postCache={};writeListCache();return posts;})
+      .then(function(j){if(!Array.isArray(j.posts))throw new Error('load');posts=j.posts;posts.forEach(applyLike);loadedAt=Date.now();postCache={};writeListCache();return posts;})
       .finally(function(){loading=null;});
     return loading;
   }
@@ -191,6 +191,7 @@
     if(hit&&Date.now()-hit.at<60000)return Promise.resolve(hit.post);
     return req('get',{id:id,view:1}).then(function(j){
       if(!j.post||!Array.isArray(j.post.blocks))throw new Error('load');
+      applyLike(j.post);
       postCache[id]={post:j.post,at:Date.now()};syncPost(j.post);return j.post;
     });
   }
@@ -204,6 +205,84 @@
     var hit=postCache[p.id];if(hit&&hit.post!==p){hit.post.views=p.views;hit.post.likes=p.likes;hit.post.liked=p.liked;}
     paintCard(p.id);
   }
+  var LIKE_WAIT=5000,LIKE_STORE='zeusFaqLikeQ',LIKE_TTL=86400000,LIKE_ORPHAN=60000;
+  var likeQ={},likeFly={},likeTimer=0,likeView=null,likeOwn={},likeRestoreTimer=0;
+  function likeRead(){
+    try{var s=JSON.parse(localStorage.getItem(LIKE_STORE)||'null');if(s&&s.items&&session&&s.uid===session.uid)return s.items;}catch(e){}
+    return {};
+  }
+  function likeSave(){
+    try{
+      if(!session||!session.uid){localStorage.removeItem(LIKE_STORE);likeOwn={};return;}
+      var items=likeRead(),now=Date.now(),k,it;
+      for(k in likeOwn)delete items[k];
+      likeOwn={};
+      for(k in items){it=items[k];if(!it||!(now-it.at<(it.sent?LIKE_ORPHAN:LIKE_TTL)))delete items[k];}
+      for(k in likeFly){items[k]={on:likeFly[k].on,srv:likeFly[k].srv,sent:1,at:likeFly[k].at||now};likeOwn[k]=1;}
+      for(k in likeQ){items[k]={on:likeQ[k].on,srv:likeQ[k].srv,sent:0,at:likeQ[k].at||now};likeOwn[k]=1;}
+      if(Object.keys(items).length)localStorage.setItem(LIKE_STORE,JSON.stringify({uid:session.uid,items:items}));
+      else localStorage.removeItem(LIKE_STORE);
+    }catch(e){}
+  }
+  function likeWant(id){return likeQ[id]?likeQ[id].on:likeFly[id]?likeFly[id].on:null;}
+  function applyLike(p){
+    var on=p?likeWant(p.id):null;
+    if(on===null||!!p.liked===on)return p;
+    p.likes=Math.max(0,(Number(p.likes)||0)+(on?1:-1));p.liked=on;
+    return p;
+  }
+  function likeCopy(id){return (likeView&&likeView.id===id&&likeView.post)||listItem(id)||(postCache[id]&&postCache[id].post)||null;}
+  function likeShow(id,liked,likes){
+    var hit=postCache[id];
+    [listItem(id),hit&&hit.post,likeView&&likeView.id===id&&likeView.post].forEach(function(o){if(o){o.liked=liked;o.likes=likes;}});
+    paintCard(id);
+    if(likeView&&likeView.id===id)likeView.paint();
+  }
+  function likeLater(ms){clearTimeout(likeTimer);likeTimer=setTimeout(function(){likeTimer=0;flushLikes();},ms);}
+  function flushLikes(force){
+    clearTimeout(likeTimer);likeTimer=0;
+    if(!session){likeQ={};likeSave();return Promise.resolve();}
+    var jobs=[];
+    Object.keys(likeQ).forEach(function(id){
+      if(likeFly[id]&&!force)return;
+      var e=likeQ[id];delete likeQ[id];likeFly[id]=e;
+      jobs.push(call('like',{id:id,on:e.on},{keepalive:true}).then(function(j){
+        if(likeFly[id]===e)delete likeFly[id];
+        var w=likeQ[id]||likeFly[id]||null;
+        if(j.ok){
+          var liked=!!j.liked,likes=Number(j.likes)||0;
+          if(w&&w.on!==liked){likes=Math.max(0,likes+(w.on?1:-1));liked=w.on;}
+          else if(w&&w===likeQ[id])delete likeQ[id];
+          likeShow(id,liked,likes);
+        }else if(j.error!=='unauthorized'){
+          var cur=likeCopy(id);
+          if(!w&&cur&&!!cur.liked!==e.srv)likeShow(id,e.srv,Math.max(0,(Number(cur.likes)||0)+(e.srv?1:-1)));
+          if(!e.bg)toastMain(errText(j.error));
+        }
+        likeSave();
+        if(likeQ[id]&&!likeFly[id]&&!likeTimer)flushLikes();
+      }));
+    });
+    likeSave();
+    return Promise.all(jobs);
+  }
+  function restoreLikes(){
+    clearTimeout(likeRestoreTimer);likeRestoreTimer=0;
+    if(!session)return;
+    var items=likeRead(),now=Date.now(),wait=0,n=0;
+    Object.keys(items).forEach(function(id){
+      var e=items[id],age=e?now-e.at:Infinity;
+      if(!e||e.sent||!ID_RE.test(id)||likeQ[id]||likeFly[id]||likeOwn[id]||!(age<LIKE_TTL))return;
+      if(age<LIKE_ORPHAN){wait=Math.max(wait,LIKE_ORPHAN-age+500);return;}
+      likeQ[id]={on:!!e.on,srv:!!e.srv,at:e.at,bg:1};n++;
+    });
+    if(n){likeSave();likeLater(3000);}
+    if(wait)likeRestoreTimer=setTimeout(restoreLikes,wait);
+  }
+  restoreLikes();
+  window.addEventListener('pagehide',function(){flushLikes(true);});
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')flushLikes(true);});
+
   function syncComments(id,n){
     var x=listItem(id);if(!x||x.comments===n)return;
     x.comments=n;paintCard(id);
@@ -426,15 +505,14 @@
       like.appendChild(document.createTextNode('공감 '));like.appendChild(el('b',null,String(Number(post.likes)||0)));
     }
     like.addEventListener('click',function(){
-      if(like.disabled)return;
-      var on=!post.liked;like.disabled=true;
-      post.liked=on;post.likes=Math.max(0,(Number(post.likes)||0)+(on?1:-1));paint();
-      call('like',{id:post.id,on:on}).then(function(j){
-        like.disabled=false;
-        if(!j.ok){post.liked=!on;post.likes=Math.max(0,(Number(post.likes)||0)+(on?-1:1));paint();if(j.error!=='unauthorized')toast(errText(j.error));return;}
-        post.liked=!!j.liked;post.likes=Number(j.likes)||0;post.views=post.views||0;paint();syncPost(post);
-      });
+      var id=post.id,on=!post.liked,e=likeQ[id];
+      var srv=e?e.srv:!on;
+      if(on===srv)delete likeQ[id];else likeQ[id]={on:on,srv:srv,at:Date.now()};
+      likeShow(id,on,Math.max(0,(Number(post.likes)||0)+(on?1:-1)));
+      likeSave();
+      likeLater(LIKE_WAIT);
     });
+    likeView={id:post.id,post:post,paint:paint};
     paint();
     bar.appendChild(like);
     var w=el('div','fq-react-wrap');w.appendChild(bar);
@@ -693,6 +771,7 @@
   }
   function closeDetailNow(){
     var was=!detail.hidden;
+    likeView=null;flushLikes();
     detailSeq++;detailId='';detail.hidden=true;root.classList.remove('fq-dopen');art.textContent='';cmBox=null;cmPost='';cmSeq++;cmFocus='';document.title=homeTitle;
     if(was&&session&&isOpen)loadNotis();
   }
@@ -827,12 +906,14 @@
   function expired(){
     var had=!!session;
     saveSession(null);posts=null;postCache={};checked=false;
+    clearTimeout(likeTimer);likeTimer=0;likeQ={};likeSave();
     if(had)showLogin('로그인이 만료됐어요. 다시 로그인해 주세요.');
   }
   function loggedIn(j){
     saveSession({token:j.token,nick:j.nick,uid:j.uid,isSuper:!!j.isSuper,isAdmin:!!(j.email&&String(j.email).indexOf('uid:')!==0),title:j.title||''});
     checked=true;posts=null;postCache={};
     $('fqPass').value='';
+    restoreLikes();
     showApp();
   }
   $('fqLoginForm').addEventListener('submit',function(e){
@@ -914,7 +995,7 @@
   $('fqCodeBack').addEventListener('click',function(){showLogin('');});
   $('fqLogout').addEventListener('click',function(){
     if(!confirm('로그아웃할까요?'))return;
-    if(session)call('logout');
+    if(session){var tk=session.token;flushLikes(true).then(function(){call('logout',{token:tk});});}
     saveSession(null);posts=null;postCache={};checked=false;
     showLogin('');
   });

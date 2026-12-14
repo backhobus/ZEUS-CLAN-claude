@@ -9,7 +9,7 @@
   canvas{display:block}
   #bars i{position:fixed;left:0;right:0;height:max(0px, calc((100vh - 100vw / 2.39) / 2));background:#000;z-index:5;pointer-events:none}
   #bars .top{top:0} #bars .bot{bottom:0}
-  @media (max-aspect-ratio:1/1){#bars{display:none}}            /* 세로 화면: 레터박스 없이 꽉 채운다 */
+  @media (max-aspect-ratio:1/1){#bars{display:none}}
   #fade{position:fixed;inset:0;background:#000;z-index:6;pointer-events:none}
 </style>
 </head>
@@ -75597,14 +75597,14 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 
 const BLANK = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=';
 const Z = new THREE.Vector3(0, 0, 1), UP = new THREE.Vector3(0, 1, 0), AX = new THREE.Vector3(1, 0, 0), AZ = new THREE.Vector3(0, 0, 1);
-const LAUNCH_DIR = new THREE.Vector3(0, 1, 1).normalize();   // MissileBattery: -45° pitch → 함수(+Z) 방향 45° 상향
-const MIS_HALF = 0.44;                                         // YJ-17 반길이(FBX 단위)
+const LAUNCH_DIR = new THREE.Vector3(0, 1, 1).normalize();
+const MIS_HALF = 0.44;
 const clamp01 = v => Math.min(1, Math.max(0, v));
 const easeInOut = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
 const rand = (a, b) => a + Math.random() * (b - a);
 const deg = THREE.MathUtils.degToRad;
 const qAxis = (axis, d) => new THREE.Quaternion().setFromAxisAngle(axis, deg(d));
-function sampleKeys(keys, t){                                  // 구간별 smoothstep 보간
+function sampleKeys(keys, t){
   if (t <= keys[0][0]) return keys[0][1];
   for (let i = 1; i < keys.length; i++){
     if (t <= keys[i][0]){ const [t0, v0] = keys[i-1], [t1, v1] = keys[i]; const k = (t - t0) / (t1 - t0); return v0 + (v1 - v0) * k * k * (3 - 2*k); }
@@ -75612,10 +75612,7 @@ function sampleKeys(keys, t){                                  // 구간별 smoo
   return keys[keys.length - 1][1];
 }
 
-/* ---------- 로딩: 모델·텍스처는 모두 이 파일의 #pack 안에 들어 있다 ----------
-   #pack = 자산을 이어 붙인 바이트를 7비트씩 한 글자로 적은 것 (base64보다 15% 작다). 글자로 쓸 수 없는 NUL·CR·'<' 는
-   다음 7비트와 묶어 2바이트 글자 0x80 + 종류×128 + 다음값 으로 적었다. FBX·마크는 gzip, 불투명 텍스처 3장은 무손실 WebP. */
-const PACK_LEN = 8882106, PACK_INDEX = {"Zeus_LOD0.fbx":[0,1217662,"gz"],"Zeus_A.png":[1217662,782646],"Zeus_N.png":[2000308,1200624],"YJ17.fbx":[3200932,38056,"gz"],"YJ17_A.png":[3238988,114906],"YJ17_N.png":[3353894,15405],"Zeus_MGC.png":[3369299,614364],"YJ17_WPN_MGC.png":[3983663,31050],"camo/Camo_HolyGrail_A.png":[4014713,484429],"camo/Camo_HolyGrail_MGC.png":[4499142,97798],"camo/Camo_HolyGrail_N.png":[4596940,118290],"camo/Camo_HolyGrail_Sticker_A.png":[4715230,280709],"camo/Camo_HolyGrail_Sticker_MGC.png":[4995939,73241],"camo/Camo_HolyGrail_Sticker_N.png":[5069180,43087],"camo/Camo_HolyGrail_Sticker_Front_A.png":[5112267,292881],"camo/Camo_HolyGrail_Sticker_Front_MGC.png":[5405148,143418],"mark.jpg":[5548566,63702,"gz"],"enemy/ent.fbx":[5612268,1553339,"gz"],"enemy/f47.fbx":[7165607,411866,"gz"],"enemy/ent_a.jpg":[7577473,589218],"enemy/ent_n.jpg":[8166691,194951],"enemy/entalpha_a.png":[8361642,26595],"enemy/f47_a.jpg":[8388237,340078],"enemy/f47_n.jpg":[8728315,153791]};   // 이름: [시작, 길이, 'gz' = gzip]
+const PACK_LEN = 8882106, PACK_INDEX = {"Zeus_LOD0.fbx":[0,1217662,"gz"],"Zeus_A.png":[1217662,782646],"Zeus_N.png":[2000308,1200624],"YJ17.fbx":[3200932,38056,"gz"],"YJ17_A.png":[3238988,114906],"YJ17_N.png":[3353894,15405],"Zeus_MGC.png":[3369299,614364],"YJ17_WPN_MGC.png":[3983663,31050],"camo/Camo_HolyGrail_A.png":[4014713,484429],"camo/Camo_HolyGrail_MGC.png":[4499142,97798],"camo/Camo_HolyGrail_N.png":[4596940,118290],"camo/Camo_HolyGrail_Sticker_A.png":[4715230,280709],"camo/Camo_HolyGrail_Sticker_MGC.png":[4995939,73241],"camo/Camo_HolyGrail_Sticker_N.png":[5069180,43087],"camo/Camo_HolyGrail_Sticker_Front_A.png":[5112267,292881],"camo/Camo_HolyGrail_Sticker_Front_MGC.png":[5405148,143418],"mark.jpg":[5548566,63702,"gz"],"enemy/ent.fbx":[5612268,1553339,"gz"],"enemy/f47.fbx":[7165607,411866,"gz"],"enemy/ent_a.jpg":[7577473,589218],"enemy/ent_n.jpg":[8166691,194951],"enemy/entalpha_a.png":[8361642,26595],"enemy/f47_a.jpg":[8388237,340078],"enemy/f47_n.jpg":[8728315,153791]};
 const PACK = (() => {
   const s = document.getElementById('pack').textContent, out = new Uint8Array(PACK_LEN), ILL = [0, 13, 60]; let a = 0, b = 0, o = 0;
   const put = v => { a = (a << 7) | v; b += 7; if (b >= 8){ b -= 8; if (o < PACK_LEN) out[o++] = a >> b; a &= (1 << b) - 1; } };
@@ -75632,14 +75629,13 @@ const texLoader = new THREE.TextureLoader();
 async function loadTex(name, srgb, fbxTiling = true){
   const url = await assetURL(name);
   return new Promise((res, rej) => texLoader.load(url, t => {
-    t.wrapS = t.wrapT = THREE.RepeatWrapping; if (fbxTiling) t.repeat.set(1, 2);   // FBX 재질의 타일링 (UV가 V 0~0.5만 사용)
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; if (fbxTiling) t.repeat.set(1, 2);
     t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 8; res(t);
   }, undefined, rej));
 }
-const fbxManager = new THREE.LoadingManager(); fbxManager.setURLModifier(() => BLANK);   // FBX 내부 텍스처 참조는 무시
+const fbxManager = new THREE.LoadingManager(); fbxManager.setURLModifier(() => BLANK);
 const fbxLoader = new FBXLoader(fbxManager);
 
-/* ---------- 모델·텍스처 (한 번만 불러와 다시보기 때도 그대로 쓴다) ---------- */
 const [shipBuf, misBuf, shipA, shipN, shipM, misA, misN, misM] = await Promise.all([
   getBuffer('Zeus_LOD0.fbx'), getBuffer('YJ17.fbx'),
   loadTex('Zeus_A.png', true), loadTex('Zeus_N.png', false), loadTex('Zeus_MGC.png', false),
@@ -75650,9 +75646,8 @@ const camoTex = await Promise.all([
   loadTex('camo/Camo_HolyGrail_Sticker_A.png', true, false), loadTex('camo/Camo_HolyGrail_Sticker_MGC.png', false, false), loadTex('camo/Camo_HolyGrail_Sticker_N.png', false, false),
   loadTex('camo/Camo_HolyGrail_Sticker_Front_A.png', true, false), loadTex('camo/Camo_HolyGrail_Sticker_Front_MGC.png', false, false),
 ]);
-camoTex.slice(3).forEach(t => { t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; });   // 스티커는 반복하지 않음
+camoTex.slice(3).forEach(t => { t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; });
 const [cA, cM, cN, cSA, cSM, cSN, cFA, cFM] = camoTex;
-// 적 함대: 바탕화면 'CVN-80 Enterprise와 F-47' 파일의 모델과 스킨
 const [entBuf, f47Buf, entA, entN, entAl, f47A, f47N] = await Promise.all([
   getBuffer('enemy/ent.fbx'), getBuffer('enemy/f47.fbx'),
   loadTex('enemy/ent_a.jpg', true, false), loadTex('enemy/ent_n.jpg', false, false), loadTex('enemy/entalpha_a.png', true, false),
@@ -75662,7 +75657,6 @@ const SHIP_FBX = fbxLoader.parse(shipBuf, ''), MIS_FBX = fbxLoader.parse(misBuf,
 const markURL = await assetURL('mark.jpg');
 const markImg = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = markURL; });
 
-/* ---------- 렌더러 / 씬 ---------- */
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
@@ -75673,12 +75667,10 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.body.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0xc39a82, 0.0011);   // 색은 카메라 방향에 따라 매 프레임 바뀐다 (해 쪽 = 주황, 반대쪽 = 푸른 보라)
+scene.fog = new THREE.FogExp2(0xc39a82, 0.0011);
 const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.05, 6000);
 
 
-/* ---------- 환경: 새벽 역광 (오마주 「탑건: 매버릭」 오프닝의 일출 실루엣) ----------
-   해는 수평선 위 3°, 서쪽(−Z) 방향. 하늘 = 대기 산란(Sky), 구름 = 고고도 fbm 층, 바다 = 평면 반사 + 물결 노멀(Water), 먼 섬 실루엣. */
 const sky = new Sky(); sky.scale.setScalar(4000);
 const su = sky.material.uniforms;
 su.turbidity.value = 6.5; su.rayleigh.value = 2.4; su.mieCoefficient.value = 0.0058; su.mieDirectionalG.value = 0.88;
@@ -75698,7 +75690,6 @@ Object.assign(sunLight.shadow.camera, { left: -16, right: 16, top: 16, bottom: -
 sunLight.shadow.bias = -0.0004; sunLight.shadow.normalBias = 0.03;
 scene.add(sunLight, sunLight.target);
 
-// 구름: 높은 고도의 얇은 층. 해 쪽은 금빛 가장자리, 반대쪽은 보랏빛 그늘
 const cloudMat = new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false,
   uniforms: { uSun: { value: sunDir }, uTime: { value: 0 } },
@@ -75724,7 +75715,6 @@ const cloudMat = new THREE.ShaderMaterial({
 const clouds = new THREE.Mesh(new THREE.PlaneGeometry(14000, 14000).rotateX(-Math.PI / 2), cloudMat);
 clouds.position.y = 520; clouds.frustumCulled = false; scene.add(clouds);
 
-// 바다: 물결 노멀 맵을 주기적인 사인파 합으로 직접 만든다 (이음매 없음)
 function makeWaterNormals(N = 512){
   const waves = [];
   for (let i = 0; i < 56; i++){
@@ -75752,9 +75742,8 @@ const ocean = new Water(new THREE.PlaneGeometry(12000, 12000), {
   sunDirection: sunDir.clone(), sunColor: 0xffc183, waterColor: 0x08202d, distortionScale: 2.6, fog: true, alpha: 1,
 });
 ocean.rotation.x = -Math.PI / 2; ocean.material.uniforms.size.value = 2.2; scene.add(ocean);
-const waveHeight = (x, z, t) => 0.07*Math.sin(x*0.33 + t*1.05) + 0.05*Math.sin(z*0.41 - t*1.3 + x*0.12);   // 깃털이 수면에 닿는 높이 판정용
+const waveHeight = (x, z, t) => 0.07*Math.sin(x*0.33 + t*1.05) + 0.05*Math.sin(z*0.41 - t*1.3 + x*0.12);
 
-// 먼 섬: 노이즈로 깎은 산줄기 지형 + 높이·경사에 따른 색 (모래 해안 → 숲 → 바위 → 밝은 봉우리), 안개에 묻힌다
 function vnoise(x, y, s){
   const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
   const h = (a, b) => { let n = Math.imul(a, 374761393) + Math.imul(b, 668265263) + Math.imul(s, 982451653); n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967295; };
@@ -75768,12 +75757,12 @@ function makeIsland(w, h, seed){
   const hs = new Float32Array(p.count); let mx = 0;
   for (let i = 0; i < p.count; i++){
     const x = p.getX(i), z = p.getZ(i);
-    const wx = x + 0.3 * (fbm(x * 1.6 + 5, z * 1.6, sd + 1, 3) - 0.5), wz = z + 0.3 * (fbm(x * 1.6, z * 1.6 + 9, sd + 2, 3) - 0.5);   // 해안선을 비튼다
+    const wx = x + 0.3 * (fbm(x * 1.6 + 5, z * 1.6, sd + 1, 3) - 0.5), wz = z + 0.3 * (fbm(x * 1.6, z * 1.6 + 9, sd + 2, 3) - 0.5);
     const r = Math.hypot(wx, wz), mk = clamp01((0.95 - r) / 0.75), m = mk * mk * (3 - 2 * mk);
     const v = m * (0.55 * ridged(wx * 2.2, wz * 2.2, sd + 3, 6) + 0.45 * fbm(wx * 1.3, wz * 1.3, sd + 4, 5)) * (0.6 + 0.4 * m);
     hs[i] = v; if (v > mx) mx = v;
   }
-  for (let i = 0; i < p.count; i++) p.setY(i, (hs[i] / mx) * h * 1.05 - h * 0.05);   // 가장자리는 수면 아래로
+  for (let i = 0; i < p.count; i++) p.setY(i, (hs[i] / mx) * h * 1.05 - h * 0.05);
   g.scale(w, 1, w * 0.55); g.computeVertexNormals();
   const nrm = g.attributes.normal, col = new Float32Array(p.count * 3), c = new THREE.Color(), tmp = new THREE.Color();
   const SAND = new THREE.Color(0x8c7f66), GRASS = new THREE.Color(0x2c3a24), GRASS2 = new THREE.Color(0x3d4a2c), ROCK = new THREE.Color(0x4d4a45), PEAK = new THREE.Color(0x77726a);
@@ -75795,46 +75784,31 @@ for (const [az, dist, w, h] of [[152, 1700, 260, 55], [213, 1800, 320, 70], [68,
   isl.position.set(Math.sin(a) * dist, 0, Math.cos(a) * dist); isl.rotation.y = a + Math.PI / 2; scene.add(isl);
 }
 const FOG_SUN = new THREE.Color(0xd99a66), FOG_AWAY = new THREE.Color(0x8e8fa6);
-/* ========== build(): 여기부터 장면 전체(함선·미사일·편대·항모·효과·연출 상태)를 만든다. 다시보기 때 버리고 새로 만든다 ========== */
 function build(startAt){
 
-/* ---------- 원본 텍스처 구성 ----------
-   _A: 색, _N: 노멀, _MGC: R = 금속도, G = 광택(Gloss)
-   모델 UV는 텍스처 아래쪽 절반(V 0~0.5)만 가리키고, FBX 재질에 세로 2배 타일링(repeat 1×2)이 들어 있다.
-   → 모든 맵에 같은 repeat을 적용해야 텍스처가 제 위치에 놓인다. */
 function fbxMaterial({ map, normalMap, mgc }){
   const mat = new THREE.MeshStandardMaterial({ map, normalMap, metalness: 1, roughness: 1 });
   const u = { mgcMap: { value: mgc } };
   mat.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, u);
     sh.fragmentShader = 'uniform sampler2D mgcMap;\n' + sh.fragmentShader
-      .replace('#include <map_fragment>', '#include <map_fragment>\n        vec4 mgc = texture2D(mgcMap, vMapUv);   // 색 맵과 같은 UV 변환(repeat 1×2) 사용')
+      .replace('#include <map_fragment>', '#include <map_fragment>\n        vec4 mgc = texture2D(mgcMap, vMapUv);')
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(1.0 - mgc.g * 0.62, 0.3, 1.0);')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = mgc.r * 0.85;');
   };
   return mat;
 }
-/* ---------- 위장 도색 (Camo_HolyGrail) ----------
-   게임 번들에서 추출한 실제 셰이더 Units/Camo/XProj_Sticker (GLES3) 를 그대로 옮긴 것.
-   Camo_HolyGrail.asset 이 이 셰이더에 넣는 값 + Zeus 전용 값(ShipSpecialEffectShaderProperties)을 사용한다.
-   · 좌표: 함선(유닛) 로컬 좌표 / _Length.  측면 uv = (10·z/L·Tile·Value, 8·(y−HeightYOffset)/L·Value), 전후면은 z 대신 x
-   · 위장이 칠해지는 면: dotMaskX = clamp((|n.x|^1.5 − 0.1)·16) → 측면만 (dotMaskZ 는 사실상 0)
-   · 높이 L/8 (_CamoColorOffset) 위는 회색 _CamoColor 도장(원래 패널 모서리는 남김), 그 아래는 위장 텍스처
-   · 상갑판/전후면 = _CamoColor, 최종 알베도 = mix(원래 텍스처, 위장, 선체 MGC.b)
-   · 발광 = 위장 MG.b(튜브) × 위장색 × _NewCamoEmissionColor × 맥동 max(sin(2t + z), 0.5255)
-   · 네온 = 흘수선(y 0~0.1)의 노란 발광선 _NeonColor
-   · 스티커: Front(선수의 금색 물결) / Base(중앙의 장식 문양, 위치 ID 0) */
 const CAMO = {
-  tile: 0.25, value: 1.75,                                   // _TileMultiplier, _ValueMultiplier
-  color: new THREE.Color().setRGB(0.3774, 0.3774, 0.3774, THREE.SRGBColorSpace),   // _CamoColor
-  colorOffset: 1.0, emisPower: 1.0,                          // _CamoColorOffset, _CamoEmissionPower
-  emis: new THREE.Vector4(3.9245, 3.0777, 2.277, 0.5255),    // _NewCamoEmissionColor (w = 맥동 최솟값)
-  heightYOffset: 0.2,                                        // Zeus 전용
-  dotX: new THREE.Vector4(1.5, 0.1, 0, 16),                  // Zeus 전용 dotMaskXSettings
-  dotZ: new THREE.Vector4(2, 2, 0, 4),                       // dotMaskZSettings
-  stBase: new THREE.Vector4(0, 0, 1, 0.75), stFront: new THREE.Vector4(2.2, 0, 1, 1),   // _stickerSettingsBase/Front
+  tile: 0.25, value: 1.75,
+  color: new THREE.Color().setRGB(0.3774, 0.3774, 0.3774, THREE.SRGBColorSpace),
+  colorOffset: 1.0, emisPower: 1.0,
+  emis: new THREE.Vector4(3.9245, 3.0777, 2.277, 0.5255),
+  heightYOffset: 0.2,
+  dotX: new THREE.Vector4(1.5, 0.1, 0, 16),
+  dotZ: new THREE.Vector4(2, 2, 0, 4),
+  stBase: new THREE.Vector4(0, 0, 1, 0.75), stFront: new THREE.Vector4(2.2, 0, 1, 1),
   stickerID: 0, stickerRot: 0, stickerMetal: 0, stickerGloss: 0,
-  neonWidth: 5, neonVis: 1, neonY: 0, neon: new THREE.Vector3(5.77, 4.97, 0.97),        // _NeonLineWidth, _NeonY, _NeonColor
+  neonWidth: 5, neonVis: 1, neonY: 0, neon: new THREE.Vector3(5.77, 4.97, 0.97),
 };
 function camoShipMaterial({ map, normalMap, mgc }, ct){
   const mat = new THREE.MeshStandardMaterial({ map, normalMap, metalness: 1, roughness: 1 });
@@ -75929,7 +75903,6 @@ function camoShipMaterial({ map, normalMap, mgc }, ct){
   };
   return mat;
 }
-/* ---------- 파티클 ---------- */
 function canvasTex(draw, size = 128){
   const c = document.createElement('canvas'); c.width = c.height = size; draw(c.getContext('2d'), size);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
@@ -75948,7 +75921,6 @@ const glowTex = canvasTex((g, s) => {
   gr.addColorStop(0.5, 'rgba(255,150,60,0.15)'); gr.addColorStop(1, 'rgba(255,100,20,0)');
   g.fillStyle = gr; g.fillRect(0, 0, s, s);
 });
-// 선체 상면 높이맵: 연기가 선체를 뚫고 지나가지 않도록 충돌 처리에 사용
 const HM = { res: 0.07, x0: -3.8, z0: -7.2, nx: 0, nz: 0, h: null };
 function buildHeightmap(root, rootGroup){
   HM.nx = Math.ceil(7.6 / HM.res); HM.nz = Math.ceil(14.4 / HM.res);
@@ -75957,7 +75929,7 @@ function buildHeightmap(root, rootGroup){
   const inv = rootGroup.matrixWorld.clone().invert(), m = new THREE.Matrix4();
   const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
   root.traverse(o => {
-    if (!o.isMesh || /Zeus127_(Turret|Gun)|ZeusMLRS/.test(o.name)) return;   // 선체 안에 격납된 무장은 제외
+    if (!o.isMesh || /Zeus127_(Turret|Gun)|ZeusMLRS/.test(o.name)) return;
     m.multiplyMatrices(inv, o.matrixWorld);
     const pos = o.geometry.attributes.position, idx = o.geometry.index;
     const n = idx ? idx.count : pos.count;
@@ -76042,10 +76014,9 @@ class Particles {
       this.pos[j] += this.vel[j]*dt; this.pos[j+1] += this.vel[j+1]*dt; this.pos[j+2] += this.vel[j+2]*dt;
       const e = 1 - Math.pow(1 - k, 2.2);
       this.size[i] = this.s0[i] + (this.s1[i] - this.s0[i]) * e;
-      // 선체 충돌: 갑판 아래로 들어간 연기는 갑판 위로 밀어 올리고 옆으로 퍼지게 한다
       const px = this.pos[j], py = this.pos[j+1], pz = this.pos[j+2];
       const lx = M[0]*px + M[4]*py + M[8]*pz + M[12], lz = M[2]*px + M[6]*py + M[10]*pz + M[14];
-      if (this.push && SHIP.speed > 2.5 && Math.abs(lx) < 6.5 && Math.abs(lz) < 10 && py < 10){   // 함선이 연막을 뚫고 지나가면 양옆으로 밀어낸다
+      if (this.push && SHIP.speed > 2.5 && Math.abs(lx) < 6.5 && Math.abs(lz) < 10 && py < 10){
         const s = Math.sign(lx || 1) * SHIP.speed * 1.4 * dt;
         this.vel[j] += M[0] * s; this.vel[j+2] += M[8] * s; this.vel[j+1] += Math.abs(s) * 0.3;
       }
@@ -76063,7 +76034,7 @@ class Particles {
     for (const n of ['position','aColor','aSize','aAlpha','aRot']) this.geo.attributes[n].needsUpdate = true;
   }
 }
-const smoke = new Particles(26000, smokeTex, false);   // 시네마틱: 비행운을 오래 남기므로 여유 있게
+const smoke = new Particles(26000, smokeTex, false);
 const fire = new Particles(1500, glowTex, true);
 const SMOKE_C = [0.82, 0.84, 0.86], STEAM_C = [0.95, 0.96, 0.97], FIRE_C = [1.0, 0.6, 0.22], HOT_C = [1.0, 0.85, 0.55];
 const setParticleScale = () => {
@@ -76072,8 +76043,6 @@ const setParticleScale = () => {
   for (const m of HOLY_POINT_MATS) m.uniforms.uScale.value = s;
 };
 
-/* ---------- 화염 (셰이더 플룸) ---------- */
-// 노즐 직후 살짝 부풀었다가 가늘어지는 회전체 프로파일
 function plumeGeometry(bulge){
   const pts = [];
   for (let i = 0; i <= 24; i++){
@@ -76081,7 +76050,7 @@ function plumeGeometry(bulge){
     const r = (1 + bulge * Math.sin(Math.min(1, t * 2.2) * Math.PI)) * Math.pow(1 - t, 0.75) + 0.0001;
     pts.push(new THREE.Vector2(r, t));
   }
-  const g = new THREE.LatheGeometry(pts, 28); g.rotateX(-Math.PI / 2);   // +Y → -Z (노즐 뒤쪽)
+  const g = new THREE.LatheGeometry(pts, 28); g.rotateX(-Math.PI / 2);
   return g;
 }
 const flameTime = { value: 0 };
@@ -76127,7 +76096,6 @@ function makeFlame(){
   g.add(outer, mid, core, glow); g.visible = false;
   return { group: g, core, mid, outer, glow };
 }
-// 노즐 반지름 r, 길이 L (미사일 로컬 단위)
 function shapeFlame(f, r, L, k){
   f.core.scale.set(r * 0.55, r * 0.55, L * 0.32 * k);
   f.mid.scale.set(r * 0.9, r * 0.9, L * 0.7 * k);
@@ -76137,65 +76105,57 @@ function shapeFlame(f, r, L, k){
 
 const lightPool = Array.from({ length: 4 }, () => { const l = new THREE.PointLight(0xffa048, 0, 12, 2); scene.add(l); return { light: l, busy: false }; });
 const takeLight = () => { const p = lightPool.find(p => !p.busy); if (p) p.busy = true; return p || null; };
-/* ---------- 모델 ---------- */
 const ship = SHIP_FBX.clone();
 const missileProto = MIS_FBX.clone();
 
 const shipMat = camoShipMaterial({ map: shipA, normalMap: shipN, mgc: shipM }, { A: cA, M: cM, N: cN, SA: cSA, SM: cSM, SN: cSN, FA: cFA, FM: cFM });
 ship.traverse(o => { if (o.isMesh){ o.material = shipMat; o.castShadow = o.receiveShadow = true; } });
-// 127mm 포탑·다연장(대잠) 로켓은 무광: 금속도를 낮추고 거칠게 해서 하늘·바다가 비치지 않게 한다
 const matteMat = camoShipMaterial({ map: shipA, normalMap: shipN, mgc: shipM }, { A: cA, M: cM, N: cN, SA: cSA, SM: cSM, SN: cSN, FA: cFA, FM: cFM });
-for (const k in matteMat.userData.u) matteMat.userData.u[k] = shipMat.userData.u[k];      // 위장 셰이더 값은 선체와 공유
+for (const k in matteMat.userData.u) matteMat.userData.u[k] = shipMat.userData.u[k];
 { const ob = matteMat.onBeforeCompile;
   matteMat.onBeforeCompile = sh => { ob(sh); sh.fragmentShader = sh.fragmentShader
     .replace('float roughnessFactor = cRough;', 'float roughnessFactor = max(cRough, 0.9);')
     .replace('float metalnessFactor = cMetal;', 'float metalnessFactor = cMetal * 0.1;'); };
   matteMat.customProgramCacheKey = () => 'zeus-matte'; matteMat.envMapIntensity = 0.3; }
-const weaponMat = fbxMaterial({ map: shipA, normalMap: shipN, mgc: shipM }); weaponMat.envMapIntensity = 0.3;   // 함포·대잠 로켓: 위장 스킨을 입히지 않는다
+const weaponMat = fbxMaterial({ map: shipA, normalMap: shipN, mgc: shipM }); weaponMat.envMapIntensity = 0.3;
 ship.traverse(o => { if (o.isMesh && /^(Zeus127_(Base|Turret|Gun)|ZeusMLRS_(Base|Gun))/.test(o.name)) o.material = weaponMat; });
 const misMat = fbxMaterial({ map: misA, normalMap: misN, mgc: misM });
 missileProto.traverse(o => { if (o.isMesh){ o.material = misMat; o.castShadow = true; } });
 
-/* ---------- 미사일 위치 마커: 사용자 아이콘(흰 도형)을 밝은 초록으로 칠한 표식 ----------
-   미사일 중심(동체를 관통하는 축의 한가운데)에 놓이고, 화면에서 늘 같은 크기로 보이며 다른 물체에 가리지 않는다.
-   부스터 분리 뒤에는 남은 동체의 중심으로 옮긴다. */
-function makeMarkTex(MARK_COLOR){                                  // 아이콘(흰 도형)을 한 가지 색으로 칠한 텍스처
+function makeMarkTex(MARK_COLOR){
   const w = markImg.naturalWidth, h = markImg.naturalHeight;
   const c0 = document.createElement('canvas'); c0.width = w; c0.height = h; const g0 = c0.getContext('2d'); g0.drawImage(markImg, 0, 0);
   const src = g0.getImageData(0, 0, w, h).data;
-  let x0 = w, y0 = h, x1 = 0, y1 = 0;                              // 흰 도형의 경계 상자로 잘라낸다
+  let x0 = w, y0 = h, x1 = 0, y1 = 0;
   for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2){ const i = (y * w + x) * 4;
     if (src[i] + src[i+1] + src[i+2] > 384){ if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
   const side = Math.max(x1 - x0, y1 - y0) * 1.06, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
   const S = 512, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d');
   g.drawImage(markImg, cx - side / 2, cy - side / 2, side, side, 0, 0, S, S);
   const im = g.getImageData(0, 0, S, S), d = im.data;
-  for (let i = 0; i < d.length; i += 4){                           // 밝기 → 불투명도, 색은 초록 하나
+  for (let i = 0; i < d.length; i += 4){
     const l = (d[i] + d[i+1] + d[i+2]) / 3, a = Math.min(1, Math.max(0, (l - 70) / 110));
     d[i] = MARK_COLOR[0]; d[i+1] = MARK_COLOR[1]; d[i+2] = MARK_COLOR[2]; d[i+3] = a * 255;
   }
   g.putImageData(im, 0, 0);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
-const markTex = makeMarkTex([57, 255, 20]);                       // 밝은 초록 #39FF14
+const markTex = makeMarkTex([57, 255, 20]);
 const markerMat = new THREE.SpriteMaterial({ map: markTex, depthTest: false, depthWrite: false, sizeAttenuation: false, transparent: true, toneMapped: false });
-const MARKER_WORLD = 1.3, MARKER_MIN = 0.007, MARKER_MAX = 0.035;   // 마커: 작게, 먼 것은 원근에 따라 더 작게 (화면 높이의 0.7%~3.5%)
-const MIS_CENTER_SEP = 0.105;                                      // 미사일 중심 z: 전체 0(−0.44~0.44) / 부스터 분리 후(−0.23~0.44)
+const MARKER_WORLD = 1.3, MARKER_MIN = 0.007, MARKER_MAX = 0.035;
+const MIS_CENTER_SEP = 0.105;
 shipRoot = new THREE.Group(); shipRoot.add(ship); scene.add(shipRoot);
 ship.position.y = -0.12;
 shipRoot.updateMatrixWorld(true);
 buildHeightmap(ship, shipRoot);
-{ // 셰이더의 _Length / _Height (유닛 좌표 기준 함선 크기)
+{
   const bb = new THREE.Box3().setFromObject(ship), sz = bb.getSize(new THREE.Vector3());
   shipMat.userData.u.uLen.value = sz.z; shipMat.userData.u.uHgt.value = sz.y;
 }
-/* ---------- 미사일 발사관 (해치 5쌍) ---------- */
-// 원본 MissileBatteryOn 애니메이션: Hatch_0N -60°(X), Hatch_0N_01 +110°(X)
 const missileQuat = new THREE.Quaternion().setFromUnitVectors(Z, LAUNCH_DIR);
 const cells = [];
 for (let i = 1; i <= 5; i++){
   const rear = ship.getObjectByName(`Hatch_0${i}`), front = ship.getObjectByName(`Hatch_0${i}_01`);
-  // 발사관 입구 = 앞·뒤 해치 힌지의 중점 (원본 MissileBattery 위치와 일치)
   const mouth = shipRoot.worldToLocal(rear.getWorldPosition(new THREE.Vector3()).add(front.getWorldPosition(new THREE.Vector3())).multiplyScalar(0.5));
   cells.push({
     idx: i - 1, rear, front, mouth,
@@ -76207,13 +76167,13 @@ for (let i = 1; i <= 5; i++){
 function makeMissile(cell){
   const m = missileProto.clone(true);
   m.position.copy(cell.mouth).addScaledVector(LAUNCH_DIR, -(MIS_HALF + 0.06)); m.quaternion.copy(missileQuat);
-  m.visible = false;                                   // 평소에는 함 내부에 격납 → 보이지 않음
+  m.visible = false;
   shipRoot.add(m);
   const flame = makeFlame(); flame.group.position.z = -MIS_HALF; m.add(flame.group);
-  const marker = new THREE.Sprite(markerMat); marker.renderOrder = 30; marker.visible = false; m.add(marker);   // 발사관 안에서는 숨김
+  const marker = new THREE.Sprite(markerMat); marker.renderOrder = 30; marker.visible = false; m.add(marker);
   cell.missile = m; cell.flame = flame; cell.marker = marker;
 }
-const CINE_CELLS = cells.slice(0, 4);                              // 미사일은 4발 (발사관 1~4번), 5번 발사관은 비워 둔다
+const CINE_CELLS = cells.slice(0, 4);
 CINE_CELLS.forEach(makeMissile);
 cells[4].phase = 'empty';
 
@@ -76223,17 +76183,16 @@ const tmpV = new THREE.Vector3(), tmpV2 = new THREE.Vector3();
 function launch(cell){ if (cell.phase === 'loaded'){ cell.phase = 'opening'; cell.target = 1; } }
 
 const mouthWorld = cell => shipRoot.localToWorld(cell.mouth.clone());
-const SK = 0.6;                                                  // 미사일 크기에 맞춘 연기·불꽃 배율
-const TRAIL_LIFE = 3.2, TRAIL_SIZE = 1.5;                       // 비행운을 길고 굵게
+const SK = 0.6;
+const TRAIL_LIFE = 3.2, TRAIL_SIZE = 1.5;
 
 function startFlight(cell){
   const m = cell.missile, sk = SK;
   m.visible = true;
-  scene.attach(m);                                    // 함선 흔들림과 분리, 월드 좌표로 비행
+  scene.attach(m);
   const dir = LAUNCH_DIR.clone().applyQuaternion(shipRoot.quaternion).normalize();
   cell.flight = { t: 0, dir, speed: 0, ignited: false, separated: false, vel0: SHIP.vel.clone(), light: null, trailAcc: 0, prevTail: null, tail: -MIS_HALF };
   cell.phase = 'flying';
-  // 핫 런치: 발사관 안에서 바로 점화 — 배기와 불꽃이 발사관 입구로 뿜어져 나온다
   const mw = mouthWorld(cell);
   for (let k = 0; k < 36; k++){ tmpV.set(rand(-0.8, 0.8), rand(0.6, 1.6), rand(-0.8, 0.8)).normalize().multiplyScalar(rand(1, 3.5)); smoke.spawn(mw, tmpV, rand(1.6, 2.8), 0.2 * sk, rand(0.9, 1.6) * sk, 0.6, SMOKE_C, 1.8, 0.3); }
   for (let k = 0; k < 24; k++){ tmpV.set(rand(-1, 1), rand(0.2, 1.4), rand(-1, 1)).multiplyScalar(rand(1, 3)); fire.spawn(mw, tmpV, rand(0.1, 0.25), 0.15 * sk, rand(0.4, 0.8) * sk, 0.9, k % 2 ? FIRE_C : HOT_C, 4, 0); }
@@ -76243,7 +76202,7 @@ function startFlight(cell){
 function ignite(cell){
   const f = cell.flight, m = cell.missile, sk = SK;
   f.ignited = true; f.speed = 2.5;
-  if (cell.marker) cell.marker.visible = true;                // 발사(점화) 직후부터 마커 표시
+  if (cell.marker) cell.marker.visible = true;
   cell.flame.group.visible = true;
   f.light = takeLight();
   const tail = m.localToWorld(tmpV2.set(0, 0, -MIS_HALF)).clone();
@@ -76252,7 +76211,6 @@ function ignite(cell){
     tmpV.set(rand(-1, 1), rand(-0.2, 1), rand(-1, 1)).normalize().multiplyScalar(rand(1, 4) * sk);
     fire.spawn(tail, tmpV, rand(0.12, 0.35), 0.2 * sk, rand(0.5, 1.0) * sk, 0.8, k % 3 ? FIRE_C : HOT_C, 4, 0);
   }
-  // 점화 연기: 배기 방향(아래·뒤)으로 뿜어져 갑판에 부딪혀 퍼진다
   for (let k = 0; k < 50; k++){
     tmpV.copy(f.dir).multiplyScalar(-rand(1.5, 4)).add(tmpV2.set(rand(-1, 1), rand(0, 0.6), rand(-1, 1)).multiplyScalar(rand(0.5, 2)));
     smoke.spawn(tail, tmpV, rand(2.2, 3.6), 0.2 * sk, rand(1.0, 1.8) * sk, 0.55, SMOKE_C, 1.6, 0.2);
@@ -76286,13 +76244,13 @@ function endFlight(cell){
   cell.phase = 'spent';
 }
 
-const MIS_W0 = 41.6, MIS_W1 = 62.1, MIS_WR = 0.04;                 // 이 구간 동안 미사일 시간은 아주 느리게 (화면 밖)
+const MIS_W0 = 41.6, MIS_W1 = 62.1, MIS_WR = 0.04;
 function updateFlight(cell, dt){
   if (cine.T > MIS_W0 && cine.T < MIS_W1) dt *= MIS_WR;
   const f = cell.flight, m = cell.missile, sk = SK;
   f.t += dt;
-  f.speed = Math.min(f.speed + (f.t < 0.5 ? 10 : f.t < 1.6 ? 34 : 40) * dt, 85);   // 발사관을 천천히 빠져나온 뒤 급가속
-  if (f.t > 0.55){                                     // 표적까지: 솟구쳤다가 순항, 마지막에 내리꽂힌다
+  f.speed = Math.min(f.speed + (f.t < 0.5 ? 10 : f.t < 1.6 ? 34 : 40) * dt, 85);
+  if (f.t > 0.55){
     const goal = tmpV.subVectors(cell.aim, m.position), dh = Math.hypot(goal.x, goal.z);
     goal.y += Math.min(46, dh * 0.12) * clamp01((dh - 30) / 80); goal.normalize();
     f.dir.lerp(goal, 1 - Math.exp(-dt * (dh < 150 ? 3.2 : 1.3))).normalize();
@@ -76301,7 +76259,6 @@ function updateFlight(cell, dt){
   if (m.position.distanceTo(cell.aim) < Math.max(2.5, f.speed * dt * 1.2) || (f.t > 3 && m.position.y < cell.aim.y)){ missileImpact(cell); return; }
   if (!f.separated && f.t > 1.7) separateBooster(cell);
 
-  // 연기 꼬리 (이동 거리에 비례해 균일 간격으로 생성)
   const tail = m.localToWorld(tmpV2.set(0, 0, f.tail - 0.1)).clone();
   const dist = f.prevTail.distanceTo(tail);
   const spacing = (0.05 + f.speed * 0.0045) * sk;
@@ -76316,25 +76273,24 @@ function updateFlight(cell, dt){
   }
   f.prevTail.copy(tail);
 
-  // 화염: 점화 직후 길게 뻗었다가 안정, 부스터 분리 후에는 작은 서스테이너 화염
   const flick = 0.9 + Math.random() * 0.2, grow = Math.min(1, f.t * 5);
   if (!f.separated) shapeFlame(cell.flame, 0.034, 0.95 * (f.t < 0.9 ? 1.25 : 1), flick * grow);
   else shapeFlame(cell.flame, 0.022, 0.45, flick);
   if (f.light){ f.light.light.position.copy(tail); f.light.light.intensity = (f.t < 1 ? 6 : 2.5) * flick; }
   m.quaternion.setFromUnitVectors(Z, f.dir);
-  if (f.t > 1.1) cell.target = 0;                      // 미사일이 빠져나가면 해치 닫기
+  if (f.t > 1.1) cell.target = 0;
   if (f.t > 40) endFlight(cell);
 }
 
 function updateCell(cell, dt){
-  const speed = cell.target > cell.open ? 1 / 1.6 : 1 / 1.1;      // 해치: 1.6초에 걸쳐 열리고 1.1초에 닫힌다
+  const speed = cell.target > cell.open ? 1 / 1.6 : 1 / 1.1;
   cell.open = cell.target > cell.open ? Math.min(cell.target, cell.open + speed * dt) : Math.max(cell.target, cell.open - speed * dt);
   const kr = easeInOut(clamp01(cell.open / 0.7)), kf = easeInOut(clamp01((cell.open - 0.3) / 0.7));
   cell.rear.quaternion.slerpQuaternions(cell.r0, cell.rOpen, kr);
   cell.front.quaternion.slerpQuaternions(cell.f0, cell.fOpen, kf);
   switch (cell.phase){
 
-    case 'opening': if (cell.open >= 1 && (cell.hold = (cell.hold || 0) + dt) >= 0.5){ cell.hold = 0; startFlight(cell); } break;   // 다 열린 뒤 잠깐 멈췄다가 점화
+    case 'opening': if (cell.open >= 1 && (cell.hold = (cell.hold || 0) + dt) >= 0.5){ cell.hold = 0; startFlight(cell); } break;
     case 'flying': updateFlight(cell, dt); break;
 
   }
@@ -76350,9 +76306,6 @@ function updateDebris(dt){
     if (d.t > 5 || d.obj.position.y < -1){ d.obj.removeFromParent(); debris.splice(i, 1); }
   }
 }
-/* ---------- 프로펠러 · 레이더 (상시 회전) ----------
-   Engine_B_*: 후방 추진 팬 12개, 원판이 XY 평면 → 로컬 Z축 회전
-   Engine_L/R_*: 측면 리프트 팬 4개, 원판이 XZ 평면 → 로컬 Y축 회전 */
 const AY = new THREE.Vector3(0, 1, 0);
 const spinners = [];
 ship.traverse(o => {
@@ -76362,7 +76315,7 @@ ship.traverse(o => {
   else if (/^Engine_[LR]_\d+$/.test(o.name)){ axis = AY; speed = 14; }
   else if (o.name === 'Radar_01'){ axis = AY; speed = 1.6; }
   if (!axis) return;
-  const dirSign = /_L_|_L$|Engine_L_/.test(o.name) ? 1 : -1;   // 좌우 반대 방향으로 회전
+  const dirSign = /_L_|_L$|Engine_L_/.test(o.name) ? 1 : -1;
   spinners.push({ o, axis, speed: speed * (o.name === 'Radar_01' ? 1 : dirSign), q0: o.quaternion.clone(), a: Math.random() * 6.283 });
 });
 const spinQ = new THREE.Quaternion();
@@ -76370,22 +76323,17 @@ function updateSpinners(dt){
   for (const s of spinners){ s.a += s.speed * dt; s.o.quaternion.copy(s.q0).multiply(spinQ.setFromAxisAngle(s.axis, s.a)); }
 }
 
-/* ---------- 127mm 포탑 (Zeus127) ----------
-   원본 클립: CannonOn(갑판 해치 슬라이드 0~0.83s) + Zeus127_Open(Lift -2.0 → 오버슈트 → -1.0, 포신 90° → 0°)
-   원본 오버슈트(+1.4)는 이 모델에서 포탑 바닥이 해치 위로 0.15가량 떠 보여서, 해치 아래에 머무는 +1.15로 제한 */
 const cannon = {
   state: 'stowed', t: 0,
   OPEN:  { dur: 2.62, hatch: [[0, 0], [0.83, 1]], lift: [[0, 0], [0.83, 0], [1.67, 1.15], [2.62, 1.0]], gun: [[0, 1], [1.67, 1], [2.62, 0]] },
   CLOSE: { dur: 2.38, hatch: [[0, 1], [2.0, 1], [2.38, 0]], lift: [[0, 1.0], [0.57, 1.15], [1.30, 0]], gun: [[0, 0], [0.57, 1]] },
   units: ['L', 'R', 'B'].map(sd => {
     const base = ship.getObjectByName('Zeus127_Base_' + sd), turret = ship.getObjectByName('Zeus127_Turret_' + sd), gun = ship.getObjectByName('Zeus127_Gun_' + sd);
-    const slide = { L: [0.158, -0.251], R: [0.164, -0.284], B: [0.127, -0.298] }[sd];   // 원본 CannonOn 해치 Z 이동량
+    const slide = { L: [0.158, -0.251], R: [0.164, -0.284], B: [0.127, -0.298] }[sd];
     const hatches = [1, 2].map((n, k) => { const h = ship.getObjectByName(`Zeus127_Hatch_${sd}_0${n}`); return { h, z0: h.position.z, dz: slide[k] }; });
     return { sd, base, turret, gun, hatches, y0: base.position.y, g0: gun.quaternion.clone(), gOn: qAxis(AX, -4), yaw: sd === 'B' ? Math.PI : 0 };
   }),
 };
-/* ---------- 다연장 로켓 (ZeusMLRS) ----------
-   원본 클립: ZeusMLRS_Open(Base -1.645 → -0.8, 덮개 0.5s 개방, 발사대 1.0s 45° → 1.4s 60°) */
 const mlrs = {
   state: 'stowed', t: 0,
   OPEN:  { dur: 1.4,  base: [[0, 0], [1.0, 1]], gun: [[0, 0], [0.5, 0], [1.0, 45], [1.4, 60]], hatch: [[0, 0], [0.5, 1]] },
@@ -76393,7 +76341,7 @@ const mlrs = {
   units: ['L', 'R'].map(sd => {
     const base = ship.getObjectByName('ZeusMLRS_Base_' + sd), gun = ship.getObjectByName('ZeusMLRS_Gun_' + sd);
     const h1 = ship.getObjectByName(`ZeusMLRS_${sd}_Hatch_01`), h2 = ship.getObjectByName(`ZeusMLRS_${sd}_Hatch_02`);
-    const m = sd === 'R' ? 1 : -1;                   // 좌현은 원본(우현) 애니메이션의 X 대칭
+    const m = sd === 'R' ? 1 : -1;
     return { base, gun, h1, h2, y0: base.position.y, g0: gun.quaternion.clone(), h10: h1.quaternion.clone(), h20: h2.quaternion.clone(), a1: -94.3 * m, a2: 73.1 * m };
   }),
 };
@@ -76405,7 +76353,7 @@ function applySystem(sys, clip, t){
     for (const u of cannon.units){
       u.base.position.y = u.y0 + lift;
       u.gun.quaternion.slerpQuaternions(u.gOn, u.g0, gk);
-      u.turret.rotation.y = u.yaw * (1 - gk);       // 후방 포탑은 전개하면서 뒤쪽으로 선회
+      u.turret.rotation.y = u.yaw * (1 - gk);
       for (const h of u.hatches) h.h.position.z = h.z0 + h.dz * hk;
     }
   } else {
@@ -76430,19 +76378,18 @@ function toggleSystem(sys){
   else if (sys.state === 'deployed'){ sys.state = 'closing'; sys.t = 0; }
 }
 
-/* ---------- Holy Grail 효과: 함선 주위로 하늘에서 천천히 내려오는 금빛 깃털 ---------- */
 const holyFx = new THREE.Group(); scene.add(holyFx);
 const HOLY_POINT_MATS = [];const featherTex = (() => {
   const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
   g.translate(64, 64); g.rotate(-0.5);
   const grad = g.createLinearGradient(0, -50, 0, 50); grad.addColorStop(0, 'rgba(255,255,255,0)'); grad.addColorStop(0.35, 'rgba(255,250,235,0.95)'); grad.addColorStop(1, 'rgba(255,235,190,0.2)');
   g.fillStyle = grad; g.shadowColor = 'rgba(255,225,150,1)'; g.shadowBlur = 14;
-  g.beginPath(); g.moveTo(0, -52); g.quadraticCurveTo(30, -10, 6, 50); g.quadraticCurveTo(14, 0, 0, -52); g.fill();   // 초승달 모양 깃털
+  g.beginPath(); g.moveTo(0, -52); g.quadraticCurveTo(30, -10, 6, 50); g.quadraticCurveTo(14, 0, 0, -52); g.fill();
   g.strokeStyle = 'rgba(255,255,255,0.6)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(1, -48); g.quadraticCurveTo(20, -6, 5, 46); g.stroke();
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 })();
 const feathers = [];
-function resetFeather(f, top){                         // 함선 주변(앞쪽에 조금 더)에서 생겨나고, 그 뒤로는 월드 공간에서 떠다닌다
+function resetFeather(f, top){
   const lx = rand(-11, 11), lz = top ? rand(-6, 18) : rand(-13, 13), a = shipRoot.rotation.y, c = Math.cos(a), s = Math.sin(a), o = shipRoot.position;
   f.pos.set(o.x + lx * c + lz * s, top ? rand(6, 14) : rand(0.5, 14), o.z - lx * s + lz * c);
   f.vy = rand(0.35, 0.7); f.ph = rand(0, 6.28); f.spin = rand(-1.2, 1.2); f.sway = rand(0.4, 1.0);
@@ -76454,7 +76401,7 @@ for (let i = 0; i < 70; i++){
 }
 function updateFeathers(dt, t){
   for (const f of feathers){
-    f.pos.y -= f.vy * dt; f.pos.addScaledVector(SHIP_VEL, 0.25 * dt);   // 함선이 일으킨 바람에 조금만 끌려간다
+    f.pos.y -= f.vy * dt; f.pos.addScaledVector(SHIP_VEL, 0.25 * dt);
     const o = shipRoot.position;
     if (f.pos.y < waveHeight(f.pos.x, f.pos.z, t) + 0.05 || Math.hypot(f.pos.x - o.x, f.pos.z - o.z) > 24) resetFeather(f, true);
     f.sp.position.set(f.pos.x + Math.sin(t * 0.9 + f.ph) * f.sway * 0.6, f.pos.y, f.pos.z + Math.cos(t * 0.7 + f.ph) * f.sway * 0.4);
@@ -76462,24 +76409,15 @@ function updateFeathers(dt, t){
     f.sp.material.opacity = 0.55 + 0.45 * Math.sin(t * 2.3 + f.ph * 3.0);
   }
 }
-/* ---------- 시네마틱 연출 (약 77초, 이후 끝없이 선회 촬영) ----------
-   이야기: 새벽, 적 항모 CVN-80에서 F-47 1번기가 캐터펄트로 발진하고, 2·3번기가 따라붙어 3기 편대를 이룬다.
-   Zeus의 레이더가 편대를 잡고, Zeus는 무장을 펼친 뒤 항모를 향해 YJ-17 4발을 핫 런치로 동시에 쏜다.
-   편대가 멀리서 공격 진입해 무장창을 여는 순간, Zeus 주위에 원이 켜지고 연막탄이 터져 연기 벽이 함선을 삼킨다.
-   표적을 잃은 편대가 연기 돔 위를 지나친 뒤 미사일이 항모에 꽂히고, 모함을 잃은 편대는 중심을 잃고 바다로 떨어진다.
-   Zeus는 연막을 뚫고 나와 항해를 이어간다.
-   참고한 영화: 「탑건: 매버릭」 오프닝의 새벽 항모 발진, 「덩케르크」의 교차 편집, 「마스터 앤드 커맨더」의 안개 속 은신과 돌파.
-   SHOTS: space 'ship' = 함선을 따라가는 좌표, 'anchor' = 컷 시작 순간의 함선 위치·방향에 고정 (+Z = 선수 방향).
-   EVENTS: 해당 시각에 한 번 실행. SPEED_KEYS / YAWR_KEYS: 함선 속도(유닛/초)·선회율(라디안/초). */const ease = k => k * k * (3 - 2 * k);
+const ease = k => k * k * (3 - 2 * k);
 const soft = u => { u = clamp01(u); return 0.45 * u + 0.55 * u * u * (3 - 2 * u); };
 const lerp3 = (a, b, k, out) => out.set(a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k);
 const vA = new THREE.Vector3(), vB = new THREE.Vector3(), vC = new THREE.Vector3(), tmpL = new THREE.Vector3(), lookS = new THREE.Vector3();
 const sp1 = new THREE.Vector3(), sp2 = new THREE.Vector3(), sp3 = new THREE.Vector3();
 
-/* --- 함선 이동 --- */
 const SHIP = { pos: new THREE.Vector3(0, 0, -60), yaw: 0, speed: 5, yawRate: 0, vel: new THREE.Vector3(0, 0, 5), roll: 0, pitch: 0, prev: 5 };
 const SPEED_KEYS = [[0, 5], [7, 6.5], [15, 9], [22, 9], [27, 4], [31, 1.6], [44, 1.6], [47, 3.5], [51.3, 2.5], [53.8, 1.0], [68.2, 1.0], [72.7, 4.5], [77.7, 9], [84.7, 10.5], [90.7, 8]];
-const YAWR_KEYS  = [[0, 0], [16.5, 0], [18, 0.26], [23.5, 0.26], [25, 0], [69.7, 0], [71.2, -0.12], [73.2, 0], [76.7, 0], [82.7, 8 / 180]];   // 마지막: 반지름 180 원을 그리며 끝없이 선회
+const YAWR_KEYS  = [[0, 0], [16.5, 0], [18, 0.26], [23.5, 0.26], [25, 0], [69.7, 0], [71.2, -0.12], [73.2, 0], [76.7, 0], [82.7, 8 / 180]];
 function stepShip(dt, T, t){
   SHIP.speed = sampleKeys(SPEED_KEYS, T); SHIP.yawRate = sampleKeys(YAWR_KEYS, T);
   SHIP.yaw += SHIP.yawRate * dt;
@@ -76487,19 +76425,17 @@ function stepShip(dt, T, t){
   SHIP.pos.addScaledVector(SHIP.vel, dt);
   const acc = dt > 0 ? (SHIP.speed - SHIP.prev) / dt : 0; SHIP.prev = SHIP.speed;
   const f = 1 - Math.exp(-dt * 1.5);
-  SHIP.roll += (-SHIP.yawRate * SHIP.speed * 0.025 - SHIP.roll) * f;           // 선회 방향으로 기울어짐
-  SHIP.pitch += (-acc * 0.003 - SHIP.speed * 0.001 - SHIP.pitch) * f;          // 가속하면 선수가 살짝 들림
+  SHIP.roll += (-SHIP.yawRate * SHIP.speed * 0.025 - SHIP.roll) * f;
+  SHIP.pitch += (-acc * 0.003 - SHIP.speed * 0.001 - SHIP.pitch) * f;
   const v = Math.min(1, SHIP.speed / 12);
-  // 공기부양정: 수면 위를 미끄러지듯 — 아주 느리고 작은 흔들림만
   shipRoot.position.set(SHIP.pos.x, 0.012 * Math.sin(t * 0.8) + 0.006 * v * Math.sin(t * 1.9 + 0.5), SHIP.pos.z);
   shipRoot.rotation.set(SHIP.pitch + 0.0025 * Math.sin(t * 0.7 + 1) + 0.0012 * v * Math.sin(t * 1.6), SHIP.yaw, SHIP.roll + 0.004 * Math.sin(t * 0.9), 'YXZ');
 }
-function shipPoseAt(Tq){                                            // 미리 계산: 시각 Tq의 함선 위치·방향
+function shipPoseAt(Tq){
   let yaw = 0, x = SHIP.pos.x, z = SHIP.pos.z, T = 0; const h = 1 / 30;
   while (T < Tq){ T += h; yaw += sampleKeys(YAWR_KEYS, T) * h; const v = sampleKeys(SPEED_KEYS, T); x += Math.sin(yaw) * v * h; z += Math.cos(yaw) * v * h; }
   return { x, z, yaw };
 }
-// 공기부양정 물보라: 스커트 둘레와 뒤쪽에서 튀어 올라 뒤에 남는다
 const SPRAY_C = [0.95, 0.9, 0.85]; let sprayAcc = 0;
 function emitSpray(dt){
   const v = SHIP.speed; if (v < 2) return;
@@ -76517,12 +76453,11 @@ function emitSpray(dt){
   }
 }
 
-/* --- 적: CVN-80 엔터프라이즈 항모 1척 + 발진하는 F-47 2기 (바탕화면 'CVN-80 Enterprise와 F-47' 파일의 모델·스킨) --- */
 const entMat = new THREE.MeshStandardMaterial({ map: entA, normalMap: entN, metalness: 0.25, roughness: 0.6 });
 const entAlphaMat = new THREE.MeshStandardMaterial({ map: entAl, alphaTest: 0.5, side: THREE.DoubleSide, metalness: 0.2, roughness: 0.7 });
 const f47Mat = new THREE.MeshStandardMaterial({ map: f47A, normalMap: f47N, metalness: 0.35, roughness: 0.5 });
 const jetGlass = new THREE.MeshStandardMaterial({ color: 0x6aa0c8, metalness: 0.9, roughness: 0.08, transparent: true, opacity: 0.55 });
-function prepEnemyModel(root, hide){                                // 원본 파일과 같은 재질 배정 · 숨김 규칙
+function prepEnemyModel(root, hide){
   const kill = [];
   root.traverse(o => {
     if (hide.test(o.name)){ kill.push(o); return; }
@@ -76536,63 +76471,56 @@ function prepEnemyModel(root, hide){                                // 원본 �
 }
 const entProto = prepEnemyModel(ENT_FBX.clone(), /LOD1$|LOD2$|Outline|Collider|SubSystems|FirePoints/);
 const jetParkedProto = prepEnemyModel(F47_FBX.clone(), /LOD1$|LOD2$|Pilon|Collider/);
-const jetProto = prepEnemyModel(F47_FBX.clone(), /LOD1$|LOD2$|Collider/);   // 발진기: 바퀴·무장창·파일런까지 움직인다
+const jetProto = prepEnemyModel(F47_FBX.clone(), /LOD1$|LOD2$|Collider/);
 const ENT_BB = new THREE.Box3().setFromObject(entProto), ENT_SZ = ENT_BB.getSize(new THREE.Vector3());
-// 항모: 선수 +Z, 비행갑판 높이 3.2, 함교(아일랜드)는 우현(−X) 후방, 흘수 1.5, 선수 캐터펄트 2개 (차폐판 Catapult_01/02)
-// F-47: 기수 +Z, 날개폭 4.2, 바닥(바퀴) y 0
 const ENT = { len: ENT_SZ.z, hw: ENT_SZ.x / 2, deck: 3.2, cz: (ENT_BB.min.z + ENT_BB.max.z) / 2, cx: (ENT_BB.min.x + ENT_BB.max.x) / 2 };
-const LAUNCH_POSE = shipPoseAt(34.6);                               // 발사 순간 Zeus의 위치·방향 기준으로 배치
+const LAUNCH_POSE = shipPoseAt(34.6);
 const CARRIER = (() => {
   const c = Math.cos(LAUNCH_POSE.yaw), s = Math.sin(LAUNCH_POSE.yaw), g = new THREE.Group(), lx = -12, lz = 680;
   const m = entProto.clone(); m.position.set(-ENT.cx, 0, -ENT.cz); g.add(m);
-  for (const [x, z, r] of [[-2.0, -3.5, 0.6], [-1.6, -7.4, 0.6], [1.6, -21, 0.3]]){   // 후방 갑판에 계류된 F-47
+  for (const [x, z, r] of [[-2.0, -3.5, 0.6], [-1.6, -7.4, 0.6], [1.6, -21, 0.3]]){
     const j = jetParkedProto.clone(); j.position.set(x, ENT.deck, z); j.rotation.y = r; g.add(j);
   }
   g.position.set(LAUNCH_POSE.x + lx * c + lz * s, 0, LAUNCH_POSE.z - lx * s + lz * c);
-  g.rotation.y = LAUNCH_POSE.yaw + Math.PI / 2 + 0.25;              // 옆모습이 보이게 가로로 항진
+  g.rotation.y = LAUNCH_POSE.yaw + Math.PI / 2 + 0.25;
   scene.add(g); g.updateMatrixWorld(true);
   return { g, hit: false, ht: 0, acc: 0, jbd: [m.getObjectByName('Catapult_01'), m.getObjectByName('Catapult_02')] };
 })();
 const ENEMIES = [CARRIER];
 const ENEMY_C = CARRIER.g.position.clone();
-CINE_CELLS.forEach((c, k) => { c.enemy = CARRIER; c.aim = CARRIER.g.localToWorld(new THREE.Vector3([1.5, -1.0, 2.2, -0.4][k], ENT.deck, ENT.len * [-0.3, -0.1, 0.1, 0.28][k])); });   // 4발이 갑판 앞뒤로
+CINE_CELLS.forEach((c, k) => { c.enemy = CARRIER; c.aim = CARRIER.g.localToWorld(new THREE.Vector3([1.5, -1.0, 2.2, -0.4][k], ENT.deck, ENT.len * [-0.3, -0.1, 0.1, 0.28][k])); });
 
-/* F-47 3기 편대: 1번기(편대장)만 캐터펄트로 발진하고, 2·3번기는 뒤에서 빠르게 따라붙어 합류한 뒤 끝까지 편대를 유지한다.
-   비행: 발진 순간 미리 계산한 매끄러운 경로(스플라인)를 따라 난다. 경로의 굽은 정도로 뱅크를 구하고(협조 선회),
-   롤은 스프링처럼 관성 있게 따라가며, 속도가 느릴수록 기수가 들린다(받음각). 이함 직후에는 살짝 가라앉았다가 기수를 들고 상승한다.
-   이야기: 발진 → 외곽 진입점까지 나갔다가 크게 선회 → 아주 멀리서 무장창 개방 → 연막에 표적을 잃고 연기 돔 위를 지나 이탈 → 수색 선회 */
-const GEAR_UP = 11.4;                                               // 편대가 모여 바퀴를 접기 시작하는 시각
-const JET_CAT = 4.6, JET_SMOKE = 51.2, JET_PASS = 59.3;          // 캐터펄트 작동 / 연막 / 편대가 연막 위를 지나가는 시각
-const BAY_OPEN = 46.8, BAY_CLOSE = 60.7;                          // 무장창 개방·폐쇄 시작
-const JET_V = [[0, 27], [5.9, 27], [9, 36], [14, 42], [44, 44], [47.1, 46], [49.5, 50], [51.1, 80], [53.1, 110], [59.3, 110], [60.6, 92], [64.1, 75], [90, 68]];   // 시각별 속도
+const GEAR_UP = 11.4;
+const JET_CAT = 4.6, JET_SMOKE = 51.2, JET_PASS = 59.3;
+const BAY_OPEN = 46.8, BAY_CLOSE = 60.7;
+const JET_V = [[0, 27], [5.9, 27], [9, 36], [14, 42], [44, 44], [47.1, 46], [49.5, 50], [51.1, 80], [53.1, 110], [59.3, 110], [60.6, 92], [64.1, 75], [90, 68]];
 
-const jetBlend = T => ease(clamp01((T - 47.5) / 2));                 // 순항 → 돌진 구간 전환
+const jetBlend = T => ease(clamp01((T - 47.5) / 2));
 function buildJetPath(P0, F0, T0){
-  const pose = shipPoseAt(JET_SMOKE), Zc = new THREE.Vector3(pose.x + Math.sin(pose.yaw) * 4, 0, pose.z + Math.cos(pose.yaw) * 4);   // 연막 원의 중심
+  const pose = shipPoseAt(JET_SMOKE), Zc = new THREE.Vector3(pose.x + Math.sin(pose.yaw) * 4, 0, pose.z + Math.cos(pose.yaw) * 4);
   const u = new THREE.Vector3(P0.x - Zc.x, 0, P0.z - Zc.z).normalize(), w = new THREE.Vector3(u.z, 0, -u.x);
   if (w.dot(F0) < 0) w.negate();
-  let needC = 0, needF = 0; for (let t = T0; t < JET_PASS; t += 1 / 30){ const v = sampleKeys(JET_V, t) / 30, w = jetBlend(t); needC += v * (1 - w); needF += v * w; }   // 통과 시각까지 날아갈 거리 (순항분 / 돌진분)
+  let needC = 0, needF = 0; for (let t = T0; t < JET_PASS; t += 1 / 30){ const v = sampleKeys(JET_V, t) / 30, w = jetBlend(t); needC += v * (1 - w); needF += v * w; }
   const make = D => {
     const y0 = P0.y, at = (d, y) => P0.clone().addScaledVector(F0, d).setY(y);
-    const pts = [P0.clone(), at(30, y0 - 0.5), at(90, y0 + 4)];                         // 이함: 살짝 가라앉았다가 기수를 들고 상승
-    const O = Zc.clone().addScaledVector(u, D * Math.cos(0.7)).addScaledVector(w, D * Math.sin(0.7)).setY(40);   // 외곽 진입점
+    const pts = [P0.clone(), at(30, y0 - 0.5), at(90, y0 + 4)];
+    const O = Zc.clone().addScaledVector(u, D * Math.cos(0.7)).addScaledVector(w, D * Math.sin(0.7)).setY(40);
     let psi = Math.atan2(F0.x, F0.z); const p = pts[2].clone();
-    for (let k = 0; k < 60; k++){                                   // 한 방향으로만 완만하게 돌며 진입점으로 (S자 흔들림 없음)
+    for (let k = 0; k < 60; k++){
       const tg = Math.atan2(O.x - p.x, O.z - p.z), d = Math.atan2(Math.sin(tg - psi), Math.cos(tg - psi));
       psi += THREE.MathUtils.clamp(d, -0.1, 0.1); p.x += Math.sin(psi) * 70; p.z += Math.cos(psi) * 70; p.y = Math.min(40, p.y + 3.2);
       pts.push(p.clone()); if (Math.hypot(O.x - p.x, O.z - p.z) < 90) break;
     }
     const toZ = Math.atan2(Zc.x - p.x, Zc.z - p.z), sg = Math.sign(Math.atan2(Math.sin(toZ - psi), Math.cos(toZ - psi))) || 1;
     const R = 320, dA = 0.38;
-    for (let k = 0; k < 16; k++){                                   // 진입점에서 크게 돌아 Zeus 쪽으로
+    for (let k = 0; k < 16; k++){
       const pm = psi + sg * dA / 2; p.x += Math.sin(pm) * R * dA; p.z += Math.cos(pm) * R * dA; psi += sg * dA; p.y = Math.max(34, 40 - k);
       pts.push(p.clone());
       const tz = Math.atan2(Zc.x - p.x, Zc.z - p.z); if (Math.abs(Math.atan2(Math.sin(tz - psi), Math.cos(tz - psi))) < dA * 0.6) break;
     }
     const E = pts[pts.length - 1].clone(), din = new THREE.Vector3(Zc.x - E.x, 0, Zc.z - E.z).normalize(), dE = Math.hypot(Zc.x - E.x, Zc.z - E.z);
     const back = d => Zc.clone().addScaledVector(din, -d);
-    // 공격 진입: 높이 올라갔다가 표적을 향해 강하 → 연막 때문에 표적을 찾지 못하고 돔 위를 그대로 지나친다
-    let prev = dE;                                                   // 표적까지의 거리가 계속 줄어드는 점만 (뒤로 꺾이지 않게)
+    let prev = dE;
     for (const [d, y] of [[dE * 0.72, 75], [Math.max(660, dE * 0.5), 100], [560, 100], [330, 62], [150, 34], [60, 25]]){
       if (d < prev - 70 || d <= 150){ pts.push(back(d).setY(y)); prev = d; }
     }
@@ -76603,17 +76531,16 @@ function buildJetPath(P0, F0, T0){
              Zc.clone().addScaledVector(din, 470).addScaledVector(side, 250).setY(66));
     const L3 = pts[pts.length - 1], L2 = pts[pts.length - 2], a0 = Math.atan2(L3.x - Zc.x, L3.z - Zc.z);
     const so = Math.sign((L3.x - L2.x) * Math.cos(a0) - (L3.z - L2.z) * Math.sin(a0)) || 1;
-    for (let k = 1; k <= 32; k++){ const a = a0 + so * (0.5 + k * Math.PI / 4); pts.push(new THREE.Vector3(Zc.x + Math.sin(a) * 470, 72, Zc.z + Math.cos(a) * 470)); }   // 수색 선회
+    for (let k = 1; k <= 32; k++){ const a = a0 + so * (0.5 + k * Math.PI / 4); pts.push(new THREE.Vector3(Zc.x + Math.sin(a) * 470, 72, Zc.z + Math.cos(a) * 470)); }
     const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal'); curve.arcLengthDivisions = 6000;
     const ls = curve.getLengths();
     return { curve, len: ls[ls.length - 1], sPass: ls[Math.round(iP / (pts.length - 1) * 6000)], Zc, din };
   };
-  let lo = 900, hi = 2200, best = null;                             // 외곽 진입점 거리: 순항 속도가 원래 값에 가장 가깝도록
+  let lo = 900, hi = 2200, best = null;
   for (let it = 0; it < 14; it++){ const mid = (lo + hi) / 2; best = make(mid); best.kV = (best.sPass - needF) / needC; if (best.kV > 1) hi = mid; else lo = mid; }
-  best.kV = THREE.MathUtils.clamp(best.kV, 0.6, 1.6);               // 남은 오차는 순항 속도만 맞춰 정확히 제시각에 통과 (돌진 속도는 그대로)
+  best.kV = THREE.MathUtils.clamp(best.kV, 0.6, 1.6);
   return best;
 }
-// 무장창 내부: 동체 속으로 깊게 파인 격실 (프레임·보강재·배선·유압 작동기·조명), 미사일 4발씩 2열이 사출 랙에 매달려 동체 안에 들어가 있다
 const BAY = { X: 0.174, YD: -0.262, YC: -0.118, ZF: 0.196, ZR: -1.462 };
 const bayTex = (() => {
   const c = document.createElement('canvas'); c.width = 256; c.height = 1024; const g = c.getContext('2d');
@@ -76623,12 +76550,12 @@ const bayTex = (() => {
   const rivets = (x0, y0, x1, y1) => { const n = Math.hypot(x1 - x0, y1 - y0) / 7; g.fillStyle = 'rgba(70,74,78,0.9)'; for (let k = 0; k <= n; k++){ const t = k / n; g.fillRect(x0 + (x1 - x0) * t - 0.8, y0 + (y1 - y0) * t - 0.8, 1.6, 1.6); } };
   for (const x of [0, 64, 128, 192, 256]){ line(x, 0, x, 1024); rivets(x + 4, 0, x + 4, 1024); rivets(x - 4, 0, x - 4, 1024); }
   for (let y = 0; y < 1024; y += 96){ const o = (y / 96) % 2 ? 32 : 0; line(0, y, 256, y); rivets(0, y + 4, 256, y + 4); }
-  for (let i = 0; i < 18; i++){                                     // 점검 패널
+  for (let i = 0; i < 18; i++){
     const x = 8 + Math.floor(Math.random() * 4) * 64, y = 10 + Math.random() * 980, w = 30 + Math.random() * 20, h = 22 + Math.random() * 40;
     g.fillStyle = 'rgba(105,111,115,0.9)'; g.fillRect(x, y, w, h); g.strokeStyle = 'rgba(40,44,48,0.9)'; g.lineWidth = 1.2; g.strokeRect(x, y, w, h);
     g.fillStyle = '#3c4044'; for (const [a, b] of [[x + 3, y + 3], [x + w - 5, y + 3], [x + 3, y + h - 5], [x + w - 5, y + h - 5]]) g.fillRect(a, b, 2, 2);
   }
-  for (let i = 0; i < 10; i++){ g.fillStyle = i % 3 ? 'rgba(200,160,40,0.85)' : 'rgba(170,40,30,0.85)'; g.fillRect(10 + Math.random() * 220, Math.random() * 1010, 10 + Math.random() * 18, 3 + Math.random() * 3); }   // 경고 표시
+  for (let i = 0; i < 10; i++){ g.fillStyle = i % 3 ? 'rgba(200,160,40,0.85)' : 'rgba(170,40,30,0.85)'; g.fillRect(10 + Math.random() * 220, Math.random() * 1010, 10 + Math.random() * 18, 3 + Math.random() * 3); }
   const gr = g.createLinearGradient(0, 0, 256, 0); gr.addColorStop(0, 'rgba(20,22,24,0.35)'); gr.addColorStop(0.15, 'rgba(20,22,24,0)'); gr.addColorStop(0.85, 'rgba(20,22,24,0)'); gr.addColorStop(1, 'rgba(20,22,24,0.35)');
   g.fillStyle = gr; g.fillRect(0, 0, 256, 1024);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
@@ -76649,7 +76576,7 @@ const G = {
   finM: new THREE.BoxGeometry(0.0022, 0.024, 0.05), finT: new THREE.BoxGeometry(0.0022, 0.03, 0.045),
   rack: new THREE.BoxGeometry(0.026, 0.02, 0.24), hook: new THREE.BoxGeometry(0.008, 0.014, 0.012),
   unit: new THREE.CylinderGeometry(1, 1, 1, 8), box: new THREE.BoxGeometry(1, 1, 1), plane: new THREE.PlaneGeometry(1, 1),
-  planeR: (() => { const p = new THREE.PlaneGeometry(1, 1), uv = p.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getY(k), uv.getX(k)); return p; })(),   // 옆벽: 텍스처 긴 쪽이 길이 방향으로
+  planeR: (() => { const p = new THREE.PlaneGeometry(1, 1), uv = p.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getY(k), uv.getX(k)); return p; })(),
 };
 function makeBayMissile(){
   const m = new THREE.Group(), add = (geo, mat, z) => { const o = new THREE.Mesh(geo, mat); o.position.z = z; m.add(o); return o; };
@@ -76668,13 +76595,13 @@ function makeBay(hull, bay, withLight){
   for (const sd of [-1, 1]){ const wl = mesh(G.planeR, bayMat, sd * X, YC - H / 2, zc, L, H); wl.rotation.y = -sd * Math.PI / 2; }
   const ef = mesh(G.plane, bayMat, 0, YC - H / 2, ZF, 2 * X, H); ef.rotation.y = Math.PI;
   mesh(G.plane, bayMat, 0, YC - H / 2, ZR, 2 * X, H);
-  for (let z = ZR + 0.05; z < ZF - 0.02; z += 0.105){              // 프레임(늑골)
+  for (let z = ZR + 0.05; z < ZF - 0.02; z += 0.105){
     mesh(G.box, bayFrameMat, 0, YC - 0.006, z, 2 * X, 0.012, 0.007);
     for (const sd of [-1, 1]) mesh(G.box, bayFrameMat, sd * (X - 0.005), YC - H / 2, z, 0.01, H, 0.007);
   }
   for (const x of [-0.09, 0.09]) mesh(G.box, bayFrameMat, x, YC - 0.004, zc, 0.008, 0.008, L);
-  mesh(G.box, bayDarkMat, 0, YC - 0.011, zc, 0.016, 0.022, L);      // 중앙 용골
-  mesh(G.box, bayFrameMat, 0, YC - 0.02, -0.63, 2 * X, 0.04, 0.012); // 앞뒤 격실 사이 격벽
+  mesh(G.box, bayDarkMat, 0, YC - 0.011, zc, 0.016, 0.022, L);
+  mesh(G.box, bayFrameMat, 0, YC - 0.02, -0.63, 2 * X, 0.04, 0.012);
   for (const sd of [-1, 1]) for (const [y, r] of [[YC - 0.02, 0.0045], [YC - 0.031, 0.0035], [YC - 0.04, 0.003]]){ const c = mesh(G.unit, bayCableMat, sd * (X - 0.013), y, zc, r, L, r); c.rotation.x = Math.PI / 2; }
   const lampMat = new THREE.MeshBasicMaterial({ color: 0x000000, toneMapped: false }), lamps = [];
   for (const sd of [-1, 1]) for (const z of [-1.25, -0.82, -0.42, 0.02]) mesh(G.box, lampMat, sd * (X - 0.003), YC - 0.014, z, 0.004, 0.006, 0.05);
@@ -76686,7 +76613,7 @@ function makeBay(hull, bay, withLight){
     const m = makeBayMissile(); m.position.y = YC - 0.053; a.add(m);
     arms.push(a);
   }
-  const acts = [];                                                  // 문 유압 작동기 (문과 함께 움직인다)
+  const acts = [];
   for (const b of bay){
     const sd = Math.sign(b.sg), zs = b.front ? [-0.45, -0.02] : [-1.28, -0.84];
     b.o.updateMatrix(); const inv = b.o.matrix.clone().invert();
@@ -76706,7 +76633,7 @@ function poseBay(w){
   for (const b of w.bay) b.o.rotation.z = b.sg * 1.45 * (b.front ? df : dr);
   const B = w.bayIn; B.g.visible = w.open > 0.002;
   if (!B.g.visible) return;
-  for (const a of B.arms) a.position.y = -0.034 * ext;              // 사출 랙이 무장을 살짝 내린다 (동체 안에 머문다)
+  for (const a of B.arms) a.position.y = -0.034 * ext;
   for (const c of B.acts){
     c.door.updateMatrix(); _bA.copy(c.B0).applyMatrix4(c.door.matrix);
     _bD.subVectors(_bA, c.A); const l = _bD.length(); _bD.normalize();
@@ -76722,11 +76649,10 @@ const JETS = [0, 1, 2].map(i => {
   const root = jetProto.clone(), g = new THREE.Group(); g.add(root);
   const get = n => root.getObjectByName(n), hull = get('F47_Hull_LOD0');
   const bay = [['F_01', -1, 1], ['F_02', 1, 1], ['F_03', -1, 0], ['F_04', 1, 0]].map(([n, sg, fr]) => ({ o: get('F47_Hatch_' + n + '_LOD0'), sg, front: !!fr })).filter(b => b.o);
-  for (let k = 1; k <= 10; k++){ const o = get('F47_Pilon_' + String(k).padStart(2, '0') + '_LOD0'); if (o) o.visible = false; }   // 원래 파일런 대신 격실 안 사출 랙을 쓴다
+  for (let k = 1; k <= 10; k++){ const o = get('F47_Pilon_' + String(k).padStart(2, '0') + '_LOD0'); if (o) o.visible = false; }
   const gear = hull.children.filter(o => /Chassis/.test(o.name));
   const gearDoors = ['F_05', 'F_06', 'L_03', 'L_04', 'R_03', 'R_04'].map(n => get('F47_Hatch_' + n + '_LOD0')).filter(Boolean).map(o => ({ o, z0: o.rotation.z }));
   const bayIn = makeBay(hull, bay, i === 0);
-  // 애프터버너: 파란 불꽃 (바깥 글로우 + 하얀 심)
   const ab = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0x5aa6ff, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false }));
   const core = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xdcecff, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false }));
   ab.position.set(0, 0.47, -1.65); core.position.set(0, 0.47, -1.55); ab.renderOrder = core.renderOrder = 6; g.add(ab, core);
@@ -76737,12 +76663,12 @@ const JETS = [0, 1, 2].map(i => {
   return j;
 });
 const LEAD = JETS[0];
-const SLOTS = [null, new THREE.Vector3(-6.5, 0.5, -6.5), new THREE.Vector3(6.5, 0.9, -6.5)];   // 편대 자리 (오른쪽, 위, 앞) — 편대장 기준 V자
+const SLOTS = [null, new THREE.Vector3(-6.5, 0.5, -6.5), new THREE.Vector3(6.5, 0.9, -6.5)];
 const jetP = (j, out) => j.g.getWorldPosition(out);
 const jetsMid = out => { out.set(0, 0, 0); for (const j of JETS) out.add(jetP(j, vC)); return out.divideScalar(JETS.length); };
 const jRight = (j, out) => out.set(-j.dir.z, 0, j.dir.x).normalize();
 const jFwdFlat = (j, out) => out.set(Math.sin(j.yaw), 0, Math.cos(j.yaw));
-function setAB(j, k, dt){                                           // k: 0 = 꺼짐(엔진 잔광만), 1 = 애프터버너
+function setAB(j, k, dt){
   j.abK += (k - j.abK) * (1 - Math.exp(-dt * 4));
   const fl = 0.85 + 0.15 * Math.random();
   j.ab.material.opacity = (0.1 + 0.8 * j.abK) * fl; j.ab.scale.setScalar(0.45 + 1.0 * j.abK);
@@ -76756,13 +76682,13 @@ function flyLead(j, T, dt){
   P.curve.getPointAt(u, j.pos); P.curve.getTangentAt(u, j.dir);
   P.curve.getTangentAt(Math.max(0, u - du), sp1); P.curve.getTangentAt(Math.min(1, u + du), sp3);
   let dpsi = Math.atan2(sp3.x, sp3.z) - Math.atan2(sp1.x, sp1.z); dpsi = Math.atan2(Math.sin(dpsi), Math.cos(dpsi));
-  const want = THREE.MathUtils.clamp(-Math.atan(v * v * (dpsi / 8) / 9.8), -1.15, 1.15);   // 경로가 굽은 만큼 기운다 (협조 선회)
-  const wn = 2.0; j.rv += (wn * wn * (want - j.rollP) - 2 * wn * j.rv) * dt; j.rollP += j.rv * dt;   // 롤은 관성 있게
+  const want = THREE.MathUtils.clamp(-Math.atan(v * v * (dpsi / 8) / 9.8), -1.15, 1.15);
+  const wn = 2.0; j.rv += (wn * wn * (want - j.rollP) - 2 * wn * j.rv) * dt; j.rollP += j.rv * dt;
   const aoaW = THREE.MathUtils.clamp(0.1 * (32 / Math.max(v, 22)) ** 2 / Math.max(0.45, Math.cos(j.rollP)), 0.01, 0.24) * clamp01(j.air / 0.7 + 0.1);
-  j.aoa += (aoaW - j.aoa) * (1 - Math.exp(-dt * 2.5));             // 느릴수록, 많이 기울수록 기수가 들린다
+  j.aoa += (aoaW - j.aoa) * (1 - Math.exp(-dt * 2.5));
   j.yaw = Math.atan2(j.dir.x, j.dir.z);
   j.vel.copy(j.dir).multiplyScalar(v);
-  j.roll = j.rollP + 0.018 * Math.sin(T * 1.3) + 0.01 * Math.sin(T * 2.9 + 1);   // 미세한 난기류
+  j.roll = j.rollP + 0.018 * Math.sin(T * 1.3) + 0.01 * Math.sin(T * 2.9 + 1);
   orientJet(j, j.roll, j.aoa);
   setAB(j, v > 62 || (T > JET_PASS && T < JET_PASS + 4) ? 1 : 0, dt);
 }
@@ -76770,41 +76696,40 @@ const _wd = new THREE.Vector3(), _wb = new THREE.Vector3();
 function flyWing(j, T, dt){
   const L = LEAD, s = SLOTS[j.i];
   const R = sp1.set(-Math.cos(L.yaw), 0, Math.sin(L.yaw)), F = jFwdFlat(L, vB);
-  const dr = _wd.set(0.8 * Math.sin(T * 0.37 + j.i * 2.1), 0.5 * Math.sin(T * 0.53 + j.i), 1.2 * Math.sin(T * 0.29 + j.i * 3));   // 자리에서 조금씩 떠다닌다
+  const dr = _wd.set(0.8 * Math.sin(T * 0.37 + j.i * 2.1), 0.5 * Math.sin(T * 0.53 + j.i), 1.2 * Math.sin(T * 0.29 + j.i * 3));
   const slot = sp3.copy(L.pos).addScaledVector(R, s.x + dr.x).addScaledVector(F, s.z + dr.z); slot.y += s.y + dr.y;
-  L.g.updateMatrixWorld(); slot.lerp(L.g.localToWorld(_wb.set(-(s.x + dr.x), s.y + dr.y, s.z + dr.z)), 0.55);   // 편대장 기울기는 절반쯤만 따라 돈다
+  L.g.updateMatrixWorld(); slot.lerp(L.g.localToWorld(_wb.set(-(s.x + dr.x), s.y + dr.y, s.z + dr.z)), 0.55);
   if (j.st === 'wait'){
     if (T < 9.6 || !L.path) return;
-    j.st = 'join'; j.g.visible = true;                              // 1번기 뒤쪽 위에서 빠르게 따라붙는다
+    j.st = 'join'; j.g.visible = true;
     j.pos.copy(slot).addScaledVector(F, -70).addScaledVector(R, s.x * 1.5); j.pos.y += 9;
     j.vel.copy(L.vel).addScaledVector(F, 20); j.yaw = L.yaw; j.dir.copy(j.vel).normalize(); j.prevSlot = slot.clone();
   }
-  const slotVel = dt > 0 ? sp2.subVectors(slot, j.prevSlot).divideScalar(dt).clone() : L.vel.clone(); j.prevSlot.copy(slot);   // 자리 자체의 속도(선회 포함)를 그대로 따라간다
+  const slotVel = dt > 0 ? sp2.subVectors(slot, j.prevSlot).divideScalar(dt).clone() : L.vel.clone(); j.prevSlot.copy(slot);
   const err = sp2.subVectors(slot, j.pos), eL = err.length(), corr = err.clone().multiplyScalar(1.1);
   if (corr.length() > 34) corr.setLength(34);
   const want = corr.add(slotVel);
-  for (const o of JETS){ if (o === j || !o.g.visible) continue;      // 다른 기체와 너무 붙으면 밀어낸다
+  for (const o of JETS){ if (o === j || !o.g.visible) continue;
     const d = j.pos.distanceTo(o.pos); if (d < 8 && d > 1e-3) want.addScaledVector(_wb.subVectors(j.pos, o.pos), (8 - d) * 5 / d); }
   const before = j.vel.clone();
-  j.vel.lerp(want, 1 - Math.exp(-dt * 2.2));                       // 편대장보다 한 박자 늦게 반응
+  j.vel.lerp(want, 1 - Math.exp(-dt * 2.2));
   j.pos.addScaledVector(j.vel, dt);
   j.dir.copy(j.vel).normalize(); j.yaw = Math.atan2(j.dir.x, j.dir.z);
   if (!j.accS) j.accS = new THREE.Vector3();
   if (dt > 0) j.accS.lerp(before.sub(j.vel).multiplyScalar(-1 / dt), 1 - Math.exp(-dt * 4));
-  const bank = THREE.MathUtils.clamp(Math.atan(j.accS.dot(_wb.set(-j.dir.z, 0, j.dir.x).normalize()) / 9.8), -1.2, 1.2);   // 자기 선회만큼 기운다 (협조 선회)
+  const bank = THREE.MathUtils.clamp(Math.atan(j.accS.dot(_wb.set(-j.dir.z, 0, j.dir.x).normalize()) / 9.8), -1.2, 1.2);
   j.roll += (bank - j.roll) * (1 - Math.exp(-dt * 3));
   orientJet(j, j.roll + 0.022 * Math.sin(T * 1.9 + j.i * 2) + 0.012 * Math.sin(T * 3.7 + j.i), L.aoa + 0.01 * Math.sin(T * 1.1 + j.i));
   if (eL < 4) j.st = 'formed';
   setAB(j, j.vel.length() > 62 || L.abK > 0.5 ? 1 : 0, dt);
 }
-// 항모가 폭파된 뒤: 편대가 중심을 잃고 휘청이다가 제각각 돌며 바다로 떨어진다
 const JET_FALL = 65.5;
 const FALL = [{ d: 0, g: 20, spin: 2.2, sway: 0.35 }, { d: 0.25, g: 18, spin: -1.7, sway: -0.5 }, { d: 0.45, g: 23, spin: 2.9, sway: 0.25 }];
 function fallJet(j, dt){
   if (j.st === 'down') return;
   const F = FALL[j.i];
   if (j.st !== 'fall'){ j.st = 'fall'; j.ft = 0; j.fr = j.roll; j.g.updateMatrixWorld(); j.tail = j.g.localToWorld(new THREE.Vector3(0, 0.47, -1.8)); }
-  j.ft += dt; const k = clamp01(j.ft / 1.2);                        // 처음엔 휘청이다가 점점 크게 돈다
+  j.ft += dt; const k = clamp01(j.ft / 1.2);
   j.vel.y -= F.g * dt; j.vel.multiplyScalar(1 - 0.12 * dt);
   j.vel.addScaledVector(vC.set(-j.vel.z, 0, j.vel.x).normalize(), F.sway * 12 * Math.sin(j.ft * 2.3 + j.i) * dt);
   j.pos.addScaledVector(j.vel, dt);
@@ -76814,7 +76739,7 @@ function fallJet(j, dt){
   setAB(j, 0, dt);
   j.g.updateMatrixWorld(); const tail = j.g.localToWorld(sp1.set(0, 0.47, -1.8));
   const nT = Math.min(16, Math.ceil(j.tail.distanceTo(tail) / 0.5));
-  for (let n = 1; n <= nT; n++){                                    // 꼬리에서 검은 연기와 불길 (이동 거리만큼 촘촘히)
+  for (let n = 1; n <= nT; n++){
     const p = sp3.lerpVectors(j.tail, tail, n / nT);
     smoke.spawn(p, sp2.set(rand(-1, 1), rand(0, 1), rand(-1, 1)), rand(2.5, 4), 0.6, rand(2.5, 4.5), 0.7, DARK_C, 1.0, 0.3);
     if (n === nT && Math.random() < 0.7) fire.spawn(p, sp2.set(rand(-1, 1), rand(-1, 1), rand(-1, 1)), rand(0.15, 0.35), 0.4, rand(0.8, 1.6), 0.9, FIRE_C, 3, 0);
@@ -76824,37 +76749,35 @@ function fallJet(j, dt){
 }
 function stepJets(dt){
   const T = cine.T, j = LEAD;
-  const jbd = CARRIER.jbd[0];                                       // 제트 후류 차폐판: 발진 전에 서고 발진 뒤 눕는다
+  const jbd = CARRIER.jbd[0];
   if (jbd) jbd.rotation.x = 1.05 * ease(clamp01((T - 1.8) / 1.2)) * (1 - ease(clamp01((T - 7.2) / 1.5)));
   if (j.st === 'deck'){ setAB(j, 0, dt); if (T >= JET_CAT){ j.st = 'cat'; j.u = 0; } }
-  else if (j.st === 'cat'){                                         // 캐터펄트: 1.3초 만에 갑판 끝까지 (애프터버너 없이)
+  else if (j.st === 'cat'){
     j.u += dt; const a = 21, z = 7.0 + 0.5 * a * j.u * j.u;
     j.g.position.z = Math.min(z, 25.5); setAB(j, 0, dt);
-    for (let k = 0; k < 3; k++)                                     // 증기는 캐터펄트가 움직이는 동안에만
+    for (let k = 0; k < 3; k++)
       smoke.spawn(CARRIER.g.localToWorld(sp1.set(0.39 + rand(-0.15, 0.15), ENT.deck + 0.05, z - rand(0.5, 2))), sp2.set(rand(-0.6, 0.6), rand(0.5, 2), rand(-0.5, 0.5)), rand(1.2, 2.2), 0.3, rand(1.5, 3), 0.4, STEAM_C, 1.2, 0.3);
     if (z >= 25.5){
       CARRIER.g.updateMatrixWorld(true); j.g.getWorldPosition(j.pos);
       const f = new THREE.Vector3(0, 0, 1).transformDirection(CARRIER.g.matrixWorld).setY(0).normalize();
       j.path = buildJetPath(j.pos.clone(), f, T); j.s = 0; j.dir.copy(f); j.yaw = Math.atan2(f.x, f.z);
-      scene.attach(j.g); j.st = 'fly'; j.air = 0; flyLead(j, T, 0);    // 월드 위치를 유지한 채 떼어 낸다 (한 프레임 튀지 않게)
+      scene.attach(j.g); j.st = 'fly'; j.air = 0; flyLead(j, T, 0);
     }
   } else if (j.st === 'fly'){ j.air += dt; flyLead(j, T, dt); }
-  const gk = 1 - clamp01((T - GEAR_UP) / 1.6);                     // 바퀴 수납: 편대가 다 모이면 세 대가 함께
+  const gk = 1 - clamp01((T - GEAR_UP) / 1.6);
   for (const w of JETS){
     if (w.gearK === gk) continue; w.gearK = gk;
-    const e = ease(clamp01((gk - 0.35) / 0.65));                    // 다리가 위로 접혀 동체 안으로 들어가고
+    const e = ease(clamp01((gk - 0.35) / 0.65));
     for (const o of w.gear){ o.scale.y = Math.max(0.02, e); o.visible = e > 0.02; }
-    const dk = ease(clamp01(gk / 0.5));                             // 다 들어간 뒤 덮개가 닫힌다
+    const dk = ease(clamp01(gk / 0.5));
     for (const d of w.gearDoors) d.o.rotation.z = d.z0 * dk;
   }
   for (const w of JETS) if (w.i && w.st !== 'fall' && w.st !== 'down') flyWing(w, T, dt);
   for (const w of JETS) if (T >= JET_FALL + FALL[w.i].d) fallJet(w, dt);
-  // 무장창: 아주 멀리서 공격 진입하며 천천히 열리고(앞 격실 → 뒤 격실 → 사출 랙), 표적을 놓친 뒤 닫힌다
   const want = T > BAY_OPEN && T < BAY_CLOSE ? 1 : 0;
   for (const w of JETS){ w.open += THREE.MathUtils.clamp(want - w.open, -dt / 2.0, dt / 3.4); poseBay(w); }
 }
 
-/* --- 폭발 · 화재 · 물기둥 --- */
 const DARK_C = [0.26, 0.23, 0.21], BURN_C = [0.24, 0.22, 0.21];
 const FLASHES = [];
 function flash(p, size){
@@ -76883,7 +76806,7 @@ function explode(p){
     smoke.spawn(sp1.copy(p).setY(0.5), sp2, rand(2, 3.5), 2, rand(6, 10), 0.6, STEAM_C, 0.6, -8);
   }
 }
-function missileImpact(cell){                                       // 아군 미사일 명중 → 적함 화재
+function missileImpact(cell){
   explode(cell.missile.position);
   if (cell.enemy){ cell.enemy.hit = true; }
   endFlight(cell);
@@ -76892,25 +76815,24 @@ function stepEnemies(dt){
   for (const e of ENEMIES){
     if (!e.hit) continue;
     e.ht += dt; const g = e.g, k = e.ht;
-    g.rotation.z = -0.07 * ease(clamp01(k / 40)); g.position.y = -ENT_SZ.y * 0.75 * ease(clamp01((k - 12) / 150));   // 기울며 천천히 가라앉는다
+    g.rotation.z = -0.07 * ease(clamp01(k / 40)); g.position.y = -ENT_SZ.y * 0.75 * ease(clamp01((k - 12) / 150));
     if (k > 170){ g.visible = false; continue; }
     e.acc += dt * (12 * Math.exp(-k / 50) + 2);
     while (e.acc >= 1){
       e.acc -= 1;
       g.localToWorld(sp1.set(rand(-0.6, 0.6) * ENT.hw, ENT.deck, rand(-0.4, 0.4) * ENT.len));
-      smoke.spawn(sp1, sp2.set(rand(-1, 1) + 1.4, rand(3, 6), rand(-1, 1)), rand(16, 22), 5, rand(26, 40), 0.6, BURN_C, 0.35, 0.6);   // 검은 연기 기둥
+      smoke.spawn(sp1, sp2.set(rand(-1, 1) + 1.4, rand(3, 6), rand(-1, 1)), rand(16, 22), 5, rand(26, 40), 0.6, BURN_C, 0.35, 0.6);
       if (Math.random() < 0.8) fire.spawn(g.localToWorld(sp1.set(rand(-0.6, 0.6) * ENT.hw, ENT.deck, rand(-0.35, 0.35) * ENT.len)), sp2.set(0, rand(2, 5), 0), rand(0.4, 0.9), 3, rand(5, 9), 0.8, FIRE_C, 2, 2);
     }
   }
 }
-function splash(p){                                                 // 미사일이 바다에 처박힐 때의 물기둥
+function splash(p){
   sp1.set(p.x, 0.2, p.z);
   for (let k = 0; k < 70; k++) smoke.spawn(sp1, sp2.set(rand(-2.5, 2.5), rand(7, 17), rand(-2.5, 2.5)), rand(1.8, 3), 0.8, rand(3, 6), 0.8, STEAM_C, 0.5, -9);
   for (let k = 0; k < 30; k++){ const a = rand(0, 6.283); smoke.spawn(sp1, sp2.set(Math.cos(a), 0.5, Math.sin(a)).multiplyScalar(rand(4, 9)), rand(2.5, 4), 1, rand(4, 7), 0.5, STEAM_C, 1.5, 0); }
   for (let k = 0; k < 25; k++) fire.spawn(sp3.copy(sp1).setY(1), sp2.set(rand(-1, 1), rand(0, 1), rand(-1, 1)).multiplyScalar(6), rand(0.2, 0.5), 1.5, rand(4, 7), 0.9, k % 2 ? FIRE_C : HOT_C, 3, 0);
 }
 
-/* --- 연막: 원이 한꺼번에 켜지고(월드에 고정), 연막탄 14발이 동시에 원 위에 떨어져 연기 벽이 함선을 가린다 --- */
 const screen = new Particles(6000, smokeTex, false); screen.push = true; HOLY_POINT_MATS.push(screen.mat);
 const SCREEN_C = [0.86, 0.8, 0.74];
 const SCREEN = { t: -1, c: new THREE.Vector3(), R: 16, yaw: 0, cans: [], emit: [] };
@@ -76920,13 +76842,13 @@ const ringMat = new THREE.ShaderMaterial({
   vertexShader: `varying vec2 vP; void main(){ vP = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
   fragmentShader: `uniform float uR, uA, uT, uS; varying vec2 vP;
     void main(){ float r = length(vP), af = fract(atan(vP.x, vP.y) / 6.2832 + 1.0);
-      float drawn = smoothstep(uS + 0.004, uS - 0.01, af);                 // 선수 방향에서 시작해 한 바퀴 그려진다
+      float drawn = smoothstep(uS + 0.004, uS - 0.01, af);
       float head = exp(-pow((af - uS) * 60.0, 2.0)) * step(uS, 0.995);
       float band = exp(-pow((r - uR) / 0.2, 2.0)), glow = exp(-pow((r - uR) / 1.5, 2.0)) * 0.3;
       float dash = 0.7 + 0.3 * step(0.5, fract(af * 36.0 - uT * 0.25));
       float fill = smoothstep(uR, uR - 5.0, r) * smoothstep(uR - 12.0, uR - 5.0, r) * 0.07 * (0.6 + 0.4 * sin(r * 1.8 - uT * 5.0)) * step(0.995, uS);
       float a = (band * 2.4 * dash + glow) * drawn + (band * 6.0 + glow * 3.0) * head + fill;
-      gl_FragColor = vec4(vec3(1.0) * a * uA, 1.0);                    // 흰 선
+      gl_FragColor = vec4(vec3(1.0) * a * uA, 1.0);
     }`,
 });
 const ring = new THREE.Mesh(new THREE.PlaneGeometry(44, 44).rotateX(-Math.PI / 2), ringMat);
@@ -76935,16 +76857,16 @@ const canGeo = new THREE.SphereGeometry(0.13, 10, 8), canMat = new THREE.MeshBas
 const ringPoint = (a, r, out) => { const c = Math.cos(SCREEN.yaw), s = Math.sin(SCREEN.yaw), x = Math.sin(a) * r, z = Math.cos(a) * r; return out.set(SCREEN.c.x + x * c + z * s, 0.3, SCREEN.c.z - x * s + z * c); };
 function deploySmoke(){
   SCREEN.t = 0; SCREEN.yaw = SHIP.yaw;
-  SCREEN.c.set(SHIP.pos.x + Math.sin(SHIP.yaw) * 4, 0, SHIP.pos.z + Math.cos(SHIP.yaw) * 4);   // 함선이 지나갈 자리를 감싸는 원 (바다에 고정)
+  SCREEN.c.set(SHIP.pos.x + Math.sin(SHIP.yaw) * 4, 0, SHIP.pos.z + Math.cos(SHIP.yaw) * 4);
   ring.position.set(SCREEN.c.x, 0.08, SCREEN.c.z); ring.rotation.y = SCREEN.yaw; ring.visible = true;
   for (let i = 0; i < 14; i++){
     const a = (i / 14) * Math.PI * 2 + 0.12;
     const from = shipRoot.localToWorld(new THREE.Vector3(rand(-1, 1), 3.4, rand(-2, 2)));
     const to = ringPoint(a, SCREEN.R, new THREE.Vector3());
     const mesh = new THREE.Mesh(canGeo, canMat); mesh.visible = false; mesh.position.copy(from); scene.add(mesh);
-    SCREEN.cans.push({ mesh, from, to, t: -0.12, dur: rand(0.85, 1.0), h: rand(5, 7.5) });   // 14발 동시 발사
+    SCREEN.cans.push({ mesh, from, to, t: -0.12, dur: rand(0.85, 1.0), h: rand(5, 7.5) });
   }
-  for (let i = 0; i < 7; i++){                                      // 원 안쪽에도 7발: 연기가 테두리뿐 아니라 안까지 고르게 찬다
+  for (let i = 0; i < 7; i++){
     const a = (i / 7) * Math.PI * 2 + rand(0, 0.6), r = SCREEN.R * rand(0.38, 0.72);
     const from = shipRoot.localToWorld(new THREE.Vector3(rand(-1, 1), 3.4, rand(-2, 2)));
     const to = new THREE.Vector3(SCREEN.c.x + Math.sin(a) * r, 0, SCREEN.c.z + Math.cos(a) * r);
@@ -76956,8 +76878,8 @@ function stepSmokeScreen(dt){
   if (SCREEN.t < 0) return;
   SCREEN.t += dt; const st = SCREEN.t;
   ringMat.uniforms.uT.value = st;
-  ringMat.uniforms.uS.value = 1.02;                                // 원 전체가 한꺼번에 켜진다 (그려지는 애니메이션 없음)
-  ringMat.uniforms.uA.value = (clamp01(st / 0.08) + 1.6 * Math.exp(-st * 3.5) * clamp01(st / 0.05)) * (1 - ease(clamp01((st - 4) / 5)));   // 켜지는 순간 번쩍
+  ringMat.uniforms.uS.value = 1.02;
+  ringMat.uniforms.uA.value = (clamp01(st / 0.08) + 1.6 * Math.exp(-st * 3.5) * clamp01(st / 0.05)) * (1 - ease(clamp01((st - 4) / 5)));
   if (st > 10) ring.visible = false;
   for (let i = SCREEN.cans.length - 1; i >= 0; i--){
     const c = SCREEN.cans[i]; c.t += dt; if (c.t < 0) continue;
@@ -76968,7 +76890,7 @@ function stepSmokeScreen(dt){
     if (k >= 1){
       scene.remove(c.mesh); SCREEN.cans.splice(i, 1);
       SCREEN.emit.push({ p: c.to.clone(), t: 0, dur: rand(17.4, 19.4), acc: 0 });
-      for (let n = 0; n < 26; n++){                                   // 착탄 순간의 분출
+      for (let n = 0; n < 26; n++){
         sp2.set(rand(-1, 1), rand(0.3, 1.4), rand(-1, 1)).normalize().multiplyScalar(rand(2, 6));
         screen.spawn(c.to, sp2, rand(6, 10), 1.0, rand(4, 7), 0.6, SCREEN_C, 1.6, 0.1);
       }
@@ -76987,13 +76909,12 @@ function stepSmokeScreen(dt){
   }
 }
 
-/* --- 컷 구성 --- */
-const launchAll = () => { for (const c of CINE_CELLS) if (c.phase === 'loaded') launch(c); };   // 4발 동시 발사
+const launchAll = () => { for (const c of CINE_CELLS) if (c.phase === 'loaded') launch(c); };
 const EVENTS = [
-  [24.0, () => toggleSystem(cannon)],     // 127mm 포탑 전개
-  [27.8, () => toggleSystem(mlrs)],       // 다연장 로켓 전개
-  [32.4, launchAll],                      // 발사관 4개 동시 개방 → 동시 발사
-  [51.2, deploySmoke],                    // 연막: 원이 한꺼번에 켜지고 연막탄 14발이 동시에 터진다
+  [24.0, () => toggleSystem(cannon)],
+  [27.8, () => toggleSystem(mlrs)],
+  [32.4, launchAll],
+  [51.2, deploySmoke],
 ];
 const cine = { T: 0, ign: null, ev: 0, shot: -1 };
 const shipFr = { pos: SHIP.pos, yaw: 0 };
@@ -77001,11 +76922,9 @@ function frameWorld(fr, v, out){ const c = Math.cos(fr.yaw), s = Math.sin(fr.yaw
 const meanMissile = out => { const fl = CINE_CELLS.filter(c => c.flight); if (!fl.length) return null; out.set(0, 0, 0); for (const c of fl) out.add(c.missile.position); return out.divideScalar(fl.length); };
 const RADAR_L = (() => { shipRoot.updateMatrixWorld(true); const o = ship.getObjectByName('Radar_01'); return o ? shipRoot.worldToLocal(new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3())) : new THREE.Vector3(0, 5, -1); })();
 const SHOTS = [
-  // 1. 한 대의 카메라로: 새벽 갑판 위 캐터펄트의 1번기 → 차폐판이 서고 → 사출되어 카메라 옆을 스치고 → 그대로 따라 돌며 줌으로 상승하는 기체를 쫓는다 (「탑건: 매버릭」 오프닝)
   { t0: 0,    fov: 40, exp: 0.43, fn(s, k, pos, look, cut, rdt, S){
       lerp3([5.4, 3.95, 12.6], [4.4, 3.85, 15.4], ease(clamp01(s / JET_CAT)), pos);
       jetP(LEAD, vA).y += 0.6;
-      // 사출되면 카메라도 기체를 따라 갑판 위를 미끄러진다: 기체가 천천히 카메라를 앞지르므로 홱 돌지 않는다
       const u = s - JET_CAT, jz = CARRIER.g.worldToLocal(vB.copy(vA)).z;
       if (cut || !S.lz){ S.cz = 0; S.cv = 0; S.lz = jz; }
       if (u > 0 && rdt > 0){
@@ -77016,45 +76935,37 @@ const SHOTS = [
       const w = ease(clamp01(u / 2.6));
       pos.z += S.cz; pos.x += 5.0 * w; pos.y += 2.4 * w;
       CARRIER.g.localToWorld(pos);
-      if (cut || !S.pv){ S.pv = vA.clone(); S.jv = new THREE.Vector3(); }   // 기체 속도만큼 앞을 내다보며 따라가 화면 밖으로 밀리지 않게
+      if (cut || !S.pv){ S.pv = vA.clone(); S.jv = new THREE.Vector3(); }
       if (rdt > 0){ S.jv.lerp(vB.subVectors(vA, S.pv).divideScalar(rdt), 1 - Math.exp(-rdt * 6)); S.pv.copy(vA); }
       vC.copy(vA).addScaledVector(S.jv, 1 / 5);
       if (cut) lookS.copy(vA); lookS.lerp(vC, 1 - Math.exp(-rdt * 5)); look.copy(lookS);
       S.fov = 40 - 24 * ease(clamp01((u - 2.4) / 3.0));
     } },
-  // 2. 추격: 상승하는 1번기 뒤에 붙으면, 2·3번기가 뒤쪽 위에서 내려와 양옆 자리로 미끄러져 들어온다
   { t0: 9.6,  fov: 48, fn(s, k, pos, look, cut, rdt, S){
       jetP(LEAD, vA); jFwdFlat(LEAD, vB);
       if (cut || !S.f) S.f = vB.clone();
-      S.f.lerp(vB, 1 - Math.exp(-rdt * 1.2)).normalize();          // 카메라 방향은 기체 방향을 천천히 따라간다 (홱 돌지 않음)
+      S.f.lerp(vB, 1 - Math.exp(-rdt * 1.2)).normalize();
       vC.set(-S.f.z, 0, S.f.x);
       pos.copy(vA).addScaledVector(S.f, -18 + 4 * k).addScaledVector(vC, 2.5 - 1.5 * k).y += 3.6;
-      look.copy(vA).addScaledVector(S.f, 5).y += 0.3;               // 첫 프레임부터 기체가 화면 가운데
+      look.copy(vA).addScaledVector(S.f, 5).y += 0.3;
     } },
-  // 3. 고요: 아무것도 모른 채 순항하는 Zeus를 옆에서
   { t0: 13.8, fov: 30, space: 'ship', pos: [[-17, 2.4, 16], [-18, 3.0, 4]], look: [[0, 1.8, 2], [0, 1.9, -1]] },
-  // 4. 레이더가 멀리 있는 편대를 잡는다 (역광 속 회전하는 레이더)
   { t0: 17.4, fov: 26, fn(s, k, pos, look){
       frameWorld(shipFr, tmpL.copy(RADAR_L).add(lerp3([-10, 0.8, 10], [-9, 0.4, 8], k, vC)), pos);
       frameWorld(shipFr, tmpL.copy(RADAR_L).add(vC.set(0, -0.6, 0)), look);
     } },
-  // 5. 망원: 수평선 위 아주 먼 곳을 지나는 F-47 3기
   { t0: 20.8, fov: 6, exp: 0.5, fn(s, k, pos, look, cut, rdt, S){
       frameWorld(shipFr, tmpL.set(2.6, 6.6, 1.5), pos);
-      jetsMid(vA); if (cut) lookS.copy(vA); lookS.lerp(vA, 1 - Math.exp(-rdt * 1.4));   // 사람이 손으로 쫓듯 한 박자 늦게 따라간다
+      jetsMid(vA); if (cut) lookS.copy(vA); lookS.lerp(vA, 1 - Math.exp(-rdt * 1.4));
       const dist = pos.distanceTo(vA), tt = cine.T;
-      const fw = THREE.MathUtils.clamp(2 * Math.atan(26 / dist) * 180 / Math.PI, 1.4, 6);   // 편대가 화면 폭의 1/4쯤 차도록 줌
+      const fw = THREE.MathUtils.clamp(2 * Math.atan(26 / dist) * 180 / Math.PI, 1.4, 6);
       S.fov = cut || !S.fz ? fw : S.fov + (fw - S.fov) * (1 - Math.exp(-rdt * 0.8)); S.fz = 1;
-      const w = dist * 0.0016;                                       // 망원 특유의 미세한 손떨림
+      const w = dist * 0.0016;
       look.copy(lookS).add(vB.set(w * Math.sin(tt * 1.7) + 0.5 * w * Math.sin(tt * 4.3), w * 0.7 * Math.sin(tt * 2.3 + 1), w * Math.cos(tt * 1.3)));
     } },
-  // 6. 드론: 위협을 향해 크게 선회하며 127mm 포탑 전개
   { t0: 24,   fov: 38, space: 'ship', pos: [[16, 26, -38], [-9, 19, -30]], look: [[0, 1, 8], [0, 1, 10]] },
-  // 7. 다연장 로켓 전개
   { t0: 27.5, fov: 32, space: 'ship', pos: [[13, 5, 14], [12, 4.2, 6]], look: [[1.5, 1.4, 3.0], [1.4, 1.2, -0.7]] },
-  // 8. 수직 발사관: 해치가 천천히 열린다
   { t0: 30.5, fov: 32, space: 'ship', pos: [[-10, 9.5, 15], [-8.5, 8, 12.5]], look: [[0, 1.7, 4.8], [0, 1.7, 4.7]] },
-  // 9. 4발 동시 핫 런치: 선수 앞 낮은 곳에서 올려다봄 (흔들림) — 이 컷에서는 마커를 숨긴다
   { t0: 34,   fov: 46, exp: 0.48, noMarker: true, fn(s, k, pos, look, cut, rdt){
       frameWorld(shipFr, lerp3([-5.0, 2.3, 16], [-5.6, 2.2, 17], k, tmpL), pos);
       const base = frameWorld(shipFr, tmpL.set(0, 2.6, 4.6), vA);
@@ -77064,7 +76975,6 @@ const SHOTS = [
       if (cine.ign !== null){ const a = 0.05 * Math.exp(-(cine.T - cine.ign) * 1.3), q = cine.T * 37;
         pos.x += a * Math.sin(q); pos.y += a * Math.sin(q * 1.31 + 1); look.x += a * 0.6 * Math.sin(q * 0.77 + 2); look.y += a * 0.6 * Math.sin(q * 1.13); }
     } },
-  // 10. 선두 미사일 옆에 붙어 비행: 미사일 중심의 초록 마커
   { t0: 38.4, fov: 34, fn(s, k, pos, look){
       const c = CINE_CELLS[0];
       if (!c.flight){ frameWorld(shipFr, tmpL.set(-6, 3, 8), pos); frameWorld(shipFr, tmpL.set(0, 2, 2), look); return; }
@@ -77074,50 +76984,42 @@ const SHOTS = [
       pos.copy(ctr).addScaledVector(side, d * Math.cos(th)).addScaledVector(up, d * Math.sin(th)).addScaledVector(f.dir, al);
       look.copy(ctr);
     } },
-  // 11. 표적을 향해 진입하는 편대: 옆에서 나란히 날다가 편대가 앞으로 빠져나간다
   { t0: 41.6, fov: 30, fn(s, k, pos, look, cut, rdt, S){
       jetP(LEAD, vA); jFwdFlat(LEAD, vB); jRight(LEAD, vC);
       if (cut || !S.f){ S.f = vB.clone(); S.r = vC.clone(); }
       S.f.lerp(vB, 1 - Math.exp(-rdt * 1.5)).normalize(); S.r.lerp(vC, 1 - Math.exp(-rdt * 1.5)).normalize();
-      jetsMid(vA);                                                   // 편대와 함께 움직이므로 시선은 편대 가운데에 바로 둔다
+      jetsMid(vA);
       pos.copy(vA).addScaledVector(S.f, 12 - 18 * ease(k)).addScaledVector(S.r, -36).y += 7 - 2 * k;
       look.copy(vA).addScaledVector(S.f, 2);
     } },
-  // 12. 1번기 배에 붙은 카메라: 무장창 문이 앞 격실부터 천천히 열리고, 격실 조명이 켜지며, 동체 안에 든 미사일이 사출 랙째 살짝 내려온다
   { t0: 46.4, fov: 55, fn(s, k, pos, look){
       LEAD.g.updateMatrixWorld(true);
-      LEAD.g.localToWorld(pos.set(0.3, -0.42, 0.38 - 0.22 * k));     // 동체 아래 옆에서 격실 안을 올려다본다
+      LEAD.g.localToWorld(pos.set(0.3, -0.42, 0.38 - 0.22 * k));
       LEAD.g.localToWorld(look.set(-0.02, 0.3, -0.35));
-      camera.up.set(0, 1, 0).transformDirection(LEAD.g.matrixWorld);   // 기체와 함께 기운다
+      camera.up.set(0, 1, 0).transformDirection(LEAD.g.matrixWorld);
     } },
-  // 13. 높은 곳에서 조종석 너머 아주 멀리 표적 Zeus — 그 순간 원이 한꺼번에 켜지고 연막탄이 터진다
   { t0: 50.6, fov: 16, fn(s, k, pos, look){
       jetP(LEAD, vA); jFwdFlat(LEAD, vB); jRight(LEAD, vC);
       pos.copy(vA).addScaledVector(vB, -6).addScaledVector(vC, -1.2).y += 1.4;
       look.set(SHIP.pos.x, 2, SHIP.pos.z);
     } },
-  // 14. 연막: 연기 벽이 솟아 함선을 삼킨다
   { t0: 52.1, fov: 40, space: 'anchor', pos: [[-22, 10, -27], [-27, 13, -32]], look: [[0, 2.5, 3], [0, 3.5, 6]] },
-  // 15. 연기 돔 너머: 표적을 잃은 편대가 돔 위로 강하해 오다가 그대로 지나친다 (「마스터 앤드 커맨더」의 안개)
   { t0: 55.9, fov: 44, space: 'anchor', fn(s, k, pos, look, cut, rdt, S){
-      if (cut || !S.d){                                              // 편대가 오는 방향의 옆, 해를 등진 쪽에서 돔을 본다
+      if (cut || !S.d){
         jetP(LEAD, vA); S.d = new THREE.Vector3(vA.x - SCREEN.c.x, 0, vA.z - SCREEN.c.z).normalize();
         S.sd = new THREE.Vector3(S.d.z, 0, -S.d.x); if (S.sd.x * sunDir.x + S.sd.z * sunDir.z < 0) S.sd.negate();
       }
       pos.copy(SCREEN.c).addScaledVector(S.sd, 50).addScaledVector(S.d, -22); pos.y = 6.5;
       jetsMid(vA); vB.copy(SCREEN.c).setY(11);
-      vA.lerp(vB, 0.45 + 0.5 * clamp01((vA.distanceTo(vB) - 60) / 110));   // 연기 돔과 그 위로 넘어오는 편대를 함께 담는다 (멀 때는 돔 쪽으로)
+      vA.lerp(vB, 0.45 + 0.5 * clamp01((vA.distanceTo(vB) - 60) / 110));
       if (cut) lookS.copy(vA); lookS.lerp(vA, 1 - Math.exp(-rdt * 3)); look.copy(lookS);
     } },
-  // 16. 낮은 곳에서 본 연기 돔: 함선은 보이지 않고, 편대는 멀어진다
   { t0: 60.4, fov: 34, space: 'anchor', pos: [[-62, 6.5, -38], [-70, 8.5, -45]], look: [[0, 8, 6], [0, 11, 6]] },
-  // 17. 망원: 연막 밖에서 멀리 항모를 본다 — 초록 마커 4개가 갑판에 내리꽂힌다
   { t0: 62.1, fov: 8.5, exp: 0.5, markBright: 2.6, fn(s, k, pos, look, cut){
       vA.set(ENEMY_C.x - SCREEN.c.x, 0, ENEMY_C.z - SCREEN.c.z).normalize();
       pos.copy(SCREEN.c).addScaledVector(vA, SCREEN.R + 12).setY(6.4);
       look.copy(ENEMY_C).setY(5 + 2 * k);
     } },
-  // 18. 추락: 항모를 잃은 편대가 중심을 잃고 바다로 떨어진다
   { t0: 65.3, fov: 30, fn(s, k, pos, look, cut, rdt, S){
       jetsMid(vA);
       if (cut || !S.c){ jFwdFlat(LEAD, vB); jRight(LEAD, vC); S.c = vA.clone().addScaledVector(vB, 120).addScaledVector(vC, 45); S.c.y = 9; }
@@ -77126,7 +77028,6 @@ const SHOTS = [
       const fw = THREE.MathUtils.clamp(2 * Math.atan(24 / pos.distanceTo(vA)) * 180 / Math.PI, 16, 40);
       S.fov = cut || !S.fz ? fw : S.fov + (fw - S.fov) * (1 - Math.exp(-rdt * 1.5)); S.fz = 1;
     } },
-  // 19. 돌파: 연막 벽 바깥 낮은 곳, 함선이 벽을 뚫고 나와 옆을 지나간다
   { t0: 69.5, fov: 40, space: 'anchor', fn(s, k, pos, look, cut, rdt, S){
       frameWorld(S.fr, tmpL.set(13, 1.8, 30), pos);
       const fixed = frameWorld(S.fr, tmpL.set(0, 3, 10), vA);
@@ -77134,7 +77035,6 @@ const SHOTS = [
       vB.set(SHIP.pos.x, 2.4, SHIP.pos.z);
       look.lerpVectors(fixed, vB, ease(clamp01((rel - 4) / 18)));
     } },
-  // 20. 끝없는 선회 촬영: 계속 항해하는 함선 주위를 천천히 돈다 (멈추지 않음)
   { t0: 76.9, fov: 38, fn(s, k, pos, look){
       const e = ease(clamp01(s / 8)), a = 2.3 + s * (Math.PI * 2 / 55);
       const R = 24 + 10 * e + Math.sin(s * 0.11), y = 4 + 4.5 * e + 0.8 * Math.sin(s * 0.083);
@@ -77144,9 +77044,6 @@ const SHOTS = [
 ];
 SHOTS.forEach((S, i) => S.t1 = i + 1 < SHOTS.length ? SHOTS[i + 1].t0 : Infinity);
 const cPos = new THREE.Vector3(), cLook = new THREE.Vector3();
-/* 화면 비율 맞춤: SHOTS의 fov는 16:9 화면 기준 세로 화각이다. 가로 화면은 어떤 비율이든 가로로 보이는 폭을 16:9와 같게 맞춰
-   레터박스 띠 안의 그림이 같아진다. 세로 화면은 띠 없이 꽉 채우고, 같은 폭을 담으려면 화각이 너무 넓어지는 장면은
-   화각을 PORTRAIT_TV까지만 넓히고 나머지는 카메라를 바라보는 점에서 조금 뒤로 물려(최대 PORTRAIT_BACK배) 담는다. */
 const REF_ASPECT = 16 / 9, PORTRAIT_TV = 1.0, PORTRAIT_BACK = 1.3;
 const fit = { fov: 40, back: 1 };
 function screenFit(f){
@@ -77170,7 +77067,7 @@ function cineCamera(T, rdt){
   }
   const { fov, back } = screenFit(S.fov);
   if (camera.fov !== fov){ camera.fov = fov; camera.updateProjectionMatrix(); setParticleScale(); }
-  if (back > 1){                                                    // 세로 화면: 바라보는 점에서 뒤로 물러난다 (수면 아래로는 내려가지 않게)
+  if (back > 1){
     const d = cPos.distanceTo(cLook);
     if (d > 1e-3){ cPos.sub(cLook).multiplyScalar(1 + (back - 1) * Math.min(d, 60) / d).add(cLook); cPos.y = Math.max(cPos.y, 0.8); }
   }
@@ -77178,7 +77075,6 @@ function cineCamera(T, rdt){
   camera.position.copy(cPos); camera.lookAt(cLook);
 }
 
-/* --- 후처리: 블룸 + 색 보정(그림자는 청록, 밝은 곳은 주황) + 비네트 + 필름 그레인 --- */
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
 const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.3, 0.7, 0.96); composer.addPass(bloom);
@@ -77201,9 +77097,6 @@ const grade = new ShaderPass({
 });
 composer.addPass(grade);
 
-/* --- 함선 위 타이틀 (artemis.html과 같은 형식, 닉네임 KIM) ---
-   전설 / 빨간 배지 / [ZEUS] 닉네임 / 초록 체력바 / 거리 KM. 화면 높이의 1/4 크기로 함선 위에 떠서 카메라를 향한다.
-   연막이 터지면 사라졌다가, 함선이 연막 밖으로 나오면 다시 나타난다. */
 const TITLE_FONT = '"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif';
 const titleScene = new THREE.Scene();
 const TITLE = (() => {
@@ -77237,7 +77130,7 @@ function drawTitle(T, km){
 }
 const _tA = new THREE.Vector3(), _tB = new THREE.Vector3();
 let titleTop = null, titleLastT = -1;
-function titleHiddenBySmoke(){                                      // 연막이 터진 뒤 함선이 연막 원 안에 있는 동안
+function titleHiddenBySmoke(){
   if (SCREEN.t < 0) return false;
   return Math.hypot(SHIP.pos.x - SCREEN.c.x, SHIP.pos.z - SCREEN.c.z) < SCREEN.R + 4;
 }
@@ -77246,14 +77139,14 @@ function renderTitle(){
   if (!titleTop){ shipRoot.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(shipRoot); titleTop = bb.max.y - shipRoot.position.y; }
   const dtT = titleLastT < 0 ? 0 : Math.max(0, Math.min(1, cine.T - titleLastT)); titleLastT = cine.T;
   const want = titleHiddenBySmoke() ? 0 : 1;
-  T.k += Math.sign(want - T.k) * Math.min(Math.abs(want - T.k), dtT / 0.5);   // 0.5초에 걸쳐 사라지고 나타난다
+  T.k += Math.sign(want - T.k) * Math.min(Math.abs(want - T.k), dtT / 0.5);
   shipRoot.updateMatrixWorld(); camera.updateMatrixWorld();
-  const l = shipRoot.localToWorld(_tA.set(0, titleTop + 0.4, 0));   // 함선 한가운데 위
+  const l = shipRoot.localToWorld(_tA.set(0, titleTop + 0.4, 0));
   const zc = -_tB.copy(l).applyMatrix4(camera.matrixWorldInverse).z;
   if (zc < 0.5 || T.k <= 0.001){ T.m.visible = false; return; }
   const km = (7.5 * camera.position.distanceTo(SHIP.pos) / 1000).toFixed(1);
   if (T.km !== km){ T.km = km; drawTitle(T, km); }
-  const a = 2 * zc * Math.tan(deg(camera.fov) / 2) * camera.aspect * (camera.aspect < 1 ? 0.5 : 0.335) * T.ar;   // 타이틀 폭 = 화면 폭의 1/3 (세로 화면은 1/2)
+  const a = 2 * zc * Math.tan(deg(camera.fov) / 2) * camera.aspect * (camera.aspect < 1 ? 0.5 : 0.335) * T.ar;
   T.m.scale.setScalar(a / T.ar);
   T.m.position.copy(l); T.m.position.y += 0.6 * a;
   T.m.rotation.set(0, Math.atan2(camera.position.x - T.m.position.x, camera.position.z - T.m.position.z), 0);
@@ -77263,9 +77156,8 @@ function renderTitle(){
 { const _cr = composer.render.bind(composer); composer.render = (...args) => { _cr(...args); renderTitle(); }; }
 const fadeEl = document.getElementById('fade');
 function cineOverlay(T){ fadeEl.style.opacity = (1 - clamp01(T / 2.5)).toFixed(3); }
-/* ---------- 루프 ---------- */
 function onResize(){
-  const pr = Math.min(devicePixelRatio, 2); renderer.setPixelRatio(pr); composer.setPixelRatio(pr);   // 화면 크기에 따라 해상도 상한이 바뀔 수 있다 (zeus-bridge.js)
+  const pr = Math.min(devicePixelRatio, 2); renderer.setPixelRatio(pr); composer.setPixelRatio(pr);
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight);
   grade.uniforms.uRes.value.set(innerWidth, innerHeight); setParticleScale();
@@ -77281,10 +77173,10 @@ function followEnvironment(t){
   sunLight.target.position.copy(shipRoot.position); sunLight.position.copy(shipRoot.position).addScaledVector(sunDir, 80);
   camera.getWorldDirection(camDir); camDir.y = 0; camDir.normalize();
   scene.fog.color.lerpColors(FOG_AWAY, FOG_SUN, ease(clamp01((camDir.x * sunDir.x + camDir.z * sunDir.z) / Math.hypot(sunDir.x, sunDir.z) * 0.5 + 0.5)));
-  const tf = 2 * Math.tan(deg(camera.fov) / 2) * camera.aspect / REF_ASPECT;   // 마커: 거리에 따라 크기가 달라진다 (최소·최대 크기는 화면 폭 기준)
-  const mkK = camera.aspect < 1 ? REF_ASPECT / camera.aspect : 1;   // 세로 화면: 화각이 넓어진 만큼 작아지지 않게 16:9 화면처럼 화면 높이 기준 크기로
-  const hideMk = !!(SHOTS[cine.shot] && SHOTS[cine.shot].noMarker) || (cine.T > MIS_W0 && cine.T < MIS_W1);   // 첫 발사 장면에서는 마커를 숨긴다
-  const mb = (SHOTS[cine.shot] && SHOTS[cine.shot].markBright) || 1;   // 항모 망원 장면: 마커를 더 밝게 (안개에 묻히지 않고 빛나게)
+  const tf = 2 * Math.tan(deg(camera.fov) / 2) * camera.aspect / REF_ASPECT;
+  const mkK = camera.aspect < 1 ? REF_ASPECT / camera.aspect : 1;
+  const hideMk = !!(SHOTS[cine.shot] && SHOTS[cine.shot].noMarker) || (cine.T > MIS_W0 && cine.T < MIS_W1);
+  const mb = (SHOTS[cine.shot] && SHOTS[cine.shot].markBright) || 1;
   if (markerMat.color.r !== mb){ markerMat.color.setScalar(mb); markerMat.fog = mb === 1; markerMat.needsUpdate = true; }
   for (const c of CINE_CELLS) if (c.marker && c.missile){ c.marker.visible = !!c.flight && !hideMk; sizeMarker(c.marker, c.missile.localToWorld(vC.set(0, 0, c.marker.position.z)), tf); c.marker.scale.multiplyScalar(mkK); }
 }
@@ -77307,23 +77199,18 @@ function step(rdt, render){
   smoke.update(dt); fire.update(dt); screen.update(dt);
   if (cine.ign === null && CINE_CELLS.some(c => c.flight && c.flight.ignited)) cine.ign = T;
   cineCamera(T, rdt);
-  holyFx.visible = zeusOnScreen();                     // Zeus가 화면에 없으면 깃털도 숨긴다
+  holyFx.visible = zeusOnScreen();
   followEnvironment(t);
   if (render){ cineOverlay(T); grade.uniforms.uTime.value = T; composer.render(); }
 }
-// 시작 위치로 함선을 옮긴 뒤 깃털을 그 자리에서 다시 준비
 stepShip(0, 0, 0); shipRoot.updateMatrixWorld(true);
 feathers.forEach(f => resetFeather(f, false));
-function seek(T){ while (cine.T < T) step(1 / 30, false); }        // 확인용: 주소 뒤에 ?t=초 를 붙이면 그 장면부터 시작
+function seek(T){ while (cine.T < T) step(1 / 30, false); }
 if (startAt > 0) seek(startAt);
-window.__cine = { cine, seek, frame: () => step(0, true), CINE_CELLS, SHIP, CARRIER, JETS, camera, title: TITLE, pause: v => paused = v };   // 확인용
+window.__cine = { cine, seek, frame: () => step(0, true), CINE_CELLS, SHIP, CARRIER, JETS, camera, title: TITLE, pause: v => paused = v };
 return { step, onResize, clock, composer, titleScene };
 }
-/* ========== build() 끝 ========== */
 
-/* ---------- 실행 · 다시보기 ----------
-   다시보기(zeus-bridge.js가 부르는 window.__zr)는 build()가 만든 것을 모두 치우고 build()를 다시 불러 첫 프레임 상태로 되돌린다.
-   모델·텍스처와 하늘·바다·구름·섬·햇빛은 그대로 다시 쓴다. */
 const BASE = new Set(scene.children), SHARED_GEO = new Set();
 const SHARED_TEX = new Set([shipA, shipN, shipM, misA, misN, misM, ...camoTex, entA, entN, entAl, f47A, f47N]);
 for (const p of [SHIP_FBX, MIS_FBX, ENT_FBX, F47_FBX]) p.traverse(o => { if (o.geometry) SHARED_GEO.add(o.geometry); });
@@ -77344,9 +77231,9 @@ function restart(){
   CUR.composer.dispose();
   CUR = build(0);
 }
-let paused = false;                                                // P: 일시정지 / 재개
+let paused = false;
 addEventListener('keydown', e => { if (e.code === 'KeyP') paused = !paused; });
-let CUR = build(+(new URLSearchParams(location.search).get('t') || 0));   // 확인용: 주소 뒤에 ?t=초 를 붙이면 그 장면부터 시작
+let CUR = build(+(new URLSearchParams(location.search).get('t') || 0));
 addEventListener('resize', () => CUR.onResize());
 window.__zr = restart;
 renderer.setAnimationLoop(() => {

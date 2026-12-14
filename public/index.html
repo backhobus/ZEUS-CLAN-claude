@@ -2825,8 +2825,10 @@ $('goHall').addEventListener('click',hall);
     cv.height=Math.max(1,Math.round(H*D));
     cx.setTransform(D,0,0,D,0,0);
   };
-  fit();addEventListener('resize',fit,{passive:true});
-  if(viewport)viewport.addEventListener('resize',fit,{passive:true});
+  let boltFitRaf=0;
+  const boltFitSoon=()=>{if(!boltFitRaf)boltFitRaf=requestAnimationFrame(()=>{boltFitRaf=0;fit();});};
+  fit();addEventListener('resize',boltFitSoon,{passive:true});
+  if(viewport)viewport.addEventListener('resize',boltFitSoon,{passive:true});
   const path=(x1,y1,x2,y2,off)=>{let p=[[x1,y1],[x2,y2]];for(;off>2;off/=2){const q=[p[0]];for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i];q.push([(a[0]+b[0])/2+(Math.random()-.5)*off,(a[1]+b[1])/2+(Math.random()-.5)*off*.35],b)}p=q}return p};
   function make(){
     const x=Math.random()*W,ex=x+(Math.random()-.5)*W*.25,ey=H*(.45+Math.random()*.5);

@@ -244,7 +244,8 @@ function fitBar(){
   }
 }
 function fitTop(){fitWho();fitBar();}
-window.addEventListener('resize',fitTop);
+var fitTopRaf=0;
+window.addEventListener('resize',function(){if(!fitTopRaf)fitTopRaf=requestAnimationFrame(function(){fitTopRaf=0;fitTop();});});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitTop);
 function isAdminRes(j){return !!(j&&j.email&&String(j.email).indexOf('uid:')!==0);}
 function enterApp(){
@@ -505,7 +506,7 @@ function textBlock(runs){
   var ed=document.createElement('div');ed.className='rt';ed.contentEditable='true';
   ed.setAttribute('role','textbox');ed.setAttribute('aria-multiline','true');ed.spellcheck=true;
   if(runs)fillRich(ed,runs);
-  ed.addEventListener('input',function(e){dirty=true;lastTA=ed;if(!e.isComposing){stripZw(ed);fitLines(ed);}updateEmpty(ed);refreshMoveButtons();});
+  ed.addEventListener('input',function(e){dirty=true;lastTA=ed;if(!e.isComposing){stripZw(ed);fitLines(ed);}updateEmpty(ed);refreshMoveButtonsSoon();});
   ed.addEventListener('compositionstart',function(){composing=true;});
   ed.addEventListener('compositionend',function(){composing=false;setTimeout(function(){stripZw(ed);fitLines(ed);},0);});
   ed.addEventListener('blur',function(){composing=false;});
@@ -948,7 +949,10 @@ function normalize(){
   refreshMoveButtons();
   updateUpState();
 }
+var moveBtnTimer=0;
+function refreshMoveButtonsSoon(){clearTimeout(moveBtnTimer);moveBtnTimer=setTimeout(refreshMoveButtons,150);}
 function refreshMoveButtons(){
+  clearTimeout(moveBtnTimer);moveBtnTimer=0;
   var arr=Array.from(blocksEl.children),n=arr.length;
   arr.forEach(function(k,i){
     if(k._b.t==='text')return;
@@ -1498,7 +1502,8 @@ $('addHr').addEventListener('click',function(){openHrMenu(null);});
     var off=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);
     tools.style.transform=off>40?'translateY(-'+off+'px)':'';
   };
-  vv.addEventListener('resize',place);vv.addEventListener('scroll',place);
+  var placeRaf=0,placeSoon=function(){if(!placeRaf)placeRaf=requestAnimationFrame(function(){placeRaf=0;place();});};
+  vv.addEventListener('resize',placeSoon);vv.addEventListener('scroll',placeSoon);
 })();
 $('addImg').addEventListener('click',function(){$('fileImg').click();});
 $('addVid').addEventListener('click',function(){$('fileVid').click();});

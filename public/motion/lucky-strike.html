@@ -454,7 +454,8 @@ function frame(now){const dt=Math.min((now-last)/1000,.05);last=now;
 
 const setPlay=v=>{playing=v};window.__zr=()=>{t=0;setPlay(true)};
 addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();if(!playing&&t>=WEND)t=0;setPlay(!playing)}else if(e.key==='r'){t=0;setPlay(true)}});
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);composer.setSize(innerWidth,innerHeight)});
+let resizeRaf=0;
+addEventListener('resize',()=>{if(resizeRaf)return;resizeRaf=requestAnimationFrame(()=>{resizeRaf=0;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);composer.setSize(innerWidth,innerHeight)});});
 requestAnimationFrame(frame);
 </script>
 </body>
