@@ -39,6 +39,7 @@ textarea.ca-field{min-height:110px;resize:vertical;line-height:1.5}
 .ca-file{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .ca-pick{height:44px;padding:0 16px;border-radius:12px;border:1.5px dashed rgba(233,196,106,.5);background:transparent;color:#f2cf5a;font:700 14px 'Noto Sans KR',sans-serif;cursor:pointer}
 .ca-pick:disabled{opacity:.45;cursor:default}
+.ca-pick[hidden]{display:none}
 .ca-thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .ca-thumbs:empty{display:none}
 .ca-thumb{position:relative;width:74px;height:74px;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.12);background:#0d1017}

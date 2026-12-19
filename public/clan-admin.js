@@ -265,8 +265,7 @@
         t.appendChild(x);box.appendChild(t);
       });
       $(btnId).disabled=items.length>=max;
-      $(btnId).textContent=max===1&&items.length?'사진 바꾸기':'사진 선택';
-      if(max===1)$(btnId).disabled=false;
+      $(btnId).hidden=max===1&&items.length>0;
     }
     $(btnId).addEventListener('click',function(){$(inputId).click();});
     $(inputId).addEventListener('change',function(){
@@ -343,7 +342,7 @@
   function showPrefill(){
     var p=$('caJoinPre'),on=!!prefill&&cleanUid($('caJoinUid').value)===prefill.uid;
     p.hidden=!on;
-    if(on)p.textContent='가입신청서 최근 신청자: '+prefill.nick+(prefill.at?' · '+prefill.at:'');
+    if(on){var md=/^\d{4}-(\d{2})-(\d{2})/.exec(prefill.at||'');p.textContent='최근 신청자: '+prefill.nick+(md?' · '+md[1]+'/'+md[2]:'');}
   }
   function setPrefill(item){prefill=item||null;showPrefill();}
   function joinFresh(){
@@ -387,7 +386,7 @@
           {label:'닉네임',value:n.name,warn:n.krw?'':'대한민국 계정이 아닙니다.',edit:'caJoinUid'},
           {label:'UID',value:uid,edit:'caJoinUid'},
           {label:'나이',value:age+'세',edit:'caJoinAge'},
-          {label:'인게임 프로필',value:thumbs(joinPics.urls()),edit:'caJoinPick'}
+          {label:'인게임 프로필',value:thumbs(joinPics.urls()),edit:'caJoinThumbs'}
         ],
         btn:'신규 등록하기',
         submit:function(btn,ferr){
