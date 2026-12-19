@@ -69,7 +69,7 @@ var COARSE=(window.matchMedia&&matchMedia('(pointer:coarse)').matches)||/Android
 function limitInput(f,max,clean){
   f.removeAttribute('maxlength');
   f.addEventListener('beforeinput',function(e){
-    if(String(e.inputType||'').indexOf('insert')!==0||e.isComposing)return;
+    var t=String(e.inputType||'');if(t.indexOf('insert')!==0||t==='insertLineBreak'||t==='insertParagraph'||e.isComposing)return;
     var sel=(f.selectionEnd||0)-(f.selectionStart||0);
     if(f.value.length-sel>=max){e.preventDefault();if(COARSE)f.blur();}
   });

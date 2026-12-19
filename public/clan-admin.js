@@ -19,6 +19,7 @@
     clan_undo_forbidden:'다른 관리자가 처리한 기록은 되돌릴 수 없어요.',
     clan_undo_done:'이미 되돌린 기록이에요.',
     clan_undo_changed:'시트가 그 사이 바뀌어 되돌릴 수 없어요.',
+    clan_black_dup:'같은 내용이 이미 등록되어 있어요. 처리 기록을 확인해 주세요.',
     invalid_image:'이미지 파일만 올릴 수 있어요.',
     image_too_large:'사진이 너무 커요. 8MB 이하로 올려 주세요.',
     invalid:'입력한 내용을 확인해 주세요.',
@@ -134,7 +135,7 @@
     tab=t;
     Array.prototype.forEach.call(root.querySelectorAll('.ca-tab'),function(b){b.setAttribute('aria-selected',b.dataset.tab===t?'true':'false');});
     Array.prototype.forEach.call(root.querySelectorAll('.ca-panel'),function(p){p.hidden=p.dataset.panel!==t;});
-    if(t==='log')loadLog(true);
+    if(t==='log')loadLog();
   }
   Array.prototype.forEach.call(root.querySelectorAll('.ca-tab'),function(b){b.addEventListener('click',function(){show(b.dataset.tab);});});
 
@@ -308,6 +309,27 @@
     if(!focusId)return;
     setTimeout(function(){var f=$(focusId);if(!f)return;try{f.scrollIntoView({block:'center'});f.focus({preventScroll:true});}catch(e){}},30);
   }
+  var finalAt=0;
+  document.addEventListener('keydown',function(e){
+    if(!isOpen||e.key!=='Enter'||e.isComposing||e.keyCode===229||e.repeat||e.shiftKey||e.ctrlKey||e.altKey||e.metaKey)return;
+    if(!$('caModal').hidden)return;
+    var t=e.target;
+    if(t&&t!==document.body&&!root.contains(t))return;
+    if(t&&/^(TEXTAREA|BUTTON|A)$/.test(t.tagName))return;
+    var form=root.querySelector('form.ca-panel:not([hidden])');
+    if(!form)return;
+    e.preventDefault();
+    if(sending)return;
+    var fin=form.querySelector('.ca-final');
+    if(!fin.hidden){
+      if(Date.now()-finalAt<700)return;
+      var go=fin.querySelector('.ca-go');
+      if(go&&!go.disabled)go.click();
+      return;
+    }
+    if(typeof form.requestSubmit==='function')form.requestSubmit();
+    else form.dispatchEvent(new Event('submit',{cancelable:true}));
+  });
   function finalView(form,o){
     var fin=form.querySelector('.ca-final');fin.textContent='';
     var back=el('button','ca-edit-btn ca-final-back','← 돌아가기');back.type='button';
@@ -334,6 +356,7 @@
     var btn=el('button','ca-btn ca-go'+(o.danger?' danger':''),o.btn);btn.type='button';
     btn.addEventListener('click',function(){if(sending)return;err.textContent='';o.submit(btn,err);});
     fin.appendChild(btn);
+    finalAt=Date.now();
     form.querySelector('.ca-edit').hidden=true;fin.hidden=false;form.classList.add('is-final');
     scrollTop();
   }
@@ -395,7 +418,7 @@
           function send(force){
             body.force=!!force;
             return call('clanJoin',body).then(function(j){
-              if(j.ok){busy(btn,false);resetJoin();logStale=true;toast('신규 등록했어요.');loadApplicant();return;}
+              if(j.ok){busy(btn,false);resetJoin();toast('신규 등록했어요.');loadApplicant();return;}
               if(j.error==='clan_banned_confirm'){
                 return ask({msg:'추방된 유저입니다.',sub:'등록하면 이 UID의 예전 추방 기록도 모두 가입으로 바뀌어요.',yes:'등록하기',no:'취소하기'}).then(function(go){
                   if(go)return send(true);
@@ -442,7 +465,7 @@
           busy(btn,true);
           call('clanLeave',{uid:uid}).then(function(j){
             busy(btn,false);
-            if(j.ok){resetLeave();logStale=true;toast('탈퇴 처리했어요.');return;}
+            if(j.ok){resetLeave();toast('탈퇴 처리했어요.');return;}
             fail(j,ferr);
           });
         }
@@ -465,21 +488,25 @@
       if(!f.ok){fail(f,err);return;}
       if(!n.ok){err.textContent=NICK_FAIL;return;}
       var change=f.found&&(f.counts['가입']||f.counts['탈퇴']);
+      var rows=[
+        {label:'닉네임',value:n.name,warn:n.krw?'':'대한민국 계정이 아닙니다.',edit:'caBlackUid'},
+        {label:'UID',value:uid,edit:'caBlackUid'}
+      ];
+      if(f.black>0)rows.push({label:'기존 블랙리스트 기록',value:f.black+'건',warn:'ZEUS BLACK에 이 UID 기록이 이미 있어요.'});
+      rows.push(
+        {label:'사유',value:reasons.join(', '),edit:'caReasons'},
+        {label:'상세 내용',value:detail||'없음',edit:'caBlackDetail'},
+        {label:'스크린샷',value:thumbs(blackPics.urls()),edit:'caBlackPick'}
+      );
       finalView(form,{
         note:change?'ZEUS REGISTRATION에 기록된 '+(f.nick||'이 UID')+' 클랜원의 현황이 모두 추방으로 바뀌고, 디스코드와 관리자 알림이 전송돼요.':'ZEUS REGISTRATION에 가입·탈퇴 기록이 없어 현황 변경과 알림 없이 ZEUS BLACK에만 기록돼요.',
-        rows:[
-          {label:'닉네임',value:n.name,warn:n.krw?'':'대한민국 계정이 아닙니다.',edit:'caBlackUid'},
-          {label:'UID',value:uid,edit:'caBlackUid'},
-          {label:'사유',value:reasons.join(', '),edit:'caReasons'},
-          {label:'상세 내용',value:detail||'없음',edit:'caBlackDetail'},
-          {label:'스크린샷',value:thumbs(blackPics.urls()),edit:'caBlackPick'}
-        ],
+        rows:rows,
         btn:'블랙리스트 등록하기',danger:true,
         submit:function(btn,ferr){
           busy(btn,true);
           call('clanBlack',{nick:n.name,uid:uid,reasons:reasons,detail:detail,images:blackPics.list()}).then(function(j){
             busy(btn,false);
-            if(j.ok){resetBlack();logStale=true;toast(j.alert?'블랙 처리하고 알림을 보냈어요.':'블랙리스트에 등록했어요.');return;}
+            if(j.ok){resetBlack();toast(j.alert?'블랙 처리하고 알림을 보냈어요.':'블랙리스트에 등록했어요.');return;}
             fail(j,ferr);
           });
         }
@@ -487,15 +514,14 @@
     });
   });
 
-  var logStale=true,logSeq=0;
-  function loadLog(force){
-    if(!logStale&&!force)return;
+  var logSeq=0;
+  function loadLog(){
     var seq=++logSeq,box=$('caLog');
     box.textContent='';box.appendChild(el('li','ca-empty','불러오는 중…'));
     call('clanLog').then(function(j){
       if(seq!==logSeq)return;
       if(!j.ok){box.textContent='';box.appendChild(el('li','ca-empty',errText(j)));fail(j);return;}
-      logStale=false;drawLog(j.items||[]);
+      drawLog(j.items||[]);
     });
   }
   function drawLog(items){
@@ -527,7 +553,7 @@
       b.disabled=true;b.textContent='처리 중…';
       call('clanUndo',{id:it.id}).then(function(j){
         if(j.ok){drawLog(j.items||[]);toast('되돌렸어요.');return;}
-        fail(j);loadLog(true);
+        fail(j);loadLog();
       });
     });
   }
@@ -542,7 +568,7 @@
   }
   function open(){
     if(isOpen)return;
-    isOpen=true;lastFocus=document.activeElement;setWho();logStale=true;loadApplicant();
+    isOpen=true;lastFocus=document.activeElement;setWho();loadApplicant();
     root.classList.add('open');root.setAttribute('aria-hidden','false');document.body.classList.add('clan-open');
     try{history.pushState({[STATE]:true},'',location.href);}catch(e){}
     setTimeout(function(){if(isOpen&&window.__zeusHomeHold)window.__zeusHomeHold(true);},400);
