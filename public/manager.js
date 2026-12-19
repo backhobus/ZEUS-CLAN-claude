@@ -170,6 +170,8 @@
     closeNow();
   }
   window.addEventListener('popstate',function(e){
+    var clan=window.__zeusClan;
+    if(clan&&clan.isOpen()){e.stopImmediatePropagation();clan.onPop();return;}
     if(!isOpen)return;
     e.stopImmediatePropagation();
     closeNow();
@@ -190,9 +192,28 @@
     send(cur,document.hidden?'pause':'play');
   });
 
+  function isAdmin(){
+    try{var s=JSON.parse(localStorage.getItem('zeusFaqMember')||'null');return !!(s&&typeof s.token==='string'&&s.isAdmin);}catch(e){return false;}
+  }
+  var clanWait=null;
+  function load(tag,attrs){
+    return new Promise(function(res,rej){
+      var n=document.createElement(tag);Object.keys(attrs).forEach(function(k){n[k]=attrs[k];});
+      n.onload=function(){res();};n.onerror=function(){n.remove();rej(new Error('load'));};
+      document.head.appendChild(n);
+    });
+  }
+  function openClan(){
+    if(window.__zeusClan){window.__zeusClan.open();return;}
+    if(!clanWait){
+      clanWait=Promise.all([load('link',{rel:'stylesheet',href:'clan-admin.css'}),load('script',{src:'clan-admin.js'})])
+        .catch(function(e){clanWait=null;throw e;});
+    }
+    clanWait.then(function(){if(window.__zeusClan)window.__zeusClan.open();},function(){open();});
+  }
   function bind(){
     var btn=document.getElementById('goManager');
-    if(btn)btn.addEventListener('click',open);
+    if(btn)btn.addEventListener('click',function(){if(isAdmin())openClan();else open();});
   }
   if(document.getElementById('goManager'))bind();
   else document.addEventListener('DOMContentLoaded',bind,{once:true});

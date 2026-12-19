@@ -13,10 +13,12 @@ const ACTIONS = new Set([
   'login', 'firstPassword', 'code', 'resend', 'changePassword', 'me', 'logout',
   'list', 'get', 'uploadImage', 'videoStart', 'touch', 'discard', 'save', 'delete',
   'draftList', 'draftGet', 'draftSave', 'draftDelete', 'draftAll', 'draftPeek', 'adminLog', 'pin', 'unpin',
-  'commentList', 'commentAdd', 'commentEdit', 'commentDelete', 'like', 'notis', 'notiRead'
+  'commentList', 'commentAdd', 'commentEdit', 'commentDelete', 'like', 'notis', 'notiRead',
+  'clanFind', 'clanJoin', 'clanLeave', 'clanBlack', 'clanLog', 'clanUndo'
 ]);
 const FIELDS = ['token', 'id', 'ids', 'clientId', 'draftId', 'title', 'blocks', 'mime', 'data', 'name', 'size', 'base', 'session', 'force', 'check', 'end', 'revive',
-  'uid', 'password', 'newPassword', 'confirm', 'changeToken', 'codeToken', 'code', 'commentId', 'parentId', 'text', 'on', 'view'];
+  'uid', 'password', 'newPassword', 'confirm', 'changeToken', 'codeToken', 'code', 'commentId', 'parentId', 'text', 'on', 'view',
+  'nick', 'age', 'image', 'images', 'reasons', 'detail'];
 const VIDEO_CHUNK = 16 * 1024 * 1024;
 const HANDLE_TTL_MS = 6 * 60 * 60 * 1000;
 const MAX_BODY = 40 * 1024 * 1024;
@@ -105,11 +107,14 @@ async function lookupNick(env, uid) {
   }
 }
 
-async function attachNick(env, result) {
+async function attachNick(env, result, token) {
+  const fresh = result.nickToday === true;
+  delete result.nickToday;
+  if (fresh) return result;
   const nick = await lookupNick(env, String(result.uid || ''));
   if (!nick) return result;
   try {
-    const saved = await callScript(env, { faqAction: 'memberNick', token: result.token, nick });
+    const saved = await callScript(env, { faqAction: 'memberNick', token, nick });
     if (saved.ok === true && saved.nick) result.nick = saved.nick;
   } catch (error) { }
   return result;
@@ -160,8 +165,12 @@ export async function onRequestPost({ request, env }) {
       return json({ ok: true, handle, size: result.size, chunkSize: VIDEO_CHUNK });
     }
     if (result.ok === true && result.token && (payload.action === 'login' || payload.action === 'firstPassword')) {
-      return json(await attachNick(env, result));
+      return json(await attachNick(env, result, result.token));
     }
+    if (result.ok === true && payload.action === 'me' && result.member === true && result.nickToday === false) {
+      return json(await attachNick(env, result, String(payload.token || '')));
+    }
+    if (result.ok === true) delete result.nickToday;
     if (result.ok === true) return json(result);
     return json(result, STATUS[result.error] || 400);
   } catch (error) {

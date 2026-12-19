@@ -810,7 +810,7 @@
     $('fqWrite').textContent=session.isSuper||session.isAdmin?'글쓰기 · 글 관리':'글쓰기 · 내 글 관리';
   }
   var notis=[],notiSeq=0;
-  var NOTI_TEXT={comment:'님이 내 글에 댓글을 남겼어요.',postReply:'님이 내 글에 답글을 남겼어요.',reply:'님이 내 댓글에 답글을 남겼어요.'};
+  var NOTI_TEXT={comment:'님이 내 글에 댓글을 남겼어요.',postReply:'님이 내 글에 답글을 남겼어요.',reply:'님이 내 댓글에 답글을 남겼어요.',black:' 클랜원이 블랙 처리 되었습니다.'};
   function setBadge(n){
     var b=$('fqBadge');b.hidden=!n;b.textContent=n>99?'99+':String(n);
     $('fqBell').setAttribute('aria-label',n?'알림, 안 읽은 알림 '+n+'개':'알림');
@@ -835,7 +835,7 @@
       var it=el('button','fq-noti-item'+(n.read?'':' new'));it.type='button';
       var line=el('p','fq-noti-line');line.appendChild(el('b',null,n.nick||''));line.appendChild(document.createTextNode(NOTI_TEXT[n.kind]||'님이 댓글을 남겼어요.'));
       it.appendChild(line);
-      it.appendChild(el('p','fq-noti-title',n.title||''));
+      it.appendChild(el('p','fq-noti-title',n.kind==='black'?'UID '+(n.title||''):n.title||''));
       if(n.text)it.appendChild(el('p','fq-noti-text',n.text));
       it.appendChild(el('time','fq-noti-time',fmtTime(n.at)));
       it.addEventListener('click',function(){
@@ -844,6 +844,7 @@
           call('notiRead',{ids:[n.id]}).then(function(j){if(j.ok&&Array.isArray(j.items)){notis=j.items;setBadge(Number(j.unread)||0);}});
         }
         closeNoti();
+        if(n.kind==='black')return;
         var p=(posts||[]).filter(function(x){return x.id===n.postId;})[0]||{id:n.postId};
         openDetail(p,{focus:n.id});
       });
