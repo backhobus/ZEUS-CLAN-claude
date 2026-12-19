@@ -81,7 +81,7 @@
   });
   function whenCalm(cb){
     var wait=function(){
-      if(isOpen){setTimeout(wait,1000);return;}
+      if(isOpen||(window.__zeusClan&&window.__zeusClan.isOpen())){setTimeout(wait,1000);return;}
       var quiet=Date.now()-lastInput;
       if(quiet<1200){setTimeout(wait,1200-quiet);return;}
       idle(function(){cb();},{timeout:1500});

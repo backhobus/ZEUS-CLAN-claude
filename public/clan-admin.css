@@ -51,7 +51,7 @@ textarea.ca-field{min-height:110px;resize:vertical;line-height:1.5}
 .ca-err{margin:12px 0 0;font-size:14px;color:#ff6b6b;min-height:1em}
 .ca-err:empty{display:none}
 .ca-edit[hidden],.ca-final[hidden]{display:none}
-.ca-prefill{margin:0 0 14px;padding:10px 12px;border:1px solid rgba(233,196,106,.18);border-radius:9px;background:rgba(0,0,0,.16);color:#9aa3b5;font-size:12.5px;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
+.ca-prefill{margin:10px 0 0;padding:10px 12px;border:1px solid rgba(233,196,106,.18);border-radius:9px;background:rgba(0,0,0,.16);color:#9aa3b5;font-size:12.5px;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
 .ca-prefill[hidden]{display:none}
 .ca-age{position:relative;padding:0 22px;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:0;--p:0}
 #clanAdmin .age-inner{position:relative;height:28px;margin-top:54px}

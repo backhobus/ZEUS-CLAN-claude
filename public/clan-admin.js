@@ -62,14 +62,14 @@
         '<button class="ca-tab" type="button" role="tab" data-tab="log">처리 기록</button>'+
       '</div>'+
       '<form class="ca-panel" data-panel="join" id="caJoin" novalidate><div class="ca-edit">'+
-        '<p class="ca-prefill" id="caJoinPre" hidden></p><label class="ca-label" for="caJoinUid">UID</label><input class="ca-field uid" id="caJoinUid" '+UID_ATTR+'>'+
+        '<label class="ca-label" for="caJoinUid">UID</label><input class="ca-field uid" id="caJoinUid" '+UID_ATTR+'><p class="ca-prefill" id="caJoinPre" hidden></p>'+
         '<span class="ca-label" id="caJoinAgeL">나이</span><div class="ca-age" id="caJoinAge" role="slider" tabindex="0" aria-labelledby="caJoinAgeL"></div>'+
         '<span class="ca-label">인게임 프로필</span><div class="ca-file"><button class="ca-pick" type="button" id="caJoinPick">사진 선택</button></div>'+
         '<input type="file" id="caJoinFile" accept="image/*" hidden><div class="ca-thumbs" id="caJoinThumbs"></div>'+
         '<p class="ca-err" id="caJoinErr" role="alert"></p><button class="ca-btn" type="submit">다음</button>'+
       '</div><div class="ca-final" hidden></div></form>'+
       '<form class="ca-panel" data-panel="leave" id="caLeave" novalidate hidden><div class="ca-edit">'+
-        '<input class="ca-field uid" id="caLeaveUid" placeholder="UID" aria-label="UID" '+UID_ATTR+'>'+
+        '<label class="ca-label" for="caLeaveUid">UID</label><input class="ca-field uid" id="caLeaveUid" '+UID_ATTR+'>'+
         '<p class="ca-err" id="caLeaveErr" role="alert"></p><button class="ca-btn" type="submit">다음</button>'+
       '</div><div class="ca-final" hidden></div></form>'+
       '<form class="ca-panel" data-panel="black" id="caBlack" novalidate hidden><div class="ca-edit">'+
@@ -81,7 +81,7 @@
         '<p class="ca-err" id="caBlackErr" role="alert"></p><button class="ca-btn" type="submit">다음</button>'+
       '</div><div class="ca-final" hidden></div></form>'+
       '<section class="ca-panel" data-panel="log" hidden>'+
-        '<div class="ca-logtop"><p>최근 7일 · 되돌리기는 24시간 내 가능</p><button class="ca-small" type="button" id="caLogReload">새로고침</button></div>'+
+        '<div class="ca-logtop"><p>최근 7일 · 되돌리기는 24시간 내 가능</p></div>'+
         '<ul class="ca-log" id="caLog"></ul>'+
       '</section>'+
     '</div></div>'+
@@ -134,7 +134,7 @@
     tab=t;
     Array.prototype.forEach.call(root.querySelectorAll('.ca-tab'),function(b){b.setAttribute('aria-selected',b.dataset.tab===t?'true':'false');});
     Array.prototype.forEach.call(root.querySelectorAll('.ca-panel'),function(p){p.hidden=p.dataset.panel!==t;});
-    if(t==='log')loadLog();
+    if(t==='log')loadLog(true);
   }
   Array.prototype.forEach.call(root.querySelectorAll('.ca-tab'),function(b){b.addEventListener('click',function(){show(b.dataset.tab);});});
 
@@ -491,7 +491,7 @@
   function loadLog(force){
     if(!logStale&&!force)return;
     var seq=++logSeq,box=$('caLog');
-    if(!box.children.length){box.textContent='';box.appendChild(el('li','ca-empty','불러오는 중…'));}
+    box.textContent='';box.appendChild(el('li','ca-empty','불러오는 중…'));
     call('clanLog').then(function(j){
       if(seq!==logSeq)return;
       if(!j.ok){box.textContent='';box.appendChild(el('li','ca-empty',errText(j)));fail(j);return;}
@@ -531,7 +531,6 @@
       });
     });
   }
-  $('caLogReload').addEventListener('click',function(){loadLog(true);});
 
   var isOpen=false,lastFocus=null;
   function setWho(){
