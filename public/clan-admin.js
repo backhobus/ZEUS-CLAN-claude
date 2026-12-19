@@ -27,7 +27,7 @@
     busy:'다른 처리가 진행 중이에요. 잠시 뒤 다시 시도해 주세요.',
     network:'인터넷 연결을 확인해 주세요.'
   };
-  var NICK_FAIL='닉네임을 확인할 수 없어요. 잠시 뒤 다시 조회해 주세요.';
+  var NICK_FAIL='닉네임을 확인할 수 없어요.';
   var WHY={clan_undo_expired:'24시간 지남',clan_undo_forbidden:'다른 관리자',clan_undo_done:'되돌림'};
   var ICON_BACK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
   var UID_ATTR='maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false"';
@@ -56,27 +56,24 @@
     '<div class="ca-scroll" id="caScroll"><header class="ca-head"><h1 class="ca-title">클랜원 관리</h1><p class="ca-who" id="caWho" hidden></p></header>'+
     '<div class="ca-wrap">'+
       '<div class="ca-tabs" role="tablist">'+
-        '<button class="ca-tab" type="button" role="tab" data-tab="join">신규 등록</button>'+
-        '<button class="ca-tab" type="button" role="tab" data-tab="leave">탈퇴 등록</button>'+
+        '<button class="ca-tab" type="button" role="tab" data-tab="join">신규 클랜원</button>'+
+        '<button class="ca-tab" type="button" role="tab" data-tab="leave">탈퇴 클랜원</button>'+
         '<button class="ca-tab" type="button" role="tab" data-tab="black">블랙리스트</button>'+
         '<button class="ca-tab" type="button" role="tab" data-tab="log">처리 기록</button>'+
       '</div>'+
       '<form class="ca-panel" data-panel="join" id="caJoin" novalidate><div class="ca-edit">'+
-        '<label class="ca-label" for="caJoinUid">UID</label><input class="ca-field uid" id="caJoinUid" '+UID_ATTR+'>'+
-        '<span class="ca-label">닉네임 <small>UID로 자동 조회</small></span><div class="ca-nick" id="caJoinNick" aria-live="polite"></div>'+
+        '<p class="ca-prefill" id="caJoinPre" hidden></p><label class="ca-label" for="caJoinUid">UID</label><input class="ca-field uid" id="caJoinUid" '+UID_ATTR+'>'+
         '<span class="ca-label" id="caJoinAgeL">나이</span><div class="ca-age" id="caJoinAge" role="slider" tabindex="0" aria-labelledby="caJoinAgeL"></div>'+
         '<span class="ca-label">인게임 프로필</span><div class="ca-file"><button class="ca-pick" type="button" id="caJoinPick">사진 선택</button></div>'+
         '<input type="file" id="caJoinFile" accept="image/*" hidden><div class="ca-thumbs" id="caJoinThumbs"></div>'+
         '<p class="ca-err" id="caJoinErr" role="alert"></p><button class="ca-btn" type="submit">다음</button>'+
       '</div><div class="ca-final" hidden></div></form>'+
       '<form class="ca-panel" data-panel="leave" id="caLeave" novalidate hidden><div class="ca-edit">'+
-        '<label class="ca-label" for="caLeaveUid">UID</label><input class="ca-field uid" id="caLeaveUid" '+UID_ATTR+'>'+
-        '<p class="ca-hint">그 UID로 기록된 모든 줄의 현황이 탈퇴로 바뀌고, 로그인된 기기는 바로 로그아웃돼요.</p>'+
+        '<input class="ca-field uid" id="caLeaveUid" placeholder="UID" aria-label="UID" '+UID_ATTR+'>'+
         '<p class="ca-err" id="caLeaveErr" role="alert"></p><button class="ca-btn" type="submit">다음</button>'+
       '</div><div class="ca-final" hidden></div></form>'+
       '<form class="ca-panel" data-panel="black" id="caBlack" novalidate hidden><div class="ca-edit">'+
         '<label class="ca-label" for="caBlackUid">UID</label><input class="ca-field uid" id="caBlackUid" '+UID_ATTR+'>'+
-        '<span class="ca-label">닉네임 <small>UID로 자동 조회</small></span><div class="ca-nick" id="caBlackNick" aria-live="polite"></div>'+
         '<span class="ca-label">사유 <small>여러 개 선택</small></span><div class="ca-reasons" id="caReasons"></div>'+
         '<label class="ca-label" for="caBlackDetail">상세 내용 <small>(선택)</small></label><textarea class="ca-field" id="caBlackDetail" maxlength="1000"></textarea>'+
         '<span class="ca-label">스크린샷 <small>(선택, 최대 5장)</small></span><div class="ca-file"><button class="ca-pick" type="button" id="caBlackPick">사진 선택</button></div>'+
@@ -141,52 +138,14 @@
   }
   Array.prototype.forEach.call(root.querySelectorAll('.ca-tab'),function(b){b.addEventListener('click',function(){show(b.dataset.tab);});});
 
-  function nickBox(inputId,boxId){
-    var inp=$(inputId),box=$(boxId),st={uid:'',state:'idle',name:'',krw:true,seq:0,p:null},timer=0;
-    function draw(){
-      box.textContent='';
-      var v=el('span','ca-nick-v');
-      if(st.state==='ok')v.textContent=st.name;
-      else if(st.state==='loading'){v.className+=' muted';v.textContent='확인 중...';}
-      else if(st.state==='fail'){v.className+=' bad';v.textContent='닉네임을 확인할 수 없어요';}
-      else{v.className+=' muted';v.textContent='UID를 입력하면 자동으로 조회돼요.';}
-      box.appendChild(v);
-      if(st.state==='ok'&&!st.krw)box.appendChild(el('span','ca-nick-warn','대한민국 계정이 아닙니다.'));
-      if(st.state==='fail'){
-        var b=el('button','ca-small','다시 조회');b.type='button';
-        b.addEventListener('click',function(){start(st.uid,true);});
-        box.appendChild(b);
-      }
-    }
-    function start(uid,force){
-      if(!force&&uid===st.uid&&st.state!=='idle'&&st.state!=='fail')return st.p;
-      var seq=++st.seq;st.uid=uid;st.name='';
-      if(!uidOk(uid)){st.state='idle';st.p=null;draw();return null;}
-      st.state='loading';draw();
-      var ctl=typeof AbortController==='function'?new AbortController():null,t=setTimeout(function(){if(ctl)ctl.abort();},45000);
-      st.p=fetch(NICK_API+'?id='+encodeURIComponent(uid),{cache:'no-store',signal:ctl?ctl.signal:undefined})
-        .then(function(r){return r.json().then(function(d){if(!r.ok||!d||!d.name)throw new Error('nick');return d;});})
-        .then(function(d){if(seq!==st.seq)return;st.state='ok';st.name=String(d.name);st.krw=d.krw===true;},function(){if(seq!==st.seq)return;st.state='fail';})
-        .then(function(){clearTimeout(t);if(seq===st.seq)draw();});
-      return st.p;
-    }
-    inp.addEventListener('input',function(){
-      clearTimeout(timer);
-      var u=cleanUid(inp.value);
-      if(u===st.uid)return;
-      if(!uidOk(u)){start(u);return;}
-      timer=setTimeout(function(){start(cleanUid(inp.value));},500);
-    });
-    inp.addEventListener('change',function(){clearTimeout(timer);start(cleanUid(inp.value));});
-    draw();
-    return {
-      ready:function(){
-        clearTimeout(timer);
-        var u=cleanUid(inp.value);
-        return Promise.resolve(start(u)).then(function(){return st.uid===u&&st.state==='ok'?{ok:true,name:st.name,krw:st.krw}:{ok:false};});
-      },
-      reset:function(){clearTimeout(timer);st.seq++;st.uid='';st.state='idle';st.name='';st.p=null;draw();}
-    };
+  var nickCache={};
+  function findNick(uid){
+    if(nickCache[uid])return Promise.resolve(nickCache[uid]);
+    var ctl=typeof AbortController==='function'?new AbortController():null,t=setTimeout(function(){if(ctl)ctl.abort();},45000);
+    return fetch(NICK_API+'?id='+encodeURIComponent(uid),{cache:'no-store',signal:ctl?ctl.signal:undefined})
+      .then(function(r){return r.json().then(function(d){if(!r.ok||!d||!d.name)throw new Error('nick');return d;});})
+      .then(function(d){var n={ok:true,name:String(d.name),krw:d.krw===true};nickCache[uid]=n;return n;},function(){return {ok:false};})
+      .then(function(n){clearTimeout(t);return n;});
   }
 
   function ageSlider(id,min,max,start){
@@ -329,8 +288,6 @@
   }
   var joinPics=picker('caJoinPick','caJoinFile','caJoinThumbs',1,'caJoinErr');
   var blackPics=picker('caBlackPick','caBlackFile','caBlackThumbs',MAX_SHOTS,'caBlackErr');
-  var joinNick=nickBox('caJoinUid','caJoinNick');
-  var blackNick=nickBox('caBlackUid','caBlackNick');
   var joinAge=ageSlider('caJoinAge',AGE_MIN,AGE_MAX,AGE_MIN);
 
   var sending=false;
@@ -382,11 +339,37 @@
     scrollTop();
   }
 
+  var prefill=null,applicantSeq=0;
+  function showPrefill(){
+    var p=$('caJoinPre'),on=!!prefill&&cleanUid($('caJoinUid').value)===prefill.uid;
+    p.hidden=!on;
+    if(on)p.textContent='가입신청서 최근 신청자: '+prefill.nick+(prefill.at?' · '+prefill.at:'');
+  }
+  function setPrefill(item){prefill=item||null;showPrefill();}
+  function joinFresh(){
+    return !$('caJoinUid').value.trim()&&!joinPics.count()&&joinAge.value()===AGE_MIN&&!$('caJoin').querySelector('.ca-edit').hidden;
+  }
+  function loadApplicant(){
+    var seq=++applicantSeq;
+    call('clanApplicant').then(function(j){
+      if(seq!==applicantSeq||!j||!j.ok||!j.item||!j.item.uid||!joinFresh())return;
+      var it=j.item,age=parseInt(it.age,10);
+      $('caJoinUid').value=it.uid;
+      if(isFinite(age))joinAge.set(age);
+      setPrefill({uid:it.uid,nick:String(it.nick||''),at:String(it.at||'')});
+    });
+  }
+  $('caJoinUid').addEventListener('input',showPrefill);
+  function joinNickFor(uid){
+    if(prefill&&prefill.uid===uid&&prefill.nick)return Promise.resolve({ok:true,name:prefill.nick,krw:true});
+    return findNick(uid);
+  }
+
   function resetJoin(){
-    var form=$('caJoin');form.reset();joinNick.reset();joinPics.reset();joinAge.set(AGE_MIN);$('caJoinErr').textContent='';backToEdit(form);
+    var form=$('caJoin');form.reset();joinPics.reset();joinAge.set(AGE_MIN);$('caJoinErr').textContent='';setPrefill(null);backToEdit(form);
   }
   function resetLeave(){var form=$('caLeave');form.reset();$('caLeaveErr').textContent='';backToEdit(form);}
-  function resetBlack(){var form=$('caBlack');form.reset();blackNick.reset();blackPics.reset();$('caBlackErr').textContent='';backToEdit(form);}
+  function resetBlack(){var form=$('caBlack');form.reset();blackPics.reset();$('caBlackErr').textContent='';backToEdit(form);}
 
   $('caJoin').addEventListener('submit',function(e){
     e.preventDefault();if(sending)return;
@@ -395,7 +378,7 @@
     if(!uidOk(uid)){err.textContent=MSG.clan_invalid_uid;return;}
     if(!joinPics.count()){err.textContent=MSG.clan_need_image;return;}
     busy(next,true,'닉네임 확인 중…');
-    joinNick.ready().then(function(n){
+    joinNickFor(uid).then(function(n){
       busy(next,false);
       if(!n.ok){err.textContent=NICK_FAIL;return;}
       var age=joinAge.value();
@@ -413,7 +396,7 @@
           function send(force){
             body.force=!!force;
             return call('clanJoin',body).then(function(j){
-              if(j.ok){busy(btn,false);resetJoin();logStale=true;toast('신규 등록했어요.');return;}
+              if(j.ok){busy(btn,false);resetJoin();logStale=true;toast('신규 등록했어요.');loadApplicant();return;}
               if(j.error==='clan_banned_confirm'){
                 return ask({msg:'추방된 유저입니다.',sub:'등록하면 이 UID의 예전 추방 기록도 모두 가입으로 바뀌어요.',yes:'등록하기',no:'취소하기'}).then(function(go){
                   if(go)return send(true);
@@ -441,15 +424,17 @@
     if(!uidOk(uid)){err.textContent=MSG.clan_invalid_uid;return;}
     busy(next,true,'확인 중…');
     lookup(uid).then(function(f){
+      if(!f.ok){busy(next,false);fail(f,err);return;}
+      if(!f.found){busy(next,false);err.textContent=MSG.clan_no_record;return;}
+      if(f.counts['추방']){busy(next,false);err.textContent=MSG.clan_already_banned;return;}
+      if(!f.counts['가입']&&f.counts['탈퇴']){busy(next,false);err.textContent=MSG.clan_already_left;return;}
+      return findNick(uid).then(function(n){
       busy(next,false);
-      if(!f.ok){fail(f,err);return;}
-      if(!f.found){err.textContent=MSG.clan_no_record;return;}
-      if(f.counts['추방']){err.textContent=MSG.clan_already_banned;return;}
-      if(!f.counts['가입']&&f.counts['탈퇴']){err.textContent=MSG.clan_already_left;return;}
+      if(!n.ok){err.textContent=NICK_FAIL;return;}
       finalView(form,{
         note:'이 UID로 기록된 모든 줄의 현황이 탈퇴로 바뀌어요.'+(f.counts['가입']?' 로그인된 기기는 바로 로그아웃돼요.':''),
         rows:[
-          {label:'닉네임',value:f.nick||'-'},
+          {label:'닉네임',value:n.name,warn:n.krw?'':'대한민국 계정이 아닙니다.'},
           {label:'UID',value:uid,edit:'caLeaveUid'},
           {label:'현재 현황',value:countText(f.counts)}
         ],
@@ -463,6 +448,7 @@
           });
         }
       });
+      });
     });
   });
 
@@ -474,7 +460,7 @@
     if(!uidOk(uid)){err.textContent=MSG.clan_invalid_uid;return;}
     if(!reasons.length){err.textContent=MSG.clan_need_reason;return;}
     busy(next,true,'확인 중…');
-    Promise.all([blackNick.ready(),lookup(uid)]).then(function(r){
+    Promise.all([findNick(uid),lookup(uid)]).then(function(r){
       var n=r[0],f=r[1];
       busy(next,false);
       if(!f.ok){fail(f,err);return;}
@@ -558,7 +544,7 @@
   }
   function open(){
     if(isOpen)return;
-    isOpen=true;lastFocus=document.activeElement;setWho();logStale=true;
+    isOpen=true;lastFocus=document.activeElement;setWho();logStale=true;loadApplicant();
     root.classList.add('open');root.setAttribute('aria-hidden','false');document.body.classList.add('clan-open');
     try{history.pushState({[STATE]:true},'',location.href);}catch(e){}
     setTimeout(function(){if(isOpen&&window.__zeusHomeHold)window.__zeusHomeHold(true);},400);

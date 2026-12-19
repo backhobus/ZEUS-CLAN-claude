@@ -30,7 +30,6 @@ body.clan-open{overflow:hidden}
 .ca-field:focus{border-color:rgba(233,196,106,.6)}
 .ca-field.uid{text-transform:uppercase;letter-spacing:.04em}
 textarea.ca-field{min-height:110px;resize:vertical;line-height:1.5}
-.ca-hint{margin:6px 0 0;font-size:12.5px;color:#7f889b}
 .ca-reasons{display:flex;flex-wrap:wrap;gap:8px}
 .ca-chip{position:relative;display:inline-flex}
 .ca-chip input{position:absolute;opacity:0;width:1px;height:1px}
@@ -51,12 +50,8 @@ textarea.ca-field{min-height:110px;resize:vertical;line-height:1.5}
 .ca-err{margin:12px 0 0;font-size:14px;color:#ff6b6b;min-height:1em}
 .ca-err:empty{display:none}
 .ca-edit[hidden],.ca-final[hidden]{display:none}
-.ca-nick{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;min-height:50px;padding:8px 14px;border-radius:12px;border:1.5px solid rgba(255,255,255,.08);background:#0d1017}
-.ca-nick-v{font-size:16px;font-weight:700;color:#f6dc9b;word-break:break-all}
-.ca-nick-v.muted{font-weight:400;font-size:14px;color:#7f889b}
-.ca-nick-v.bad{font-weight:500;font-size:14px;color:#ff6b6b}
-.ca-nick-warn{font-size:12.5px;font-weight:600;color:#ffc83d}
-.ca-nick .ca-small{margin-left:auto}
+.ca-prefill{margin:0 0 14px;padding:10px 12px;border:1px solid rgba(233,196,106,.18);border-radius:9px;background:rgba(0,0,0,.16);color:#9aa3b5;font-size:12.5px;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
+.ca-prefill[hidden]{display:none}
 .ca-age{position:relative;padding:0 22px;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:0;--p:0}
 #clanAdmin .age-inner{position:relative;height:28px;margin-top:54px}
 #clanAdmin .age-rail{position:absolute;left:0;right:0;top:50%;height:6px;margin-top:-3px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden}

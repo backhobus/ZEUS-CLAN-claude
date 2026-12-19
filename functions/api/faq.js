@@ -14,7 +14,7 @@ const ACTIONS = new Set([
   'list', 'get', 'uploadImage', 'videoStart', 'touch', 'discard', 'save', 'delete',
   'draftList', 'draftGet', 'draftSave', 'draftDelete', 'draftAll', 'draftPeek', 'adminLog', 'pin', 'unpin',
   'commentList', 'commentAdd', 'commentEdit', 'commentDelete', 'like', 'notis', 'notiRead',
-  'clanFind', 'clanJoin', 'clanLeave', 'clanBlack', 'clanLog', 'clanUndo'
+  'clanFind', 'clanJoin', 'clanLeave', 'clanBlack', 'clanLog', 'clanUndo', 'clanApplicant'
 ]);
 const FIELDS = ['token', 'id', 'ids', 'clientId', 'draftId', 'title', 'blocks', 'mime', 'data', 'name', 'size', 'base', 'session', 'force', 'check', 'end', 'revive',
   'uid', 'password', 'newPassword', 'confirm', 'changeToken', 'codeToken', 'code', 'commentId', 'parentId', 'text', 'on', 'view',
