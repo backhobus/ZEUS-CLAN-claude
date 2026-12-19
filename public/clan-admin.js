@@ -330,6 +330,18 @@
     if(typeof form.requestSubmit==='function')form.requestSubmit();
     else form.dispatchEvent(new Event('submit',{cancelable:true}));
   });
+  document.addEventListener('keydown',function(e){
+    if(!isOpen||e.key!=='Tab'||e.ctrlKey||e.altKey||e.metaKey)return;
+    var box=$('caModal').hidden?root:$('caModal');
+    var list=Array.prototype.filter.call(box.querySelectorAll('button,input,textarea,select,a[href],[tabindex]'),function(x){
+      return !x.disabled&&x.tabIndex>=0&&x.getClientRects().length>0;
+    });
+    if(!list.length){e.preventDefault();return;}
+    var first=list[0],last=list[list.length-1],a=document.activeElement,i=list.indexOf(a);
+    if(i===-1){e.preventDefault();(e.shiftKey?last:first).focus();return;}
+    if(e.shiftKey&&a===first){e.preventDefault();last.focus();}
+    else if(!e.shiftKey&&a===last){e.preventDefault();first.focus();}
+  });
   function finalView(form,o){
     var fin=form.querySelector('.ca-final');fin.textContent='';
     var back=el('button','ca-edit-btn ca-final-back','← 돌아가기');back.type='button';
@@ -454,7 +466,6 @@
       busy(next,false);
       if(!n.ok){err.textContent=NICK_FAIL;return;}
       finalView(form,{
-        note:'이 UID로 기록된 모든 줄의 현황이 탈퇴로 바뀌어요.'+(f.counts['가입']?' 로그인된 기기는 바로 로그아웃돼요.':''),
         rows:[
           {label:'닉네임',value:n.name,warn:n.krw?'':'대한민국 계정이 아닙니다.'},
           {label:'UID',value:uid,edit:'caLeaveUid'},
