@@ -489,7 +489,7 @@
   var isOpen=false,lastFocus=null;
   function open(){
     if(isOpen)return;
-    isOpen=true;lastFocus=document.activeElement;window.__zeusFaq.paintWho($('caWho'),session());loadApplicant();
+    isOpen=true;lastFocus=document.activeElement;window.__zeusFaq.paintWho($('caWho'),session());window.__zeusFaq.mountNoti($('caBack'),$('caModal'));loadApplicant();
     root.classList.add('open');root.setAttribute('aria-hidden','false');document.body.classList.add('clan-open');
     try{history.pushState({[STATE]:true},'',location.href);}catch(e){}
     setTimeout(function(){if(isOpen&&window.__zeusHomeHold)window.__zeusHomeHold(true);},400);
@@ -500,6 +500,7 @@
     if(!isOpen)return;
     isOpen=false;
     if(modalDone)modalDone(false);
+    window.__zeusFaq.closeNoti();
     root.classList.remove('open');root.setAttribute('aria-hidden','true');document.body.classList.remove('clan-open');
     if(window.__zeusHomeHold)window.__zeusHomeHold(false);
     if(lastFocus&&lastFocus.focus){try{lastFocus.focus({preventScroll:true});}catch(e){}}
@@ -517,7 +518,7 @@
   document.addEventListener('keydown',function(e){
     if(!isOpen||e.key!=='Escape')return;
     e.preventDefault();
-    if(modalDone)modalDone(false);else close();
+    if(modalDone)modalDone(false);else if(!window.__zeusFaq.closeNoti())close();
   });
 
   window.__zeusClan={open:open,close:close,isOpen:function(){return isOpen;},onPop:onPop};
