@@ -427,7 +427,7 @@
         {label:'스크린샷',value:thumbs(blackPics.urls())}
       ];
       finalView(form,{
-        note:change?(f.nick||n.name)+' 클랜원의 제우스 가입 • 탈퇴 기록이 모두 추방으로 바뀌고, 디스코드와 관리자 알림이 전송돼요.':'제우스 가입 · 탈퇴 기록이 없어 블랙리스트에만 기록돼요.',
+        note:change?(f.nick||n.name)+' 클랜원의 제우스 가입 · 탈퇴 기록이 모두 추방으로 바뀌고, 디스코드와 관리자 알림이 전송돼요.':'제우스 가입 · 탈퇴 기록이 없어 블랙리스트에만 기록돼요.',
         rows:rows,
         btn:'블랙리스트 등록하기',danger:true,
         submit:function(btn,ferr){
