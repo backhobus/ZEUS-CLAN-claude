@@ -29,7 +29,6 @@
     network:'인터넷 연결을 확인해 주세요.'
   };
   var NICK_FAIL='닉네임을 확인할 수 없어요.';
-  var WHY={clan_undo_expired:'24시간 지남',clan_undo_forbidden:'다른 관리자',clan_undo_done:'되돌림'};
   var ICON_BACK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
   var UID_ATTR='maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false"';
 
@@ -464,10 +463,12 @@
       if(it.undoneAt)sub+='\n되돌림: '+(it.undoneBy||'')+' · '+fmt(it.undoneAt);
       var p=el('p','ca-item-sub');p.style.whiteSpace='pre-line';p.textContent=sub;main.appendChild(p);
       li.appendChild(main);
-      var b=el('button','ca-undo',it.canUndo?'되돌리기':(WHY[it.why]||'되돌리기'));b.type='button';b.disabled=!it.canUndo;
-      if(!it.canUndo&&MSG[it.why])b.title=MSG[it.why];
-      b.addEventListener('click',function(){undo(it,b);});
-      li.appendChild(b);box.appendChild(li);
+      if(it.canUndo){
+        var b=el('button','ca-undo','되돌리기');b.type='button';
+        b.addEventListener('click',function(){undo(it,b);});
+        li.appendChild(b);
+      }
+      box.appendChild(li);
     });
   }
   function undoText(it){
