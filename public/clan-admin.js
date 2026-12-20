@@ -370,7 +370,7 @@
 
   function lookup(uid){return call('clanFind',{uid:uid});}
   function countText(c){
-    return ['가입','탈퇴','추방'].filter(function(k){return c&&c[k];}).map(function(k){return k+' '+c[k]+'줄';}).join(' · ')||'-';
+    return ['가입','탈퇴','추방'].filter(function(k){return c&&c[k];}).map(function(k){return k+' '+c[k]+'번';}).join(' · ')||'-';
   }
 
   $('caLeave').addEventListener('submit',function(e){
@@ -385,7 +385,7 @@
         busy(next,false);
         if(!n.ok){err.textContent=NICK_FAIL;return;}
         finalView(form,{
-          rows:[nickRow(n),{label:'UID',value:uid},{label:'현재 현황',value:countText(f.counts)}],
+          rows:[nickRow(n),{label:'UID',value:uid},{label:'가입 이력',value:countText(f.counts)}],
           btn:'탈퇴 등록하기',danger:true,
           submit:function(btn,ferr){
             busy(btn,true);
@@ -422,7 +422,7 @@
         {label:'스크린샷',value:thumbs(blackPics.urls())}
       );
       finalView(form,{
-        note:change?'ZEUS REGISTRATION에 기록된 '+(f.nick||'이 UID')+' 클랜원의 현황이 모두 추방으로 바뀌고, 디스코드와 관리자 알림이 전송돼요.':'ZEUS REGISTRATION에 가입·탈퇴 기록이 없어 현황 변경과 알림 없이 ZEUS BLACK에만 기록돼요.',
+        note:change?'ZEUS REGISTRATION에 기록된 '+(f.nick||'이 UID')+' 클랜원의 현황이 모두 추방으로 바뀌고, 디스코드와 관리자 알림이 전송돼요.':'제우스 가입 · 탈퇴 기록이 없어 블랙리스트에만 기록돼요.',
         rows:rows,
         btn:'블랙리스트 등록하기',danger:true,
         submit:function(btn,ferr){

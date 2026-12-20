@@ -9,7 +9,7 @@ body.clan-open{overflow:hidden}
 .ca-tab[aria-selected=true]{background:linear-gradient(135deg,#f6dc9b,#e9c46a);color:#15120a;border-color:transparent}
 @media(hover:hover){.ca-tab:not([aria-selected=true]):hover{border-color:#fff3c4}}
 .ca-tab:focus-visible{outline:2px solid #f6dc9b;outline-offset:2px}
-.ca-panel{padding:22px 20px;border-radius:16px;background:#121620;border:1px solid rgba(255,255,255,.07)}
+.ca-panel{padding:22px 20px;border-radius:16px;background:#121620;border:1px solid rgba(233,196,106,.38)}
 .ca-panel[hidden]{display:none}
 .ca-label{display:block;margin:16px 0 7px;font-size:14px;font-weight:700;color:#e6e9f0}
 .ca-label:first-child{margin-top:0}
@@ -41,7 +41,7 @@ textarea.ca-field{min-height:110px;resize:vertical;line-height:1.5}
 .ca-edit[hidden],.ca-final[hidden]{display:none}
 .ca-prefill{margin:10px 0 0;padding:10px 12px;border:1px solid rgba(233,196,106,.18);border-radius:9px;background:rgba(0,0,0,.16);color:#9aa3b5;font-size:12.5px;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
 .ca-prefill[hidden]{display:none}
-.ca-panel.is-final{background:rgba(18,22,36,.78);border-color:rgba(233,196,106,.38)}
+.ca-panel.is-final{background:rgba(18,22,36,.78)}
 .ca-final-title{margin:0 0 14px;font:700 20px/1.4 'Noto Sans KR',sans-serif;color:#eef0f5;text-shadow:none}
 .ca-final-note{margin:0 0 16px;padding:10px 12px;border:1px solid rgba(233,196,106,.18);border-radius:9px;background:rgba(0,0,0,.16);color:#9aa3b5;font-size:12.5px;line-height:1.65;word-break:keep-all}
 .ca-row{padding:10px 0;border-bottom:1px solid rgba(255,255,255,.09)}
