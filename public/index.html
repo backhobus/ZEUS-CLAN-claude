@@ -1005,22 +1005,18 @@ body.kb-backup .right-panel{padding-bottom:var(--kb-pad,0px)!important}
   body:not(.home-state) .right-panel>.view.on{margin-top:auto!important;margin-bottom:auto!important}
 }
 
-.top-btn{position:fixed;z-index:5;top:calc(env(safe-area-inset-top,0px) + 12px);display:flex;align-items:center;justify-content:center;color:var(--gold2);font:700 12px 'Noto Sans KR',sans-serif;line-height:1;border:1.5px solid var(--line);background:linear-gradient(135deg,#1d1c17,#101317);box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease,opacity .25s ease,visibility .25s ease}
-.top-btn svg{width:22px;height:22px;flex:none;color:#f2cf5a}
-.top-btn{width:56px;height:56px;border-radius:14px;flex-direction:column;gap:5px}
-.top-btn.mgr{left:max(14px,env(safe-area-inset-left,0px))}
-.top-btn.dc{right:max(14px,env(safe-area-inset-right,0px));text-decoration:none;color:#c9ccff;border-color:#3f4aa0;background:linear-gradient(135deg,#1f2550,#0e1124)}.top-btn.dc svg{color:#8f95ff}
+:root{--btn:56px;--btn-r:14px;--btn-ic:22px;--btn-y:calc(env(safe-area-inset-top,0px) + 12px);--btn-x:max(14px,env(safe-area-inset-left,0px));--btn-xr:max(14px,env(safe-area-inset-right,0px))}
+@media(max-width:560px){:root{--btn:64px;--btn-r:16px;--btn-ic:26px}}
+@media(min-width:900px){:root{--btn:68px;--btn-r:16px;--btn-ic:26px;--btn-y:28px;--btn-x:32px;--btn-xr:32px}}
+.top-btn{position:fixed;z-index:5;top:var(--btn-y);width:var(--btn);height:var(--btn);border-radius:var(--btn-r);display:flex;flex-direction:column;gap:5px;align-items:center;justify-content:center;color:var(--gold2);font:700 12px 'Noto Sans KR',sans-serif;line-height:1;border:1.5px solid var(--line);background:linear-gradient(135deg,#1d1c17,#101317);box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease,opacity .25s ease,visibility .25s ease}
+.top-btn svg{width:var(--btn-ic);height:var(--btn-ic);flex:none;color:#f2cf5a}
+.top-btn.mgr{left:var(--btn-x)}
+.top-btn.dc{right:var(--btn-xr);text-decoration:none;color:#c9ccff;border-color:#3f4aa0;background:linear-gradient(135deg,#1f2550,#0e1124)}.top-btn.dc svg{color:#8f95ff}
 .top-btn:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
 .top-btn:active{transform:scale(.95);border-color:#fff3c4}
 .top-btn.dc:active{border-color:#c9ccff}@media(hover:hover){.top-btn.dc:hover{border-color:#c9ccff;box-shadow:0 8px 22px rgba(125,135,255,.35)}.top-btn:hover{transform:translateY(-2px);border-color:#fff3c4;box-shadow:0 8px 22px rgba(233,196,106,.28)}}
 body:not(.home-state) .top-btn{opacity:0;visibility:hidden;pointer-events:none}
-@media(min-width:900px){
-  .top-btn{top:28px}
-  .top-btn{width:68px;height:68px;border-radius:16px;font-size:13px}
-  .top-btn svg{width:26px;height:26px}
-  .top-btn.mgr{left:32px}
-  .top-btn.dc{right:32px}
-}
+@media(max-width:560px),(min-width:900px){.top-btn{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.top-btn{transition:none}}
 .answer-count{margin:6px 2px 0;text-align:right;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
 .answer-count.over{color:#ff6b6b;font-weight:700}
@@ -2201,10 +2197,10 @@ function showNow(id){
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const uidOk=v=>/^[0-9A-Z]{7,16}$/.test(v)&&!v.includes('O')&&/[A-Z]/.test(v);
 
-function initAgeSlider(q,start,onChange){
-  const root=$('ageSlider'),inner=$('ageInner'),bub=$('ageNum');
-  if(!root||!inner||!bub)return;
-  const min=q.min,max=q.max,span=max-min;
+const ageMarkup=(min,max,v)=>`<div class="age-inner"><div class="age-rail"><div class="age-fill"></div></div><div class="age-thumb"><span class="age-bubble"><b>${v}</b><i>세</i></span></div></div><div class="age-ends"><span>${min}세</span><span>${max}세</span></div>`;
+function initAgeSlider(root,{min,max,start,onChange=()=>{},onEnter=null,frame=cb=>requestAnimationFrame(cb)}){
+  if(!root)return null;
+  const inner=root.querySelector('.age-inner'),bub=root.querySelector('.age-bubble b'),span=max-min;
   const reduce=ZEUS_MOTION.matches;
   const clamp=v=>Math.max(min,Math.min(max,v));
   let cur=start,tgt=start,raf=0,last=0,tau=80,pid=null,downX=0,moved=false,onThumb=false,grab=0,shown=start,committed=start;
@@ -2226,11 +2222,11 @@ function initAgeSlider(q,start,onChange){
     const dt=last?Math.min(48,t-last):16;last=t;
     cur+=(tgt-cur)*(1-Math.exp(-dt/tau));
     if(Math.abs(tgt-cur)<.004){cur=tgt;last=0;paint();return;}
-    paint();raf=requestAnimationFrame(tick);
+    paint();raf=frame(tick);
   };
   const go=()=>{
     if(reduce){cur=tgt;paint();return;}
-    if(!raf){last=0;raf=requestAnimationFrame(tick);}
+    if(!raf){last=0;raf=frame(tick);}
   };
   const rect=()=>inner.getBoundingClientRect();
   const valAt=x=>{const r=rect();return clamp(min+((x-r.left)/Math.max(1,r.width))*span);};
@@ -2274,13 +2270,15 @@ function initAgeSlider(q,start,onChange){
     else if(k==='PageDown')next=base-5;
     else if(k==='Home')next=min;
     else if(k==='End')next=max;
-    else if(k==='Enter'){e.preventDefault();$('next').click();return;}
+    else if(k==='Enter'&&onEnter){e.preventDefault();onEnter();return;}
     if(next===null)return;
     e.preventDefault();
     tau=80;tgt=clamp(next);commit();go();
   });
   paint();
+  return {value:()=>Math.round(tgt),set:v=>{tgt=cur=clamp(v);commit();paint();}};
 }
+window.__zeusAge={html:ageMarkup,init:initAgeSlider};
 
 async function getNickname(uid){
   const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),45000);
@@ -2352,7 +2350,7 @@ function stepImpl(i,options={}){
   else if(q.t==='range'){
      const parsed=parseInt(A[q.k],10);
      const startAge=Math.max(q.min,Math.min(q.max,Number.isFinite(parsed)?parsed:q.min));
-     f=`<div class="age" id="ageSlider" role="slider" tabindex="0" aria-label="${esc(q.l)}" aria-valuemin="${q.min}" aria-valuemax="${q.max}" aria-valuenow="${startAge}" aria-valuetext="${startAge}세"><div class="age-inner" id="ageInner"><div class="age-rail"><div class="age-fill"></div></div><div class="age-thumb"><span class="age-bubble"><b id="ageNum">${startAge}</b><i>세</i></span></div></div><div class="age-ends"><span>${q.min}세</span><span>${q.max}세</span></div></div>${q.note?`<p class="age-note">${esc(q.note)}</p>`:''}`;
+     f=`<div class="age" id="ageSlider" role="slider" tabindex="0" aria-label="${esc(q.l)}" aria-valuemin="${q.min}" aria-valuemax="${q.max}" aria-valuenow="${startAge}" aria-valuetext="${startAge}세">${ageMarkup(q.min,q.max,startAge)}</div>${q.note?`<p class="age-note">${esc(q.note)}</p>`:''}`;
   }
   else if(q.t==='area')f=`<textarea id="zeusAnswerField" ${answerFieldHints} ${q.ph?`placeholder="${esc(q.ph)}"`:''}></textarea>${q.max?'<p class="answer-count" id="answerCount" aria-live="polite"></p>':''}`;
   else f=`<input type="text" id="zeusAnswerField" ${answerFieldHints} ${q.ph?`placeholder="${esc(q.ph)}"`:''}>`;
@@ -2431,7 +2429,7 @@ function stepImpl(i,options={}){
     const parsedAge=parseInt(A[q.k],10);
     const startAge=Math.max(q.min,Math.min(q.max,Number.isFinite(parsedAge)?parsedAge:q.min));
     A[q.k]=startAge;
-    initAgeSlider(q,startAge,n=>{A[q.k]=n;hide();});
+    initAgeSlider($('ageSlider'),{min:q.min,max:q.max,start:startAge,onChange:n=>{A[q.k]=n;hide();},onEnter:()=>$('next').click()});
   }
   if(!fromConfirm && i>0){
     $('prev').onclick=()=>{read();step(i-1)};

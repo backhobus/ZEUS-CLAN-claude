@@ -3,24 +3,12 @@
 body.clan-open{overflow:hidden}
 #clanAdmin *,#clanAdmin *::before,#clanAdmin *::after{box-sizing:border-box}
 .ca-scroll{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-.ca-back{position:fixed;z-index:3;top:calc(env(safe-area-inset-top,0px) + 12px);left:max(14px,env(safe-area-inset-left,0px));width:56px;height:56px;border-radius:14px;border:1.5px solid rgba(233,196,106,.38);background:rgba(16,18,24,.92);color:#f2cf5a;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:0 4px 14px rgba(0,0,0,.4);transition:transform .2s ease,border-color .2s ease}
-.ca-back svg{width:22px;height:22px}
-.ca-back:active{transform:scale(.95)}
-.ca-back:focus-visible{outline:2px solid #f6dc9b;outline-offset:3px}
-@media(hover:hover){.ca-back:hover{border-color:#fff3c4}}
-.ca-head{text-align:center;padding:calc(env(safe-area-inset-top,0px) + 26px) 84px 18px}
-#clanAdmin .ca-title{margin:0;font:900 30px/1.2 'Noto Sans KR',sans-serif;letter-spacing:.04em;background:linear-gradient(90deg,#fff3c4,#e9c46a 55%,#c9963a);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:none;opacity:1}
-.ca-who{display:inline-flex;align-items:center;gap:8px;max-width:100%;margin:14px 0 0;padding:5px 5px 5px 14px;border-radius:999px;border:1px solid rgba(233,196,106,.45);background:rgba(233,196,106,.1)}
-.ca-who[hidden]{display:none}
-#clanAdmin .who-nick{min-width:0;font-size:15px;font-weight:800;color:#f6dc9b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#clanAdmin .who-role{flex:none;padding:3px 10px;border-radius:999px;background:linear-gradient(90deg,#f2cf5a,#e9c46a);color:#1a1405;font-size:12px;font-weight:800;line-height:1.4}
-#clanAdmin .who-role.super,#clanAdmin .who-role.admin{background:linear-gradient(90deg,#ff3b3b,#e10600);color:#fff}
 .ca-wrap{max-width:560px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 48px) max(16px,env(safe-area-inset-left,0px))}
-.ca-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:5px;margin:0 0 18px;border-radius:14px;background:#121620;border:1px solid rgba(255,255,255,.07)}
-.ca-tab{height:42px;border:0;border-radius:10px;background:transparent;color:#9aa3b5;font:700 14px 'Noto Sans KR',sans-serif;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;transition:background .2s,color .2s}
-.ca-tab[aria-selected=true]{background:linear-gradient(135deg,#f6dc9b,#e9c46a);color:#15120a}
+.ca-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:-8px 0 22px}
+.ca-tab{height:38px;padding:0;border-radius:999px;border:1.5px solid rgba(233,196,106,.38);background:rgba(16,18,24,.92);color:#f6dc9b;font:700 13.5px 'Noto Sans KR',sans-serif;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.ca-tab[aria-selected=true]{background:linear-gradient(135deg,#f6dc9b,#e9c46a);color:#15120a;border-color:transparent}
+@media(hover:hover){.ca-tab:not([aria-selected=true]):hover{border-color:#fff3c4}}
 .ca-tab:focus-visible{outline:2px solid #f6dc9b;outline-offset:2px}
-@media(max-width:380px){.ca-tab{font-size:12.5px}}
 .ca-panel{padding:22px 20px;border-radius:16px;background:#121620;border:1px solid rgba(255,255,255,.07)}
 .ca-panel[hidden]{display:none}
 .ca-label{display:block;margin:16px 0 7px;font-size:14px;font-weight:700;color:#e6e9f0}
@@ -53,39 +41,21 @@ textarea.ca-field{min-height:110px;resize:vertical;line-height:1.5}
 .ca-edit[hidden],.ca-final[hidden]{display:none}
 .ca-prefill{margin:10px 0 0;padding:10px 12px;border:1px solid rgba(233,196,106,.18);border-radius:9px;background:rgba(0,0,0,.16);color:#9aa3b5;font-size:12.5px;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
 .ca-prefill[hidden]{display:none}
-.ca-age{position:relative;padding:0 22px;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:0;--p:0}
-#clanAdmin .age-inner{position:relative;height:28px;margin-top:54px}
-#clanAdmin .age-rail{position:absolute;left:0;right:0;top:50%;height:6px;margin-top:-3px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden}
-#clanAdmin .age-fill{height:100%;width:calc(var(--p)*100%);border-radius:inherit;background:linear-gradient(90deg,#c9973a,#f6dc9b);will-change:width}
-#clanAdmin .age-thumb{position:absolute;top:50%;left:calc(var(--p)*100%);width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;background:linear-gradient(135deg,#f6dc9b,#e9c46a 55%,#c9973a);border:2px solid #fff3c4;box-shadow:0 2px 10px rgba(0,0,0,.45),0 0 14px rgba(233,196,106,.45);transition:transform .2s cubic-bezier(.22,.75,.25,1),box-shadow .2s ease;will-change:left}
-#clanAdmin .ca-age.drag .age-thumb{transform:scale(1.14);box-shadow:0 3px 14px rgba(0,0,0,.5),0 0 22px rgba(233,196,106,.7)}
-#clanAdmin .ca-age:focus-visible .age-thumb{box-shadow:0 0 0 4px rgba(233,196,106,.35),0 2px 10px rgba(0,0,0,.45)}
-#clanAdmin .age-bubble{position:absolute;left:50%;bottom:calc(100% + 14px);display:flex;align-items:baseline;justify-content:center;gap:1px;min-width:46px;padding:0 13px;height:32px;line-height:32px;border-radius:999px;color:#f6dc9b;background:rgba(14,18,32,.94);border:1px solid rgba(233,196,106,.55);box-shadow:0 8px 20px rgba(0,0,0,.5),0 0 0 4px rgba(233,196,106,.07),inset 0 1px 0 rgba(255,255,255,.08);transform:translateX(-50%);transform-origin:50% 100%;transition:transform .2s cubic-bezier(.22,.75,.25,1),box-shadow .2s ease;pointer-events:none;white-space:nowrap}
-#clanAdmin .age-bubble b{font:600 17px/32px 'Noto Sans KR',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.01em}
-#clanAdmin .age-bubble i{font:500 11px/32px 'Noto Sans KR',sans-serif;font-style:normal;color:rgba(246,220,155,.6)}
-#clanAdmin .age-bubble::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:9px;margin-left:-.5px;background:linear-gradient(rgba(233,196,106,.75),rgba(233,196,106,0))}
-#clanAdmin .ca-age.drag .age-bubble{transform:translateX(-50%) translateY(-2px) scale(1.06);box-shadow:0 10px 24px rgba(0,0,0,.55),0 0 0 5px rgba(233,196,106,.12),inset 0 1px 0 rgba(255,255,255,.1)}
-#clanAdmin .age-ends{display:flex;justify-content:space-between;margin-top:6px;font-size:12px;color:#9aa3b5}
-@media(max-width:899px){#clanAdmin .age-inner{margin-top:50px}}
 .ca-panel.is-final{background:rgba(18,22,36,.78);border-color:rgba(233,196,106,.38)}
-.ca-final-back{margin:0 0 14px}
 .ca-final-title{margin:0 0 14px;font:700 20px/1.4 'Noto Sans KR',sans-serif;color:#eef0f5;text-shadow:none}
 .ca-final-note{margin:0 0 16px;padding:10px 12px;border:1px solid rgba(233,196,106,.18);border-radius:9px;background:rgba(0,0,0,.16);color:#9aa3b5;font-size:12.5px;line-height:1.65;word-break:keep-all}
-.ca-row{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.09)}
+.ca-row{padding:10px 0;border-bottom:1px solid rgba(255,255,255,.09)}
 .ca-row:last-of-type{border-bottom:0}
-.ca-row>div{min-width:0;flex:1}
 .ca-row-k{display:block;font-size:12px;color:#e9c46a;margin-bottom:2px}
 .ca-row p{margin:0;font-size:16px;color:#eef0f5;white-space:pre-wrap;word-break:break-word}
 .ca-row-warn{display:block;margin-top:3px;font-size:12px;font-style:normal;font-weight:600;color:#ffc83d}
-.ca-edit-btn{flex:none;padding:6px 12px;font:500 13px 'Noto Sans KR',sans-serif;border-radius:8px;border:1px solid rgba(233,196,106,.38);background:none;color:#f6dc9b;cursor:pointer}
+.ca-final-back{margin:0 0 14px;padding:6px 12px;font:500 13px 'Noto Sans KR',sans-serif;border-radius:8px;border:1px solid rgba(233,196,106,.38);background:none;color:#f6dc9b;cursor:pointer}
 .ca-final-thumbs{margin-top:4px}
 .ca-final-thumbs .ca-thumb{width:64px;height:64px}
 .ca-btn.ca-go{margin-top:16px;height:auto;padding:14px 8px;border-radius:10px;font:700 16px 'Noto Sans KR',sans-serif;background:linear-gradient(135deg,#f6dc9b,#e9c46a 55%,#c9973a);color:#1a1305}
 .ca-btn.ca-go.danger{background:linear-gradient(135deg,#ff8f8f,#e55353);color:#1a0707}
 @media(min-width:900px){.ca-final-title{font-size:24px}.ca-row-k{font-size:13px}.ca-row p{font-size:17px}}
-.ca-logtop{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px}
-.ca-logtop p{margin:0;font-size:13px;color:#7f889b}
-.ca-small{height:34px;padding:0 12px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:transparent;color:#c9cfdb;font:600 13px 'Noto Sans KR',sans-serif;cursor:pointer}
+.ca-logtop{margin:0 0 12px;font-size:13px;color:#7f889b}
 .ca-log{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .ca-item{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;padding:14px;border-radius:12px;background:#0d1017;border:1px solid rgba(255,255,255,.07)}
 .ca-item.undone{opacity:.55}

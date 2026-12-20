@@ -10,7 +10,7 @@
     clan_no_record:'가입기록이 없는 유저입니다.',
     clan_already_banned:'이미 추방된 유저입니다.',
     clan_already_left:'이미 탈퇴한 유저입니다.',
-    clan_invalid_uid:'UID를 확인해 주세요. (영문 대문자·숫자 7~16자, 영문 O 사용 불가)',
+    clan_invalid_uid:'게임 UID를 다시 확인해주세요.',
     clan_need_image:'인게임 프로필 사진을 올려 주세요.',
     clan_need_reason:'사유를 하나 이상 골라 주세요.',
     clan_too_many_images:'스크린샷은 5장까지 올릴 수 있어요.',
@@ -19,7 +19,7 @@
     clan_undo_forbidden:'다른 관리자가 처리한 기록은 되돌릴 수 없어요.',
     clan_undo_done:'이미 되돌린 기록이에요.',
     clan_undo_changed:'시트가 그 사이 바뀌어 되돌릴 수 없어요.',
-    clan_black_dup:'같은 내용이 이미 등록되어 있어요. 처리 기록을 확인해 주세요.',
+    clan_black_dup:'같은 내용이 이미 등록되어 있어요. 기록 탭을 확인해 주세요.',
     invalid_image:'이미지 파일만 올릴 수 있어요.',
     image_too_large:'사진이 너무 커요. 8MB 이하로 올려 주세요.',
     invalid:'입력한 내용을 확인해 주세요.',
@@ -54,17 +54,17 @@
 
   var root=el('div');root.id='clanAdmin';root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','클랜원 관리');root.setAttribute('aria-hidden','true');
   root.innerHTML=
-    '<div class="ca-scroll" id="caScroll"><header class="ca-head"><h1 class="ca-title">클랜원 관리</h1><p class="ca-who" id="caWho" hidden></p></header>'+
+    '<div class="ca-scroll" id="caScroll"><header class="fq-head"><h2 class="fq-title">클랜원 관리</h2><p class="fq-who" id="caWho" hidden></p></header>'+
     '<div class="ca-wrap">'+
       '<div class="ca-tabs" role="tablist">'+
-        '<button class="ca-tab" type="button" role="tab" data-tab="join">신규 클랜원</button>'+
-        '<button class="ca-tab" type="button" role="tab" data-tab="leave">탈퇴 클랜원</button>'+
-        '<button class="ca-tab" type="button" role="tab" data-tab="black">블랙리스트</button>'+
-        '<button class="ca-tab" type="button" role="tab" data-tab="log">처리 기록</button>'+
+        '<button class="ca-tab" type="button" role="tab" data-tab="join">신규</button>'+
+        '<button class="ca-tab" type="button" role="tab" data-tab="leave">탈퇴</button>'+
+        '<button class="ca-tab" type="button" role="tab" data-tab="black">블랙</button>'+
+        '<button class="ca-tab" type="button" role="tab" data-tab="log">기록</button>'+
       '</div>'+
       '<form class="ca-panel" data-panel="join" id="caJoin" novalidate><div class="ca-edit">'+
         '<label class="ca-label" for="caJoinUid">UID</label><input class="ca-field uid" id="caJoinUid" '+UID_ATTR+'><p class="ca-prefill" id="caJoinPre" hidden></p>'+
-        '<span class="ca-label" id="caJoinAgeL">나이</span><div class="ca-age" id="caJoinAge" role="slider" tabindex="0" aria-labelledby="caJoinAgeL"></div>'+
+        '<span class="ca-label" id="caJoinAgeL">나이</span><div class="age" id="caJoinAge" role="slider" tabindex="0" aria-labelledby="caJoinAgeL"></div>'+
         '<span class="ca-label">인게임 프로필</span><div class="ca-file"><button class="ca-pick" type="button" id="caJoinPick">사진 선택</button></div>'+
         '<input type="file" id="caJoinFile" accept="image/*" hidden><div class="ca-thumbs" id="caJoinThumbs"></div>'+
         '<p class="ca-err" id="caJoinErr" role="alert"></p><button class="ca-btn" type="submit">다음</button>'+
@@ -82,11 +82,11 @@
         '<p class="ca-err" id="caBlackErr" role="alert"></p><button class="ca-btn" type="submit">다음</button>'+
       '</div><div class="ca-final" hidden></div></form>'+
       '<section class="ca-panel" data-panel="log" hidden>'+
-        '<div class="ca-logtop"><p>최근 7일 · 되돌리기는 24시간 내 가능</p></div>'+
+        '<p class="ca-logtop">최근 7일 · 되돌리기는 24시간 내 가능</p>'+
         '<ul class="ca-log" id="caLog"></ul>'+
       '</section>'+
     '</div></div>'+
-    '<button class="ca-back" type="button" id="caBack" aria-label="뒤로가기">'+ICON_BACK+'</button>'+
+    '<button class="fq-back" type="button" id="caBack" aria-label="뒤로가기">'+ICON_BACK+'</button>'+
     '<div class="ca-modal" id="caModal" hidden><div class="ca-box" role="alertdialog" aria-modal="true" aria-labelledby="caModalMsg">'+
       '<p class="ca-box-msg" id="caModalMsg"></p><p class="ca-box-sub" id="caModalSub"></p>'+
       '<div class="ca-box-btns"><button class="no" type="button" id="caModalNo"></button><button class="yes" type="button" id="caModalYes"></button></div>'+
@@ -149,85 +149,6 @@
       .then(function(n){clearTimeout(t);return n;});
   }
 
-  function ageSlider(id,min,max,start){
-    var box=$(id);
-    box.innerHTML='<div class="age-inner"><div class="age-rail"><div class="age-fill"></div></div><div class="age-thumb"><span class="age-bubble"><b></b><i>세</i></span></div></div><div class="age-ends"><span>'+min+'세</span><span>'+max+'세</span></div>';
-    box.setAttribute('aria-valuemin',min);box.setAttribute('aria-valuemax',max);
-    var inner=box.querySelector('.age-inner'),bub=box.querySelector('.age-bubble b'),span=max-min;
-    var frame=function(cb){return setTimeout(function(){cb(performance.now());},16);};
-    var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var clamp=function(v){return Math.max(min,Math.min(max,v));};
-    var cur=start,tgt=start,raf=0,last=0,tau=80,pid=null,downX=0,moved=false,onThumb=false,grab=0,shown=null,committed=null;
-    function paint(){
-      box.style.setProperty('--p',((cur-min)/span).toFixed(5));
-      var n=Math.round(cur);
-      if(n!==shown){shown=n;bub.textContent=n;}
-    }
-    function commit(){
-      var n=Math.round(tgt);
-      if(n===committed)return;
-      committed=n;box.setAttribute('aria-valuenow',n);box.setAttribute('aria-valuetext',n+'세');
-    }
-    function tick(t){
-      raf=0;
-      var dt=last?Math.min(48,t-last):16;last=t;
-      cur+=(tgt-cur)*(1-Math.exp(-dt/tau));
-      if(Math.abs(tgt-cur)<.004){cur=tgt;last=0;paint();return;}
-      paint();raf=frame(tick);
-    }
-    function go(){
-      if(reduce){cur=tgt;paint();return;}
-      if(!raf){last=0;raf=frame(tick);}
-    }
-    function rect(){return inner.getBoundingClientRect();}
-    function valAt(x){var r=rect();return clamp(min+((x-r.left)/Math.max(1,r.width))*span);}
-    function thumbX(){var r=rect();return r.left+((cur-min)/span)*r.width;}
-    box.addEventListener('pointerdown',function(e){
-      if(e.pointerType==='mouse'&&e.button!==0)return;
-      e.preventDefault();
-      pid=e.pointerId;
-      try{box.setPointerCapture(pid);}catch(_){}
-      try{box.focus({preventScroll:true});}catch(_){}
-      downX=e.clientX;moved=false;
-      onThumb=Math.abs(e.clientX-thumbX())<=24;
-      box.classList.add('drag');
-      if(onThumb){grab=thumbX()-e.clientX;tau=40;}
-      else{grab=0;tau=85;tgt=Math.round(valAt(e.clientX));commit();go();}
-    });
-    box.addEventListener('pointermove',function(e){
-      if(e.pointerId!==pid)return;
-      if(!moved&&Math.abs(e.clientX-downX)>3){moved=true;tau=40;}
-      if(!moved&&!onThumb)return;
-      tgt=valAt(e.clientX+grab);
-      commit();go();
-    });
-    function end(e){
-      if(e.pointerId!==pid)return;
-      pid=null;
-      box.classList.remove('drag');
-      try{box.releasePointerCapture(e.pointerId);}catch(_){}
-      tau=80;tgt=Math.round(tgt);commit();go();
-    }
-    box.addEventListener('pointerup',end);
-    box.addEventListener('pointercancel',end);
-    box.addEventListener('lostpointercapture',end);
-    box.addEventListener('keydown',function(e){
-      var k=e.key,next=null,base=Math.round(tgt);
-      if(k==='ArrowRight'||k==='ArrowUp')next=base+1;
-      else if(k==='ArrowLeft'||k==='ArrowDown')next=base-1;
-      else if(k==='PageUp')next=base+5;
-      else if(k==='PageDown')next=base-5;
-      else if(k==='Home')next=min;
-      else if(k==='End')next=max;
-      if(next===null)return;
-      e.preventDefault();
-      tau=80;tgt=clamp(next);commit();go();
-    });
-    function set(v){tgt=cur=clamp(v);commit();paint();}
-    set(start);
-    return {value:function(){return Math.round(tgt);},set:set};
-  }
-
   function readFile(file){
     return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(String(r.result));};r.onerror=function(){rej(new Error('read'));};r.readAsDataURL(file);});
   }
@@ -288,7 +209,12 @@
   }
   var joinPics=picker('caJoinPick','caJoinFile','caJoinThumbs',1,'caJoinErr');
   var blackPics=picker('caBlackPick','caBlackFile','caBlackThumbs',MAX_SHOTS,'caBlackErr');
-  var joinAge=ageSlider('caJoinAge',AGE_MIN,AGE_MAX,AGE_MIN);
+  var ageBox=$('caJoinAge');
+  ageBox.innerHTML=window.__zeusAge.html(AGE_MIN,AGE_MAX,AGE_MIN);
+  ageBox.setAttribute('aria-valuemin',AGE_MIN);ageBox.setAttribute('aria-valuemax',AGE_MAX);
+  ageBox.setAttribute('aria-valuenow',AGE_MIN);ageBox.setAttribute('aria-valuetext',AGE_MIN+'세');
+  ageBox.addEventListener('pointerdown',function(){try{ageBox.focus({preventScroll:true});}catch(e){}});
+  var joinAge=window.__zeusAge.init(ageBox,{min:AGE_MIN,max:AGE_MAX,start:AGE_MIN,frame:function(cb){return setTimeout(function(){cb(performance.now());},16);}});
 
   var sending=false;
   function busy(b,on,label){
@@ -304,10 +230,8 @@
   }
   function scrollTop(){try{$('caScroll').scrollTo({top:0});}catch(e){$('caScroll').scrollTop=0;}}
 
-  function backToEdit(form,focusId){
+  function backToEdit(form){
     form.querySelector('.ca-final').hidden=true;form.querySelector('.ca-edit').hidden=false;form.classList.remove('is-final');
-    if(!focusId)return;
-    setTimeout(function(){var f=$(focusId);if(!f)return;try{f.scrollIntoView({block:'center'});f.focus({preventScroll:true});}catch(e){}},30);
   }
   var finalAt=0;
   document.addEventListener('keydown',function(e){
@@ -344,24 +268,18 @@
   });
   function finalView(form,o){
     var fin=form.querySelector('.ca-final');fin.textContent='';
-    var back=el('button','ca-edit-btn ca-final-back','← 돌아가기');back.type='button';
+    var back=el('button','ca-final-back','← 돌아가기');back.type='button';
     back.addEventListener('click',function(){if(!sending)backToEdit(form);});
     fin.appendChild(back);
     var h=el('h2','ca-final-title');h.appendChild(document.createTextNode('입력한 내용을'));h.appendChild(el('br'));h.appendChild(document.createTextNode('마지막으로 확인해주세요.'));
     fin.appendChild(h);
     if(o.note)fin.appendChild(el('p','ca-final-note',o.note));
     o.rows.forEach(function(r){
-      var row=el('div','ca-row'),d=el('div'),p=el('p');
-      d.appendChild(el('span','ca-row-k',r.label));
+      var row=el('div','ca-row'),p=el('p');
+      row.appendChild(el('span','ca-row-k',r.label));
       if(typeof r.value==='string')p.textContent=r.value;else p.appendChild(r.value);
-      d.appendChild(p);
-      if(r.warn)d.appendChild(el('em','ca-row-warn',r.warn));
-      row.appendChild(d);
-      if(r.edit){
-        var b=el('button','ca-edit-btn','수정');b.type='button';
-        b.addEventListener('click',function(){if(!sending)backToEdit(form,r.edit);});
-        row.appendChild(b);
-      }
+      row.appendChild(p);
+      if(r.warn)row.appendChild(el('em','ca-row-warn',r.warn));
       fin.appendChild(row);
     });
     var err=el('p','ca-err');err.setAttribute('role','alert');fin.appendChild(err);
@@ -399,17 +317,21 @@
     return findNick(uid);
   }
 
-  function resetJoin(){
-    var form=$('caJoin');form.reset();joinPics.reset();joinAge.set(AGE_MIN);$('caJoinErr').textContent='';setPrefill(null);backToEdit(form);
+  function resetForm(id){var form=$(id);form.reset();form.querySelector('.ca-err').textContent='';backToEdit(form);}
+  function resetJoin(){resetForm('caJoin');joinPics.reset();joinAge.set(AGE_MIN);setPrefill(null);}
+  function resetBlack(){resetForm('caBlack');blackPics.reset();}
+  function readUid(id,err){
+    var f=$(id),uid=cleanUid(f.value);
+    if(uidOk(uid))return uid;
+    err.textContent=uid?MSG.clan_invalid_uid:'게임 UID를 입력해 주세요.';f.focus();
+    return '';
   }
-  function resetLeave(){var form=$('caLeave');form.reset();$('caLeaveErr').textContent='';backToEdit(form);}
-  function resetBlack(){var form=$('caBlack');form.reset();blackPics.reset();$('caBlackErr').textContent='';backToEdit(form);}
+  function nickRow(n){return {label:'닉네임',value:n.name,warn:n.krw?'':'대한민국 계정이 아닙니다.'};}
 
   $('caJoin').addEventListener('submit',function(e){
     e.preventDefault();if(sending)return;
     var form=$('caJoin'),err=$('caJoinErr'),next=form.querySelector('.ca-edit .ca-btn');err.textContent='';
-    var uid=cleanUid($('caJoinUid').value);
-    if(!uidOk(uid)){err.textContent=MSG.clan_invalid_uid;return;}
+    var uid=readUid('caJoinUid',err);if(!uid)return;
     if(!joinPics.count()){err.textContent=MSG.clan_need_image;return;}
     busy(next,true,'닉네임 확인 중…');
     joinNickFor(uid).then(function(n){
@@ -418,10 +340,10 @@
       var age=joinAge.value();
       finalView(form,{
         rows:[
-          {label:'닉네임',value:n.name,warn:n.krw?'':'대한민국 계정이 아닙니다.',edit:'caJoinUid'},
-          {label:'UID',value:uid,edit:'caJoinUid'},
-          {label:'나이',value:age+'세',edit:'caJoinAge'},
-          {label:'인게임 프로필',value:thumbs(joinPics.urls()),edit:'caJoinThumbs'}
+          nickRow(n),
+          {label:'UID',value:uid},
+          {label:'나이',value:age+'세'},
+          {label:'인게임 프로필',value:thumbs(joinPics.urls())}
         ],
         btn:'신규 등록하기',
         submit:function(btn,ferr){
@@ -454,33 +376,26 @@
   $('caLeave').addEventListener('submit',function(e){
     e.preventDefault();if(sending)return;
     var form=$('caLeave'),err=$('caLeaveErr'),next=form.querySelector('.ca-edit .ca-btn');err.textContent='';
-    var uid=cleanUid($('caLeaveUid').value);
-    if(!uidOk(uid)){err.textContent=MSG.clan_invalid_uid;return;}
+    var uid=readUid('caLeaveUid',err);if(!uid)return;
     busy(next,true,'확인 중…');
     lookup(uid).then(function(f){
-      if(!f.ok){busy(next,false);fail(f,err);return;}
-      if(!f.found){busy(next,false);err.textContent=MSG.clan_no_record;return;}
-      if(f.counts['추방']){busy(next,false);err.textContent=MSG.clan_already_banned;return;}
-      if(!f.counts['가입']&&f.counts['탈퇴']){busy(next,false);err.textContent=MSG.clan_already_left;return;}
+      var stop=!f.ok?'':!f.found?MSG.clan_no_record:f.counts['추방']?MSG.clan_already_banned:!f.counts['가입']&&f.counts['탈퇴']?MSG.clan_already_left:'';
+      if(!f.ok||stop){busy(next,false);if(stop)err.textContent=stop;else fail(f,err);return;}
       return findNick(uid).then(function(n){
-      busy(next,false);
-      if(!n.ok){err.textContent=NICK_FAIL;return;}
-      finalView(form,{
-        rows:[
-          {label:'닉네임',value:n.name,warn:n.krw?'':'대한민국 계정이 아닙니다.'},
-          {label:'UID',value:uid,edit:'caLeaveUid'},
-          {label:'현재 현황',value:countText(f.counts)}
-        ],
-        btn:'탈퇴 등록하기',danger:true,
-        submit:function(btn,ferr){
-          busy(btn,true);
-          call('clanLeave',{uid:uid}).then(function(j){
-            busy(btn,false);
-            if(j.ok){resetLeave();toast('탈퇴 처리했어요.');return;}
-            fail(j,ferr);
-          });
-        }
-      });
+        busy(next,false);
+        if(!n.ok){err.textContent=NICK_FAIL;return;}
+        finalView(form,{
+          rows:[nickRow(n),{label:'UID',value:uid},{label:'현재 현황',value:countText(f.counts)}],
+          btn:'탈퇴 등록하기',danger:true,
+          submit:function(btn,ferr){
+            busy(btn,true);
+            call('clanLeave',{uid:uid}).then(function(j){
+              busy(btn,false);
+              if(j.ok){resetForm('caLeave');toast('탈퇴 처리했어요.');return;}
+              fail(j,ferr);
+            });
+          }
+        });
       });
     });
   });
@@ -488,9 +403,9 @@
   $('caBlack').addEventListener('submit',function(e){
     e.preventDefault();if(sending)return;
     var form=$('caBlack'),err=$('caBlackErr'),next=form.querySelector('.ca-edit .ca-btn');err.textContent='';
-    var uid=cleanUid($('caBlackUid').value),detail=$('caBlackDetail').value.trim();
+    var uid=readUid('caBlackUid',err);if(!uid)return;
+    var detail=$('caBlackDetail').value.trim();
     var reasons=Array.prototype.filter.call(root.querySelectorAll('#caReasons input'),function(i){return i.checked;}).map(function(i){return i.value;});
-    if(!uidOk(uid)){err.textContent=MSG.clan_invalid_uid;return;}
     if(!reasons.length){err.textContent=MSG.clan_need_reason;return;}
     busy(next,true,'확인 중…');
     Promise.all([findNick(uid),lookup(uid)]).then(function(r){
@@ -499,15 +414,12 @@
       if(!f.ok){fail(f,err);return;}
       if(!n.ok){err.textContent=NICK_FAIL;return;}
       var change=f.found&&(f.counts['가입']||f.counts['탈퇴']);
-      var rows=[
-        {label:'닉네임',value:n.name,warn:n.krw?'':'대한민국 계정이 아닙니다.',edit:'caBlackUid'},
-        {label:'UID',value:uid,edit:'caBlackUid'}
-      ];
+      var rows=[nickRow(n),{label:'UID',value:uid}];
       if(f.black>0)rows.push({label:'기존 블랙리스트 기록',value:f.black+'건',warn:'ZEUS BLACK에 이 UID 기록이 이미 있어요.'});
       rows.push(
-        {label:'사유',value:reasons.join(', '),edit:'caReasons'},
-        {label:'상세 내용',value:detail||'없음',edit:'caBlackDetail'},
-        {label:'스크린샷',value:thumbs(blackPics.urls()),edit:'caBlackPick'}
+        {label:'사유',value:reasons.join(', ')},
+        {label:'상세 내용',value:detail||'없음'},
+        {label:'스크린샷',value:thumbs(blackPics.urls())}
       );
       finalView(form,{
         note:change?'ZEUS REGISTRATION에 기록된 '+(f.nick||'이 UID')+' 클랜원의 현황이 모두 추방으로 바뀌고, 디스코드와 관리자 알림이 전송돼요.':'ZEUS REGISTRATION에 가입·탈퇴 기록이 없어 현황 변경과 알림 없이 ZEUS BLACK에만 기록돼요.',
@@ -570,16 +482,9 @@
   }
 
   var isOpen=false,lastFocus=null;
-  function setWho(){
-    var s=session(),w=$('caWho');w.textContent='';
-    if(!s){w.hidden=true;return;}
-    w.appendChild(el('b','who-nick',s.nick||''));
-    w.appendChild(el('span',s.isSuper?'who-role super':'who-role admin',s.isSuper?'전체 관리자':'관리자'));
-    w.hidden=false;
-  }
   function open(){
     if(isOpen)return;
-    isOpen=true;lastFocus=document.activeElement;setWho();loadApplicant();
+    isOpen=true;lastFocus=document.activeElement;window.__zeusFaq.paintWho($('caWho'),session());loadApplicant();
     root.classList.add('open');root.setAttribute('aria-hidden','false');document.body.classList.add('clan-open');
     try{history.pushState({[STATE]:true},'',location.href);}catch(e){}
     setTimeout(function(){if(isOpen&&window.__zeusHomeHold)window.__zeusHomeHold(true);},400);

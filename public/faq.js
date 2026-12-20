@@ -57,7 +57,7 @@
     '<div class="fq-scroll" id="fqScroll">'+
       '<button class="fq-back" id="fqBack" type="button" aria-label="뒤로가기">'+ICON.back+'</button>'+
       '<button class="fq-back fq-bell" id="fqBell" type="button" aria-label="알림" aria-haspopup="dialog" aria-expanded="false" hidden>'+ICON.bell+'<span class="fq-badge" id="fqBadge" hidden></span></button>'+
-      '<header class="fq-head"><h2 class="fq-title">클랜 가이드</h2><p class="fq-sub">ZEUS CLAN</p><p class="fq-who" id="fqWho" hidden></p></header>'+
+      '<header class="fq-head"><h2 class="fq-title">클랜 가이드</h2><p class="fq-who" id="fqWho" hidden></p></header>'+
       '<div class="fq-tools" id="fqTools" hidden>'+
         '<a class="fq-tbtn primary" id="fqWrite" href="'+MANAGE+'">글쓰기 · 내 글 관리</a>'+
         '<button class="fq-tbtn" id="fqPw" type="button">비밀번호 변경</button>'+
@@ -801,13 +801,15 @@
 
   var pendingId='',changeToken='',codeToken='';
   function roleOf(s){return s.isSuper?['전체 관리자','super']:s.isAdmin?['관리자','admin']:s.title==='전설'?['전설','legend']:s.title==='영웅'?['영웅','hero']:null;}
+  function paintWho(w,s){
+    w.textContent='';w.hidden=!s;
+    if(!s)return;
+    w.appendChild(el('b','who-nick',s.nick));
+    var r=roleOf(s);if(r)w.appendChild(el('span','who-role '+r[1],r[0]));
+  }
   function setWho(){
-    var w=$('fqWho');
-    if(!session){w.hidden=true;w.textContent='';return;}
-    w.textContent='';w.appendChild(el('b','who-nick',session.nick));
-    var r=roleOf(session);if(r)w.appendChild(el('span','who-role '+r[1],r[0]));
-    w.hidden=false;
-    $('fqWrite').textContent=session.isSuper||session.isAdmin?'글쓰기 · 글 관리':'글쓰기 · 내 글 관리';
+    paintWho($('fqWho'),session);
+    if(session)$('fqWrite').textContent=session.isSuper||session.isAdmin?'글쓰기 · 글 관리':'글쓰기 · 내 글 관리';
   }
   var notis=[],notiSeq=0;
   var NOTI_TEXT={comment:'님이 내 글에 댓글을 남겼어요.',postReply:'님이 내 글에 답글을 남겼어요.',reply:'님이 내 댓글에 답글을 남겼어요.',black:' 클랜원이 블랙 처리 되었습니다.'};
@@ -1134,5 +1136,5 @@
   window.addEventListener('zeus:motionwarm',function(){setTimeout(prefetch,500);},{once:true});
   window.addEventListener('load',function(){setTimeout(prefetch,15000);},{once:true});
 
-  window.__zeusFaq={open:open,close:goBack};
+  window.__zeusFaq={open:open,close:goBack,paintWho:paintWho};
 })();

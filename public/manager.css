@@ -8,13 +8,13 @@
 #mgrPlayer.open iframe.on{opacity:1;visibility:visible;transition:opacity .45s ease,visibility 0s}
 body.mgr-open{overflow:hidden}
 
-.mp-btn{position:absolute;z-index:2;display:grid;place-items:center;width:56px;height:56px;padding:0;border-radius:14px;border:1.5px solid var(--line,rgba(233,196,106,.38));background:rgba(16,18,24,.92);color:#f2cf5a;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:0 4px 14px rgba(0,0,0,.4);transition:transform .2s ease,border-color .2s ease,background .2s ease}
-.mp-btn svg{width:22px;height:22px;flex:none;color:#f2cf5a}
+.mp-btn{position:absolute;z-index:2;top:var(--btn-y);display:grid;place-items:center;width:var(--btn);height:var(--btn);padding:0;border-radius:var(--btn-r);border:1.5px solid var(--line,rgba(233,196,106,.38));background:rgba(16,18,24,.92);color:#f2cf5a;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:0 4px 14px rgba(0,0,0,.4);transition:transform .2s ease,border-color .2s ease,background .2s ease}
+.mp-btn svg{width:var(--btn-ic);height:var(--btn-ic);flex:none;color:#f2cf5a}
 .mp-btn:focus-visible{outline:2px solid var(--gold2,#f6dc9b);outline-offset:3px}
 .mp-btn:active{transform:scale(.95)}
 @media(hover:hover){.mp-btn:hover{border-color:#fff3c4}}
-.mp-back{top:calc(env(safe-area-inset-top,0px) + 12px);left:max(14px,env(safe-area-inset-left,0px))}
-.mp-replay{top:calc(env(safe-area-inset-top,0px) + 12px);right:max(14px,env(safe-area-inset-right,0px))}
+.mp-back{left:var(--btn-x)}
+.mp-replay{right:var(--btn-xr)}
 
 .mp-bar{position:absolute;z-index:2;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);transform:translateX(-50%);display:flex;align-items:center;gap:4px;max-width:calc(100vw - 24px);padding:5px;border-radius:999px;border:1.5px solid var(--line,rgba(233,196,106,.38));background:rgba(12,14,20,.78);box-shadow:0 8px 26px rgba(0,0,0,.45)}
 .mp-arrow{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:transparent;color:#f2cf5a;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .2s ease}
@@ -34,11 +34,5 @@ body.mgr-open{overflow:hidden}
   .mp-arrow{width:34px;height:34px}
   .mp-chip{height:34px;padding:0 12px;font-size:12px}
 }
-@media(min-width:900px){
-  .mp-btn{width:68px;height:68px;border-radius:16px}
-  .mp-btn svg{width:26px;height:26px}
-  .mp-back{top:28px;left:32px}
-  .mp-replay{top:28px;right:32px}
-  .mp-bar{bottom:28px}
-}
+@media(min-width:900px){.mp-bar{bottom:28px}}
 @media(prefers-reduced-motion:reduce){#mgrPlayer,#mgrPlayer iframe,.mp-btn,.mp-chip{transition:none}}
