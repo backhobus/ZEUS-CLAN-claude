@@ -48,7 +48,7 @@ textarea.ca-field{min-height:110px;resize:vertical;line-height:1.5}
 .ca-row:last-of-type{border-bottom:0}
 .ca-row-k{display:block;font-size:12px;color:#e9c46a;margin-bottom:2px}
 .ca-row p{margin:0;font-size:16px;color:#eef0f5;white-space:pre-wrap;word-break:break-word}
-.ca-row-warn{display:block;margin-top:3px;font-size:12px;font-style:normal;font-weight:600;color:#ffc83d}
+.ca-row-warn{display:block;white-space:pre-line;margin-top:3px;font-size:12px;font-style:normal;font-weight:600;color:#ffc83d}
 .ca-final-back{margin:0 0 14px;padding:6px 12px;font:500 13px 'Noto Sans KR',sans-serif;border-radius:8px;border:1px solid rgba(233,196,106,.38);background:none;color:#f6dc9b;cursor:pointer}
 .ca-final-thumbs{margin-top:4px}
 .ca-final-thumbs .ca-thumb{width:64px;height:64px}

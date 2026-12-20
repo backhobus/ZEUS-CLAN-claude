@@ -326,7 +326,12 @@
     err.textContent=uid?MSG.clan_invalid_uid:'게임 UID를 입력해 주세요.';f.focus();
     return '';
   }
-  function nickRow(n){return {label:'닉네임',value:n.name,warn:n.krw?'':'대한민국 계정이 아닙니다.'};}
+  function nickRow(n,black){
+    var warn=[];
+    if(!n.krw)warn.push('대한민국 계정이 아닙니다.');
+    if(black>0)warn.push('블랙리스트에 해당 유저 기록이 '+black+'건 있어요.');
+    return {label:'닉네임',value:n.name,warn:warn.join('\n')};
+  }
 
   $('caJoin').addEventListener('submit',function(e){
     e.preventDefault();if(sending)return;
@@ -414,15 +419,15 @@
       if(!f.ok){fail(f,err);return;}
       if(!n.ok){err.textContent=NICK_FAIL;return;}
       var change=f.found&&(f.counts['가입']||f.counts['탈퇴']);
-      var rows=[nickRow(n),{label:'UID',value:uid}];
-      if(f.black>0)rows.push({label:'기존 블랙리스트 기록',value:f.black+'건',warn:'ZEUS BLACK에 이 UID 기록이 이미 있어요.'});
-      rows.push(
+      var rows=[
+        nickRow(n,f.black),
+        {label:'UID',value:uid},
         {label:'사유',value:reasons.join(', ')},
         {label:'상세 내용',value:detail||'없음'},
         {label:'스크린샷',value:thumbs(blackPics.urls())}
-      );
+      ];
       finalView(form,{
-        note:change?'ZEUS REGISTRATION에 기록된 '+(f.nick||'이 UID')+' 클랜원의 현황이 모두 추방으로 바뀌고, 디스코드와 관리자 알림이 전송돼요.':'제우스 가입 · 탈퇴 기록이 없어 블랙리스트에만 기록돼요.',
+        note:change?(f.nick||n.name)+' 클랜원의 제우스 가입 • 탈퇴 기록이 모두 추방으로 바뀌고, 디스코드와 관리자 알림이 전송돼요.':'제우스 가입 · 탈퇴 기록이 없어 블랙리스트에만 기록돼요.',
         rows:rows,
         btn:'블랙리스트 등록하기',danger:true,
         submit:function(btn,ferr){
