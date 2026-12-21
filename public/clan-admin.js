@@ -47,6 +47,7 @@
   }
   function errText(j){return MSG[j&&j.error]||'처리하지 못했어요. 잠시 뒤 다시 시도해 주세요.';}
   function cleanUid(v){return String(v||'').trim().toUpperCase();}
+  function uidOnly(v){return String(v||'').toUpperCase().replace(/[^0-9A-Z]/g,'');}
   function uidOk(v){return /^[0-9A-Z]{7,16}$/.test(v)&&v.indexOf('O')===-1;}
   function pad(n){return (n<10?'0':'')+n;}
   function fmt(t){var d=new Date(t);return d.getFullYear()+'.'+pad(d.getMonth()+1)+'.'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes());}
@@ -97,7 +98,12 @@
     var l=el('label','ca-chip'),i=el('input');i.type='checkbox';i.value=r;l.appendChild(i);l.appendChild(el('span',null,r));$('caReasons').appendChild(l);
   });
   Array.prototype.forEach.call(root.querySelectorAll('.ca-field.uid'),function(f){
-    f.addEventListener('input',function(){var p=f.selectionStart,v=f.value.toUpperCase().replace(/\s+/g,'');if(v!==f.value){f.value=v;try{f.setSelectionRange(p,p);}catch(e){}}});
+    function fix(){
+      var raw=f.value,v=uidOnly(raw).slice(0,16);
+      if(v!==raw){var p=f.selectionStart,c=p===null?v.length:Math.min(uidOnly(raw.slice(0,p)).length,v.length);f.value=v;try{f.setSelectionRange(c,c);}catch(e){}}
+    }
+    f.addEventListener('input',fix);
+    f.addEventListener('compositionend',function(){setTimeout(function(){fix();f.dispatchEvent(new Event('input'));},0);});
   });
 
   var toastTimer=0;
@@ -471,13 +477,8 @@
       box.appendChild(li);
     });
   }
-  function undoText(it){
-    if(it.type==='가입')return '추가한 줄을 지우고 예전 줄들의 현황을 처리 전으로 돌려요. 올린 프로필 사진은 드라이브 휴지통으로 가요.';
-    if(it.type==='탈퇴')return '현황을 처리 전으로 돌려요. 로그아웃된 기기는 다시 로그인해야 해요.';
-    return 'ZEUS BLACK에 추가한 줄을 지우고 현황을 처리 전으로 돌려요. 알림을 보냈다면 디스코드에 취소 메시지를 보내요.';
-  }
   function undo(it,b){
-    ask({msg:nickUid(it.nick,it.uid)+'\n'+it.type+' 처리를 되돌릴까요?',sub:undoText(it),yes:'되돌리기',danger:true}).then(function(ok){
+    ask({msg:nickUid(it.nick,it.uid)+'\n'+it.type+' 처리를 되돌릴까요?',yes:'되돌리기',danger:true}).then(function(ok){
       if(!ok)return;
       b.disabled=true;b.textContent='처리 중…';
       call('clanUndo',{id:it.id}).then(function(j){

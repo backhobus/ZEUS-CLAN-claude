@@ -130,11 +130,16 @@
       var sel=(f.selectionEnd||0)-(f.selectionStart||0);
       if(f.value.length-sel>=max){e.preventDefault();if(COARSE)f.blur();}
     });
+    function fix(){
+      var raw=f.value,v=clean(raw).slice(0,max);
+      if(v!==raw){var p=f.selectionStart,c=p===null?v.length:Math.min(clean(raw.slice(0,p)).length,v.length);f.value=v;try{f.setSelectionRange(c,c);}catch(e){}}
+      return v;
+    }
     f.addEventListener('input',function(){
-      var v=clean(f.value).slice(0,max);
-      if(v!==f.value){var c=Math.min(f.selectionStart||v.length,v.length);f.value=v;try{f.setSelectionRange(c,c);}catch(e){}}
+      var v=fix();
       if(COARSE&&v.length>=max)f.blur();
     });
+    f.addEventListener('compositionend',function(){setTimeout(fix,0);});
   }
   function uidClean(v){return v.toUpperCase().replace(/[^0-9A-Z]/g,'');}
   function uidOk(v){return /^[0-9A-Z]{7,16}$/.test(v)&&v.indexOf('O')===-1&&/[A-Z]/.test(v);}

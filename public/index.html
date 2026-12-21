@@ -2385,20 +2385,23 @@ function stepImpl(i,options={}){
           if(coarse)f1.blur();
         }
       });
-      f1.addEventListener('input',()=>{
-        if(f1.value.length>UID_MAX)f1.value=f1.value.slice(0,UID_MAX);
-        if(coarse&&f1.value.length>=UID_MAX)f1.blur();
-      });
-      f1.value=f1.value.slice(0,UID_MAX).toUpperCase();
-      A.uid=f1.value;
-      f1.addEventListener('input',()=>{
-        const cursor=f1.selectionStart;
-        const upper=f1.value.toUpperCase();
-        if(f1.value!==upper){
-          f1.value=upper;
-          if(cursor!==null)f1.setSelectionRange(cursor,cursor);
+      const uidClean=s=>String(s||'').toUpperCase().replace(/[^0-9A-Z]/g,'');
+      const fix=()=>{
+        const raw=f1.value,v=uidClean(raw).slice(0,UID_MAX);
+        if(raw!==v){
+          const at=f1.selectionStart,c=at===null?v.length:Math.min(uidClean(raw.slice(0,at)).length,v.length);
+          f1.value=v;
+          try{f1.setSelectionRange(c,c)}catch(e){}
         }
+        return v;
+      };
+      f1.addEventListener('input',()=>{
+        const v=fix();
+        if(coarse&&v.length>=UID_MAX)f1.blur();
       });
+      f1.addEventListener('compositionend',()=>setTimeout(()=>{fix();read();},0));
+      f1.value=uidClean(f1.value).slice(0,UID_MAX);
+      A.uid=f1.value;
     }
     ['focus','input'].forEach(e=>f1.addEventListener(e,()=>{hide();read();}));
     const counter=$('answerCount');
@@ -2952,6 +2955,58 @@ $('goHall').addEventListener('click',hall);
   {let lastApp='';new MutationObserver(()=>{const v=root.style.getPropertyValue('--app-h');if(v!==lastApp){lastApp=v;go();}}).observe(root,{attributes:true,attributeFilter:['style']});}
   window.addEventListener('load',go);go();
   window.__zeusPadUpdate=update;
+})();
+</script>
+<script>
+(function textFit(){
+  const panel=document.getElementById('brandPanel');
+  if(!panel)return;
+  const items=()=>Array.from(panel.querySelectorAll('.hero h1,.hero .since,.hero .tag'));
+  const px=v=>parseFloat(v)||0;
+  function room(el){
+    let w=Infinity,a=el.parentElement;
+    while(a&&a!==document.body){
+      const c=getComputedStyle(a);
+      const inner=a.clientWidth-px(c.paddingLeft)-px(c.paddingRight);
+      if(inner>0&&(a===el.parentElement||c.overflowX!=='visible'))w=Math.min(w,inner);
+      if(c.overflowX!=='visible')break;
+      a=a.parentElement;
+    }
+    return w;
+  }
+  function fitOne(el){
+    if(!el.getClientRects().length)return;
+    const avail=room(el);
+    if(!isFinite(avail)||avail<=0)return;
+    const probe=el.cloneNode(true);
+    probe.setAttribute('aria-hidden','true');
+    probe.style.cssText='position:absolute;left:0;top:0;visibility:hidden;pointer-events:none;transition:none;animation:none;width:max-content;max-width:none;white-space:nowrap;margin:0';
+    el.parentElement.appendChild(probe);
+    const base=px(getComputedStyle(probe).fontSize);
+    let size=base;
+    for(let i=0;i<4;i++){
+      const need=probe.getBoundingClientRect().width;
+      if(need<=avail-2)break;
+      size=Math.floor(size*(avail-2)/need*10)/10;
+      probe.style.fontSize=size+'px';
+    }
+    probe.remove();
+    const want=size<base?size+'px':'';
+    if(el.style.fontSize!==want)el.style.fontSize=want;
+  }
+  let raf=0;
+  function run(){raf=0;items().forEach(fitOne);}
+  function schedule(){if(!raf)raf=requestAnimationFrame(run);}
+  window.addEventListener('resize',schedule,{passive:true});
+  if(window.visualViewport)window.visualViewport.addEventListener('resize',schedule,{passive:true});
+  new MutationObserver(schedule).observe(document.body,{attributes:true,attributeFilter:['class','data-view']});
+  new MutationObserver(schedule).observe(document.documentElement,{attributes:true,attributeFilter:['style','class']});
+  const tag=document.getElementById('brandTag');
+  if(tag)new MutationObserver(schedule).observe(tag,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['data-mode']});
+  if(typeof ResizeObserver!=='undefined')new ResizeObserver(schedule).observe(panel);
+  if(document.fonts){document.fonts.ready.then(schedule);document.fonts.addEventListener&&document.fonts.addEventListener('loadingdone',schedule);}
+  window.addEventListener('load',schedule);
+  schedule();
 })();
 </script>
 </body>
