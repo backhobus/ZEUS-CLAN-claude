@@ -1,11 +1,11 @@
 (function(){
   'use strict';
   var MANAGERS=[
-    {name:'KIM',src:'motion/kim.html?v=3'},
-    {name:'LUCKY_STRIKE',src:'motion/lucky-strike.html?v=3'},
-    {name:'Black Sapphire',src:'motion/black-sapphire.html?v=3'},
-    {name:'Artemis',src:'motion/artemis.html?v=3'},
-    {name:'ARIZ',src:'motion/ariz.html?v=3'}
+    {name:'KIM',src:'motion/kim.html?v=4'},
+    {name:'LUCKY_STRIKE',src:'motion/lucky-strike.html?v=4'},
+    {name:'Black Sapphire',src:'motion/black-sapphire.html?v=4'},
+    {name:'Artemis',src:'motion/artemis.html?v=4'},
+    {name:'ARIZ',src:'motion/ariz.html?v=4'}
   ];
   function icon(w,d){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';}
   var ICON={
