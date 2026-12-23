@@ -1,11 +1,12 @@
-#mgrPlayer{position:fixed;inset:0;z-index:1000;background:#000;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .35s ease,visibility 0s linear .35s}
+#mgrPlayer{--mp-ratio:2.39;position:fixed;inset:0;z-index:1000;background:#000;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .35s ease,visibility 0s linear .35s}
 #mgrPlayer.open{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .35s ease,visibility 0s}
-#mgrPlayer{--mp-ratio:2.39}
 #mgrPlayer .mp-stage{position:absolute;left:50%;top:50%;width:min(100vw,calc(100vh * var(--mp-ratio)));height:min(100vh,calc(100vw / var(--mp-ratio)));transform:translate(-50%,-50%);overflow:hidden;background:#000}
 @supports (height:100dvh){#mgrPlayer .mp-stage{width:min(100vw,calc(100dvh * var(--mp-ratio)));height:min(100dvh,calc(100vw / var(--mp-ratio)))}}
 @media (orientation:portrait){#mgrPlayer .mp-stage{left:0;top:0;width:100%;height:100%;transform:none}}
-#mgrPlayer iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#000;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s linear .45s}
-#mgrPlayer.open iframe.on{opacity:1;visibility:visible;transition:opacity .45s ease,visibility 0s}
+#mgrPlayer iframe,#mgrPlayer video{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#000;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s linear .45s}
+#mgrPlayer.open iframe.on,#mgrPlayer.open video.on{opacity:1;visibility:visible;transition:opacity .45s ease,visibility 0s}
+#mgrPlayer video{object-fit:cover}
+#mgrPlayer video.turn{object-fit:contain}
 body.mgr-open{overflow:hidden}
 
 .mp-btn{position:absolute;z-index:2;top:var(--btn-y);display:grid;place-items:center;width:var(--btn);height:var(--btn);padding:0;border-radius:var(--btn-r);border:1.5px solid var(--line,rgba(233,196,106,.38));background:rgba(16,18,24,.92);color:#f2cf5a;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:0 4px 14px rgba(0,0,0,.4);transition:transform .2s ease,border-color .2s ease,background .2s ease}
@@ -35,4 +36,4 @@ body.mgr-open{overflow:hidden}
   .mp-chip{height:34px;padding:0 12px;font-size:12px}
 }
 @media(min-width:900px){.mp-bar{bottom:28px}}
-@media(prefers-reduced-motion:reduce){#mgrPlayer,#mgrPlayer iframe,.mp-btn,.mp-chip{transition:none}}
+@media(prefers-reduced-motion:reduce){#mgrPlayer,#mgrPlayer iframe,#mgrPlayer video,.mp-btn,.mp-chip{transition:none}}

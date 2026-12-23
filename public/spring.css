@@ -1,0 +1,116 @@
+html.ap{--spring:cubic-bezier(.32,.72,0,1);--out:cubic-bezier(.4,0,1,1)}
+
+html.ap .card{transition:transform .5s var(--spring),box-shadow .3s ease,border-color .3s ease;will-change:transform}
+html.ap .card::after,html.ap .card .ic{animation:none!important}
+html.ap .card .arr{transition:transform .5s var(--spring)}
+@media(hover:hover){
+  html.ap .card:hover{transform:translateY(-3px)}
+  html.ap .card:hover .arr{transform:translateX(6px)}
+}
+html.ap .card:active,html.ap .card.tap{transform:scale(.965);transition:transform .18s ease,box-shadow .3s ease,border-color .3s ease}
+html.ap .card.tap .arr{transform:translateX(6px)}
+
+html.ap .top-btn,html.ap .mp-btn,html.ap .fq-back{transition:transform .45s var(--spring),box-shadow .25s ease,border-color .25s ease,background-color .25s ease,opacity .3s ease,visibility .3s}
+@media(hover:hover){html.ap .top-btn:hover,html.ap .top-btn.dc:hover{transform:translateY(-2px)}}
+html.ap .top-btn:active,html.ap .mp-btn:active,html.ap .fq-back:active{transform:scale(.92);transition-duration:.15s}
+
+html.ap .b,html.ap .yn button,html.ap .edit,html.ap .ca-final-back,html.ap .fq-tbtn,html.ap .fq-msg button,html.ap .fq-cbtn,html.ap .fq-btn,html.ap .ca-btn,html.ap .ca-pick,html.ap .ca-undo,html.ap .ca-box-btns button,html.ap .ca-tab,html.ap .mp-chip,html.ap .mp-arrow,html.ap .fq-like{transition:transform .45s var(--spring),background .25s ease,background-color .25s ease,border-color .25s ease,color .25s ease,opacity .2s ease,box-shadow .25s ease}
+html.ap .b:active,html.ap .yn button:active,html.ap .fq-cbtn:active,html.ap .fq-btn:active,html.ap .ca-btn:active,html.ap .ca-box-btns button:active{transform:scale(.96);transition-duration:.15s}
+html.ap .edit:active,html.ap .ca-final-back:active,html.ap .fq-tbtn:active,html.ap .fq-msg button:active,html.ap .ca-tab:active,html.ap .ca-pick:active,html.ap .ca-undo:active,html.ap .mp-chip:active,html.ap .mp-arrow:active{transform:scale(.93);transition-duration:.15s}
+html.ap .ca-chip span{transition:transform .45s var(--spring),border-color .2s,background .2s,color .2s}
+html.ap .ca-chip span:active{transform:scale(.93)}
+html.ap .fq-like:active{transform:scale(.9);transition-duration:.15s}
+html.ap .fq-like.on svg{animation:apPop .5s var(--spring)}
+@keyframes apPop{0%{transform:scale(.6)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+
+html.ap .fq-card{transition:transform .55s var(--spring),border-color .3s ease,box-shadow .3s ease}
+@media(hover:hover){html.ap .fq-card:hover{transform:translateY(-3px)}}
+html.ap .fq-card:active{transform:scale(.975);transition-duration:.18s}
+html.ap .fq-thumb img{transition:opacity .5s ease}
+
+html.ap .age-thumb{transition:transform .45s var(--spring),box-shadow .25s ease}
+html.ap .age-bubble{transition:transform .45s var(--spring),box-shadow .25s ease}
+
+@keyframes in{from{opacity:0;transform:translateY(14px) scale(.985)}}
+@keyframes zeusViewIn{from{opacity:0;transform:translateY(18px) scale(.98)}}
+@keyframes zeusViewOut{to{opacity:0;transform:scale(.97)}}
+@keyframes zeusCardIn{from{opacity:0;transform:translateY(26px) scale(.95)}}
+html.ap .view{animation-duration:.6s;animation-timing-function:var(--spring)}
+html.ap #stage>*{animation-duration:.55s;animation-timing-function:var(--spring)}
+html.ap .view.on:not(#home){animation:zeusViewIn .62s var(--spring)}
+html.ap #home.view.on{animation:none}
+@media(max-width:899px){
+  html.ap .view.on.leaving:not(#home){animation:zeusViewOut .2s var(--out) forwards}
+}
+html.ap.ap-zoom .view.on:not(#home):not(.leaving){animation:none}
+html.ap #formBox{overflow-x:clip}
+html.ap #stage[data-way=next]>*{animation-name:apNext}
+html.ap #stage[data-way=prev]>*{animation-name:apPrev}
+html.ap #stage>.err{animation:none}
+@keyframes apNext{from{opacity:0;transform:translateX(44px)}}
+@keyframes apPrev{from{opacity:0;transform:translateX(-44px)}}
+html.ap .yn button.sel{animation:apSel .42s var(--spring)}
+@keyframes apSel{0%{transform:scale(.95)}55%{transform:scale(1.03)}100%{transform:none}}
+html.ap #doneV.on .panel>*{animation:zeusCardIn .75s var(--spring) backwards}
+html.ap #doneV.on .panel>:nth-child(2){animation-delay:.08s}
+html.ap #doneV.on .panel>:nth-child(3){animation-delay:.14s}
+html.ap #doneV.on .panel>:nth-child(4){animation-delay:.2s}
+html.ap #home .grid>.card{animation:zeusCardIn .8s var(--spring) backwards}
+html.ap #home .grid>.card:nth-child(1){animation-delay:.04s}
+html.ap #home .grid>.card:nth-child(2){animation-delay:.1s}
+html.ap #home .grid>.card:nth-child(3){animation-delay:.16s}
+
+html.ap.ap-intro #home .grid>.card:nth-child(1){animation-delay:.22s}
+html.ap.ap-intro #home .grid>.card:nth-child(2){animation-delay:.3s}
+html.ap.ap-intro #home .grid>.card:nth-child(3){animation-delay:.38s}
+html.ap.ap-intro .top-btn{animation:apTop .7s var(--spring) .5s backwards}
+html.ap.ap-intro .foot{animation:zeusFxIn .7s ease .6s backwards}
+@keyframes apTop{from{opacity:0;transform:translateY(-16px) scale(.86)}}
+
+html.ap.ap-back #home .grid>.card{animation:none}
+
+.ap-rv{opacity:0}
+.ap-sheet{box-shadow:inset 0 0 0 1px rgba(233,196,106,.3);position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;transform-origin:0 0;will-change:transform,opacity}
+.ap-panel{box-shadow:none;right:auto;bottom:auto;box-sizing:border-box;background:#101422;z-index:3}
+.ap-ghost{position:fixed!important;z-index:1001!important;margin:0!important;min-height:0!important;right:auto!important;bottom:auto!important;pointer-events:none!important;animation:none!important;transition:none!important}
+
+html.ap #faqView,html.ap #clanAdmin{transform:translateY(22px) scale(.985);transition:opacity .28s ease,transform .45s var(--out),visibility 0s linear .45s}
+html.ap #faqView.open,html.ap #clanAdmin.open{transform:none;transition:opacity .4s ease,transform .62s var(--spring),visibility 0s}
+html.ap #mgrPlayer{transform:scale(1.04);transition:opacity .35s ease,transform .5s var(--out),visibility 0s linear .5s}
+html.ap #mgrPlayer.open{transform:none;transition:opacity .45s ease,transform .7s var(--spring),visibility 0s}
+html.ap .fq-detail:not([hidden]) .fq-art{animation:zeusViewIn .6s var(--spring)}
+
+html.ap .fq-modal,html.ap .ca-modal{animation:apFade .3s ease}
+html.ap .fq-modal:not([hidden])>*,html.ap .ca-modal:not([hidden])>.ca-box{animation:apSheet .5s var(--spring)}
+@keyframes apFade{from{opacity:0}}
+@keyframes apSheet{from{opacity:0;transform:scale(.9)}}
+
+html.ap .fq-noti{transform-origin:calc(100% - 30px) -10px}
+html.ap .fq-noti:not([hidden]){animation:apDrop .45s var(--spring)}
+@keyframes apDrop{from{opacity:0;transform:scale(.9) translateY(-8px)}}
+html.ap .fq-toast:not([hidden]),html.ap .ca-toast:not([hidden]){animation:apToast .5s var(--spring)}
+@keyframes apToast{from{opacity:0;transform:translate(-50%,16px) scale(.96)}}
+html.ap .ca-panel:not([hidden]){animation:apPanel .5s var(--spring)}
+@keyframes apPanel{from{opacity:0;transform:translateY(10px)}}
+
+html.ap .fq-login:not([hidden]) .fq-lcard,html.ap .fq-lcard form:not([hidden]){animation:apPanel .5s var(--spring)}
+html.ap .ca-final:not([hidden]){animation:apNext .5s var(--spring)}
+@supports(transition-behavior:allow-discrete){
+  html.ap .fq-modal,html.ap .ca-modal{transition:opacity .24s ease,display .24s allow-discrete}
+  html.ap .fq-modal[hidden],html.ap .ca-modal[hidden]{opacity:0;pointer-events:none}
+  html.ap .fq-modal>*,html.ap .ca-modal>.ca-box{transition:transform .24s var(--out)}
+  html.ap .fq-modal[hidden]>*,html.ap .ca-modal[hidden]>.ca-box{transform:scale(.92)}
+  html.ap .fq-noti{transition:opacity .2s ease,transform .24s var(--out),display .24s allow-discrete}
+  html.ap .fq-noti[hidden]{opacity:0;transform:scale(.88) translateY(-8px);pointer-events:none}
+  html.ap .fq-toast,html.ap .ca-toast{transition:opacity .24s ease,transform .28s var(--out),display .28s allow-discrete}
+  html.ap .fq-toast[hidden],html.ap .ca-toast[hidden]{opacity:0;transform:translate(-50%,14px) scale(.95);pointer-events:none}
+}
+
+@media(prefers-reduced-motion:reduce){
+  html.ap *,html.ap *::before,html.ap *::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  html.ap #faqView,html.ap #clanAdmin,html.ap #mgrPlayer{transform:none}
+}
+
+#mgrPlayer .mp-wait{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:2px solid rgba(233,196,106,.22);border-top-color:#e9c46a;opacity:0;pointer-events:none;transition:opacity .3s ease}
+#mgrPlayer.waiting .mp-wait{opacity:1;animation:apSpin .8s linear infinite;transition-delay:.25s}
+@keyframes apSpin{to{transform:rotate(1turn)}}

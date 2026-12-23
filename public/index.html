@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" class="ap ap-intro">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1023,6 +1023,7 @@ body:not(.home-state) .top-btn{opacity:0;visibility:hidden;pointer-events:none}
 </style>
 <link rel="stylesheet" href="manager.css">
 <link rel="stylesheet" href="faq.css">
+<link rel="stylesheet" href="spring.css">
 </head>
 <body class="home-state" data-view="home">
 <div class="fx" aria-hidden="true"><div class="halo"></div>
@@ -1080,6 +1081,7 @@ body:not(.home-state) .top-btn{opacity:0;visibility:hidden;pointer-events:none}
 </div>
 <script src="manager.js"></script>
 <script src="faq.js"></script>
+<script src="spring.js" defer></script>
 <script>
 const ZEUS_MOTION={matches:false};
 
@@ -2011,7 +2013,6 @@ function zeusVisibleHeight(base){
   update();
 })();
 
-const TAG_LEGEND='WHERE YOUR LEGEND BEGINS',TAG_HOME='<span class="y">영웅</span>, <span class="p">전설</span> 타이틀 누적 299개 배출';
 const brandPortrait=()=>matchMedia('(max-width:899px) and (orientation:portrait)').matches&&!ZEUS_MOTION.matches;
 function brandTagIntro(){
   const tag=$('brandTag'),text=$('brandTagText');
@@ -2087,7 +2088,7 @@ function positionHalo(settled=false){
   halo.style.top=(r.top+r.height/2)+'px';
   if(!settled){
     const hero=logo.closest('.hero');
-    const running=hero&&hero.getAnimations?hero.getAnimations({subtree:true}):[];
+    const running=hero&&hero.getAnimations?hero.getAnimations({subtree:true}).filter(a=>!a.effect||!a.effect.target||a.effect.target.contains(logo)):[];
     if(running.length){
       const token=++haloSettleToken;
       Promise.allSettled(running.map(a=>a.finished)).then(()=>{
@@ -2133,7 +2134,8 @@ function zeusKbSettle(tok,done){
 function show(id){
   clearTimeout(showTimer);showTimer=0;const tok=++showTok;
   const current=document.querySelector('.view.on');
-  const leaveSmoothly=id==='home'&&current&&current.id!=='home'
+  const zoomBack=!!(window.__apBack&&window.__apBack(current,id));
+  const leaveSmoothly=!zoomBack&&id==='home'&&current&&current.id!=='home'
     &&matchMedia('(max-width:899px)').matches
     &&!ZEUS_MOTION.matches;
   if(!leaveSmoothly){showNow(id);return;}
@@ -2819,7 +2821,7 @@ $('goHall').addEventListener('click',hall);
   const viewport=window.visualViewport;
   let W,H;
   const fit=()=>{
-    const D=Math.min(devicePixelRatio||1,2);
+    const D=Math.min(devicePixelRatio||1,1.5);
     W=viewport?viewport.width:innerWidth;
     H=viewport?viewport.height:innerHeight;
     cv.width=Math.max(1,Math.round(W*D));
@@ -2851,13 +2853,17 @@ $('goHall').addEventListener('click',hall);
     cx.shadowBlur=0;
   }
   const prof=[1,.12,.9,.25,.7,.45,.3,.18,.1,.05];
-  let live=[];
+  let live=[],shown='';
   function frame(now){
-    cx.clearRect(0,0,W,H);
-    live=live.filter(o=>{
-      const k=Math.floor((now-o.t)/45);if(k<0)return true;if(k>=prof.length)return false;
-      const a=prof[k];cx.fillStyle='rgba(255,215,90,'+a*.1+')';cx.fillRect(0,0,W,H);draw(o.s,a);return true;
-    });
+    const step=live.map(o=>Math.floor((now-o.t)/45)),key=step.join();
+    if(key!==shown){
+      shown=key;
+      cx.clearRect(0,0,W,H);
+      live=live.filter((o,i)=>{
+        const k=step[i];if(k<0)return true;if(k>=prof.length)return false;
+        const a=prof[k];cx.fillStyle='rgba(255,215,90,'+a*.1+')';cx.fillRect(0,0,W,H);draw(o.s,a);return true;
+      });
+    }
     requestAnimationFrame(frame);
   }
   function strike(){
