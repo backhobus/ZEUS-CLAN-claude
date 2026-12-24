@@ -77758,8 +77758,8 @@ function hpStep(cam, dt, off){
     const h = b.hp(), u = b.m.material.uniforms, len = b.len.call ? b.len() : b.len; b.at(_hp); const z = -_hq.copy(_hp).applyMatrix4(cam.matrixWorldInverse).z, ap = len / (2 * Math.max(0.01, z) * Math.tan(cam.fov * Math.PI / 360) * cam.aspect);
     const want = !off && b.on() && z > 0.5 ? (b.f ? 1 : Math.min(1, Math.max(0, (ap - 0.006) / 0.012))) : 0; b.a += Math.sign(want - b.a) * Math.min(Math.abs(want - b.a), dt / 0.25 + (dt > 0 ? 0 : 1));
     b.m.visible = b.a > 0.01 && z > 0.5; if (!b.m.visible) continue;
-    const vh = 2 * z * Math.tan(cam.fov * Math.PI / 360), w = CK.tag(z, cam.fov, cam.aspect, len, b.k ?? 1) * 0.2969 * vh * cam.aspect * (cam.aspect < 1 ? 1.5 : 1);
-    b.m.position.copy(_hp); b.m.quaternion.copy(cam.quaternion); b.m.position.addScaledVector(_hq.set(0, 1, 0).applyQuaternion(cam.quaternion), w * 0.16 + (b.r || 0)); const bh = b.h ? Math.max(w * b.h, vh * 0.0088) : Math.max(w * 0.0855, vh * 0.0035); b.m.scale.set(w, bh, 1); if (b.h) u.uX.value = u.uY.value * bh / w; u.uH.value = h; u.uA.value = b.a;
+    const vh = 2 * z * Math.tan(cam.fov * Math.PI / 360), w0 = CK.tag(z, cam.fov, cam.aspect, len, b.k ?? 1) * 0.2969 * vh * cam.aspect * (cam.aspect < 1 ? 1.5 : 1), w = b.h ? Math.max(w0, vh * 0.0088 * Math.min(1, cam.aspect * 1.5) / b.h) : w0;
+    b.m.position.copy(_hp); b.m.quaternion.copy(cam.quaternion); b.m.position.addScaledVector(_hq.set(0, 1, 0).applyQuaternion(cam.quaternion), w * 0.16 + (b.r || 0)); const bh = b.h ? w * b.h : Math.max(w * 0.0855, vh * 0.0035); b.m.scale.set(w, bh, 1); if (b.h) u.uX.value = u.uY.value * bh / w; u.uH.value = h; u.uA.value = b.a;
   }
 }
 let HP_DT = 0; CARRIER.hits = 0; hpBar(titleScene, { len: () => ENT.len * CARRIER.g.scale.x, at: o => CARRIER.g.localToWorld(o.set(0, ENT_SZ.y + 0.6, 0)), hp: () => Math.max(0, 1 - CARRIER.hits / 4), on: () => CARRIER.g.visible && CARRIER.ht < 7 });
